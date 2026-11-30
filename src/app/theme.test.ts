@@ -108,27 +108,42 @@ describe('テーマ状態の解決と保存', () => {
   });
 });
 
-describe('ダークモード CSS トークン', () => {
+describe('テーマ CSS トークン', () => {
+  const lightVars = parseVariables(/:root\s*\{([^}]+)\}/.exec(indexCss)![1]);
   const darkAttrVars = parseVariables(/:root\[data-theme='dark'\]\s*\{([^}]+)\}/.exec(indexCss)![1]);
   const darkMediaVars = parseVariables(
     /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(\[data-theme='light'\]\)\s*\{([^}]+)\}/.exec(indexCss)![1],
   );
+  const resolvedThemes = {
+    light: lightVars,
+    dark: new Map([...lightVars, ...darkAttrVars]),
+  } as const;
 
   it('手動ダークとシステムダークで同じトークンを定義する', () => {
     expect([...darkAttrVars.entries()]).toEqual([...darkMediaVars.entries()]);
   });
 
-  it('ダークモードの主要な文字色と背景色が WCAG AA（4.5:1以上）を満たす', () => {
-    const v = (name: string) => darkAttrVars.get(name)!;
-    const pairs: [string, string, string][] = [
+  it('ダークモードで上書きするトークンはすべてライト（:root）にも存在する', () => {
+    for (const key of darkAttrVars.keys()) {
+      expect(lightVars.has(key), key).toBe(true);
+    }
+  });
+
+  it.each(['light', 'dark'] as const)('%s モードの主要な文字色と背景色が WCAG AA を満たす', (mode) => {
+    const vars = resolvedThemes[mode];
+    const v = (name: string) => {
+      const value = vars.get(name);
+      expect(value, `${mode}: ${name}`).toBeDefined();
+      return value!;
+    };
+    const normalPairs: [string, string, string][] = [
       ['ink on surface', v('--ink'), v('--surface')],
       ['ink on bg', v('--ink'), v('--bg')],
       ['muted on surface', v('--muted'), v('--surface')],
       ['muted on bg', v('--muted'), v('--bg')],
       ['muted on full-bg', v('--muted'), v('--full-bg')],
-      ['accent on surface', v('--accent'), v('--surface')],
       ['on-accent on accent', v('--on-accent'), v('--accent')],
-      ['white on accent-fill', '#ffffff', v('--accent-fill')],
+      ['on-fill on accent-fill', v('--on-fill'), v('--accent-fill')],
       ['accent-ink on surface', v('--accent-ink'), v('--surface')],
       ['accent-ink on bg', v('--accent-ink'), v('--bg')],
       ['accent-ink on accent-bg', v('--accent-ink'), v('--accent-bg')],
@@ -138,19 +153,23 @@ describe('ダークモード CSS トークン', () => {
       ['full on full-bg', v('--full'), v('--full-bg')],
       ['full on na-stripe-a', v('--full'), v('--na-stripe-a')],
       ['full on na-stripe-b', v('--full'), v('--na-stripe-b')],
-      ['white on nursery', '#ffffff', v('--nursery')],
+      ['on-fill on nursery', v('--on-fill'), v('--nursery')],
       ['nursery-ink on nursery-bg', v('--nursery-ink'), v('--nursery-bg')],
-      ['white on kodomoen', '#ffffff', v('--kodomoen')],
+      ['on-fill on kodomoen', v('--on-fill'), v('--kodomoen')],
       ['kodomoen-ink on kodomoen-bg', v('--kodomoen-ink'), v('--kodomoen-bg')],
-      ['white on community', '#ffffff', v('--community')],
+      ['on-fill on community', v('--on-fill'), v('--community')],
       ['community-ink on community-bg', v('--community-ink'), v('--community-bg')],
-      ['white on kigyo', '#ffffff', v('--kigyo')],
+      ['on-fill on kigyo', v('--on-fill'), v('--kigyo')],
       ['kigyo-ink on kigyo-bg', v('--kigyo-ink'), v('--kigyo-bg')],
       ['unlicensed on unlicensed-bg', v('--unlicensed'), v('--unlicensed-bg')],
       ['error on surface', v('--error'), v('--surface')],
     ];
-    for (const [label, fg, bg] of pairs) {
-      expect(contrast(fg, bg), label).toBeGreaterThanOrEqual(4.5);
+    for (const [label, fg, bg] of normalPairs) {
+      expect(contrast(fg, bg), `${mode}: ${label}`).toBeGreaterThanOrEqual(4.5);
     }
+    // SiteTitle の見出し span（1.35rem 太字）は WCAG AA Large 基準（3:1）、ダークは 4.5:1 以上を維持する。
+    expect(contrast(v('--accent'), v('--surface')), `${mode}: accent on surface`).toBeGreaterThanOrEqual(
+      mode === 'dark' ? 4.5 : 3,
+    );
   });
 });
