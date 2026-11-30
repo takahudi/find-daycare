@@ -76,6 +76,8 @@ export default function App({ data }: { data: Dataset }) {
       if (!media.matches) setMapActivated(true);
     };
     media.addEventListener('change', onChange);
+    // 初回描画から購読までの間に幅が変わると change を取りこぼすため、購読時点の値に合わせる
+    onChange();
     return () => media.removeEventListener('change', onChange);
   }, []);
   useEffect(() => {
