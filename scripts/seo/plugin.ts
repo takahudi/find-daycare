@@ -4,6 +4,7 @@ import * as v from 'valibot';
 import type { Plugin } from 'vite';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
 import { facilityPath, renderFacilityPageBody, renderFacilityPageHead } from './facility-page.ts';
+import { ogImageMeta, renderOgPng, type OgImageMeta } from './og-image.ts';
 import { hasVacancy } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
 import { renderTopPageHead, renderTopPageRoot } from './top-page.ts';
@@ -21,9 +22,9 @@ function replaceMarker(html: string, marker: string, content: string): string {
   return html.replace(marker, () => content);
 }
 
-function fillWardPage(template: string, data: Dataset, ward: Ward): string {
+function fillWardPage(template: string, data: Dataset, ward: Ward, ogImage: OgImageMeta): string {
   return replaceMarker(
-    replaceMarker(template, HEAD_MARKER, renderWardPageHead(data, ward)),
+    replaceMarker(template, HEAD_MARKER, renderWardPageHead(data, ward, ogImage)),
     BODY_MARKER,
     renderWardPageBody(data, ward),
   );
@@ -34,10 +35,11 @@ function fillFacilityPage(
   data: Dataset,
   facility: Facility,
   ward: Ward,
+  ogImage: OgImageMeta,
   openFacilities?: readonly Facility[],
 ): string {
   return replaceMarker(
-    replaceMarker(template, HEAD_MARKER, renderFacilityPageHead(facility, ward)),
+    replaceMarker(template, HEAD_MARKER, renderFacilityPageHead(facility, ward, ogImage)),
     BODY_MARKER,
     renderFacilityPageBody(data, facility, ward, openFacilities),
   );
@@ -54,12 +56,14 @@ function decodePathname(raw: string): string {
 /**
  * 検索エンジン向けの静的な内容を施設データから生成する。
  * index.html のタイトル・説明・JavaScript 実行前の本文、区ごとの静的ページ（/<区ID>/）、
- * 施設ごとの静的ページ（/facility/<施設ID>/）と sitemap.xml を、データ更新に合わせて作り直す。
+ * 施設ごとの静的ページ（/facility/<施設ID>/）、OGP 画像と sitemap.xml を、データ更新に合わせて作り直す。
  */
 export function seoPages(): Plugin {
   let root = '';
   let dataPath = '';
   const loadData = (): Dataset => v.parse(DatasetSchema, JSON.parse(readFileSync(dataPath, 'utf8')));
+  /** 開発サーバーで最後に描画した OGP 画像。データが変わってファイル名が変わるまで再利用する */
+  let devOgImage: { fileName: string; png: Uint8Array } | undefined;
 
   return {
     name: 'find-daycare:seo-pages',
@@ -91,6 +95,17 @@ export function seoPages(): Plugin {
           return;
         }
         const data = loadData();
+        if (pathname.startsWith('/assets/og-')) {
+          const ogImage = ogImageMeta(data);
+          if (pathname === ogImage.path) {
+            if (devOgImage?.fileName !== ogImage.fileName) {
+              devOgImage = { fileName: ogImage.fileName, png: renderOgPng(ogImage.svg) };
+            }
+            res.setHeader('Content-Type', 'image/png');
+            res.end(devOgImage.png);
+            return;
+          }
+        }
         const ward = data.wards.find((w) => pathname === wardPath(w) || pathname === wardPath(w).slice(0, -1));
         if (ward) {
           if (!pathname.endsWith('/')) {
@@ -99,11 +114,12 @@ export function seoPages(): Plugin {
             res.end();
             return;
           }
+          const ogImage = ogImageMeta(data);
           server
             .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
             .then((template) => {
               res.setHeader('Content-Type', 'text/html; charset=utf-8');
-              res.end(fillWardPage(template, data, ward));
+              res.end(fillWardPage(template, data, ward, ogImage));
             })
             .catch(next);
           return;
@@ -122,11 +138,12 @@ export function seoPages(): Plugin {
               res.end();
               return;
             }
+            const ogImage = ogImageMeta(data);
             server
               .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
               .then((template) => {
                 res.setHeader('Content-Type', 'text/html; charset=utf-8');
-                res.end(fillFacilityPage(template, data, facility, facilityWard));
+                res.end(fillFacilityPage(template, data, facility, facilityWard, ogImage));
               })
               .catch(next);
             return;
@@ -152,6 +169,7 @@ export function seoPages(): Plugin {
       handler(_options, bundle) {
         if (this.environment.name !== 'client') return;
         const data = loadData();
+        const ogImage = ogImageMeta(data);
         const template = bundle[WARD_TEMPLATE];
         if (template?.type !== 'asset' || typeof template.source !== 'string') {
           throw new Error(`${WARD_TEMPLATE} がビルド結果にありません`);
@@ -161,7 +179,7 @@ export function seoPages(): Plugin {
           this.emitFile({
             type: 'asset',
             fileName: `${ward.id}/index.html`,
-            source: fillWardPage(template.source, data, ward),
+            source: fillWardPage(template.source, data, ward, ogImage),
           });
         }
         const wardById = new Map(data.wards.map((w) => [w.id, w]));
@@ -172,9 +190,10 @@ export function seoPages(): Plugin {
           this.emitFile({
             type: 'asset',
             fileName: `facility/${facility.id}/index.html`,
-            source: fillFacilityPage(template.source, data, facility, ward, openFacilities),
+            source: fillFacilityPage(template.source, data, facility, ward, ogImage, openFacilities),
           });
         }
+        this.emitFile({ type: 'asset', fileName: ogImage.fileName, source: renderOgPng(ogImage.svg) });
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(sitemapEntries(data)) });
       },
     },

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mapAxe, mapContrastSummary } from './map.ts';
+import { expectOgImage } from './og-image.ts';
 import data from '../src/data/facilities.json' with { type: 'json' };
 
 const kita = data.wards.find((w) => w.id === 'kita')!;
@@ -19,6 +20,8 @@ test('区ページは JavaScript なしで施設一覧と構造化データを�
   expect(html.match(/<article class="facility /g)).toHaveLength(kitaCount);
   expect(html).toContain('"@type":"ItemList"');
   expect(html).not.toContain('<!-- seo:');
+  expect(html).toContain('<meta property="og:url" content="https://osaka.hoiku-map.com/kita/" />');
+  await expectOgImage(request, html);
 });
 
 test('区ページを表示し、地図アプリをその区に絞って開ける', async ({ page }) => {
@@ -86,6 +89,8 @@ test('末尾のスラッシュがない区のURLは区ページへ転送する',
 test('トップページとアプリのフッターから全区のページへたどれる', async ({ page, request }) => {
   const response = await page.goto('/');
   const html = await response!.text();
+  expect(html).toContain('<meta property="og:url" content="https://osaka.hoiku-map.com/" />');
+  await expectOgImage(request, html);
   for (const ward of data.wards) expect(html).toContain(`<a href="/${ward.id}/">${ward.name}</a>`);
 
   const footerLinks = page.getByRole('navigation', { name: '区別の空き状況' }).getByRole('link');

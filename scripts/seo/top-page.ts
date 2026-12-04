@@ -1,4 +1,5 @@
 import type { Dataset } from '../../src/schema.ts';
+import { ogImageMeta, type OgImageMeta } from './og-image.ts';
 import {
   SITE_NAME,
   SITE_ORIGIN,
@@ -8,6 +9,7 @@ import {
   formatCount,
   hasVacancy,
   jsonLdScript,
+  renderSocialMeta,
 } from './site.ts';
 import { wardPath } from './ward-page.ts';
 
@@ -23,20 +25,14 @@ export function topPageMeta(data: Dataset) {
 }
 
 /** index.html の head に差し込むタイトル・説明・OGP・構造化データ */
-export function renderTopPageHead(data: Dataset): string {
+export function renderTopPageHead(data: Dataset, ogImage: OgImageMeta = ogImageMeta(data)): string {
   const { title, description } = topPageMeta(data);
   const url = `${SITE_ORIGIN}/`;
   return [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    '<meta property="og:type" content="website" />',
-    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
-    `<meta property="og:title" content="${escapeHtml(title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(description)}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    '<meta property="og:locale" content="ja_JP" />',
-    '<meta name="twitter:card" content="summary" />',
+    ...renderSocialMeta({ title, description, url, ogImage }),
     jsonLdScript({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url, inLanguage: 'ja' }),
   ].join('\n    ');
 }

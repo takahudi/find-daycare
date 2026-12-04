@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
-import { commonVacancyLabel, escapeHtml, jsonLdScript } from './site.ts';
+import { ogImageMeta } from './og-image.ts';
+import { commonVacancyFor, commonVacancyLabel, escapeHtml, jsonLdScript, renderSocialMeta } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
 import { renderTopPageHead, renderTopPageRoot, topPageMeta } from './top-page.ts';
 
@@ -38,6 +39,34 @@ describe('commonVacancyLabel', () => {
   });
 });
 
+describe('commonVacancyFor', () => {
+  it('全区で入所月が同じならその入所月を、異なれば null を返す', () => {
+    const [a, b] = data.wards;
+    expect(commonVacancyFor([a, { ...b, vacancyFor: a.vacancyFor, vacancyAsOf: `${a.vacancyAsOf}改` }])).toBe(a.vacancyFor);
+    expect(commonVacancyFor([a, { ...b, vacancyFor: '12月1日入所用' }])).toBeNull();
+  });
+});
+
+describe('renderSocialMeta', () => {
+  it('OGP 画像の URL・大きさ・代替テキストと大きな画像のカードを出力する', () => {
+    const ogImage = { ...ogImageMeta(data), url: 'https://osaka.hoiku-map.com/assets/og-0123abcd.png', alt: 'A&B' };
+    const meta = renderSocialMeta({ title: 'T<', description: 'D"', url: 'https://osaka.hoiku-map.com/kita/', ogImage });
+    expect(meta).toEqual([
+      '<meta property="og:type" content="website" />',
+      '<meta property="og:site_name" content="大阪市の保育園 空き状況マップ" />',
+      '<meta property="og:title" content="T&lt;" />',
+      '<meta property="og:description" content="D&quot;" />',
+      '<meta property="og:url" content="https://osaka.hoiku-map.com/kita/" />',
+      '<meta property="og:locale" content="ja_JP" />',
+      '<meta property="og:image" content="https://osaka.hoiku-map.com/assets/og-0123abcd.png" />',
+      '<meta property="og:image:width" content="1200" />',
+      '<meta property="og:image:height" content="630" />',
+      '<meta property="og:image:alt" content="A&amp;B" />',
+      '<meta name="twitter:card" content="summary_large_image" />',
+    ]);
+  });
+});
+
 describe('トップページ', () => {
   it('タイトルと説明に検索語と施設数を入れる', () => {
     const { title, description } = topPageMeta(data);
@@ -51,6 +80,14 @@ describe('トップページ', () => {
   it('head に canonical と WebSite の構造化データを入れる', () => {
     const head = renderTopPageHead(data);
     expect(head).toContain('<link rel="canonical" href="https://osaka.hoiku-map.com/" />');
+    expect(head).toContain('<meta property="og:url" content="https://osaka.hoiku-map.com/" />');
+    expect(head).toMatch(/<meta property="og:image" content="https:\/\/osaka\.hoiku-map\.com\/assets\/og-[0-9a-f]{8}\.png" \/>/);
+    expect(head).toContain('<meta property="og:image:width" content="1200" />');
+    expect(head).toContain('<meta property="og:image:height" content="630" />');
+    expect(head).toContain(
+      `<meta property="og:image:alt" content="大阪市の保育園 空き状況マップ（全24区・${data.facilities.length.toLocaleString('ja-JP')}施設・空きあり`,
+    );
+    expect(head).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(head).toContain('"@type":"WebSite"');
     expect(head.match(/<title>/g)).toHaveLength(1);
   });
