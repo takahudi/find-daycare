@@ -12,6 +12,17 @@ export function Sources({ data, summary: { wardNames, asOfLabels } }: { data: Da
       <p>
         企業主導型保育事業所は認可外保育施設です。利用は施設と保護者の直接契約で、区役所の利用調整の対象外です。利用料・対象年齢・利用条件は施設ごとに異なるため、見学のうえ施設へ直接お問い合わせください（空き人数は地域枠の数）。
       </p>
+      {/* 区ごとの静的ページ（scripts/seo/ward-page.ts）。検索エンジンがアプリからたどれるようにする */}
+      <nav aria-labelledby="ward-pages-heading" className={styles.wardPages}>
+        <h2 id="ward-pages-heading">区別の空き状況</h2>
+        <ul>
+          {data.wards.map((w) => (
+            <li key={w.id}>
+              <a href={`/${w.id}/`}>{w.name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <ul>
         {[...data.wards.flatMap((w) => w.sources), ...data.commonSources].map((s) => (
           <li key={s.url + s.label}>

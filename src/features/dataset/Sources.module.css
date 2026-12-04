@@ -21,3 +21,20 @@
   min-height: 24px;
   padding-block: 3px;
 }
+
+.wardPages {
+  margin: 10px 0;
+}
+
+.wardPages h2 {
+  margin: 0 0 2px;
+  font-size: inherit;
+}
+
+.sources .wardPages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding-left: 0;
+  list-style: none;
+}
