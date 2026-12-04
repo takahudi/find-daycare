@@ -1,4 +1,4 @@
-import type { Facility, Ward } from '../schema';
+import type { Facility, Ward } from '../schema.ts';
 
 function vacancyExpiryTime(admissionDate: string): number {
   // UTC の月初や端末のタイムゾーンでは、日本時間の入所日と最大1日ずれる。

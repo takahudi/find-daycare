@@ -2,6 +2,7 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import babel from '@rolldown/plugin-babel';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { seoPages } from './scripts/seo/plugin.ts';
 
 export default defineConfig({
   plugins: [
@@ -17,6 +18,7 @@ export default defineConfig({
         }),
       ],
     }),
+    seoPages(),
     // Node の単体テストでは workerd の開発サーバーを起動しない
     ...(process.env.VITEST ? [] : [cloudflare()]),
   ],

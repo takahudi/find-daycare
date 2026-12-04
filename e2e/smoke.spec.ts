@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('トップページを開き、空き情報と出典の詳細を開閉できる', async ({ page }) => {
-  await expect(page).toHaveTitle('大阪市 保育施設 空き状況マップ');
+  await expect(page).toHaveTitle(/^大阪市の保育園 空き状況マップ｜全24区・[\d,]+施設の0〜5歳クラス別空き人数$/);
   await expect(page.getByText('空き情報：', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('空き状況マップ');
 
