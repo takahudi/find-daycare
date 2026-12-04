@@ -1,4 +1,4 @@
-/* 区ページ（scripts/seo/ward-page.ts）。色は index.css のトークン、カードの見た目はアプリの FacilityCard.module.css に揃える。 */
+/* 区ページ・施設ページ（scripts/seo/ward-page.ts・facility-page.ts）。色は index.css のトークン、カードの見た目はアプリの FacilityCard.module.css に揃える。 */
 body {
   background: var(--bg);
 }
@@ -79,6 +79,7 @@ body {
 .services,
 .legend,
 .facilities,
+.nearby-list,
 .wards {
   margin: 0;
   padding: 0;
@@ -180,6 +181,24 @@ body {
 
 .cta:hover {
   filter: brightness(1.08);
+}
+
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta-secondary:hover {
+  border-color: var(--accent);
 }
 
 .cta-sub,
@@ -398,6 +417,16 @@ body {
   line-height: 1.35;
 }
 
+.facility-title-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.facility-title-link:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+
 .facility-head {
   display: flex;
   flex-wrap: wrap;
@@ -437,6 +466,12 @@ body {
   background: var(--kigyo);
 }
 
+.badge-ward {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 .badge-unlicensed {
   background: var(--unlicensed-bg);
   color: var(--unlicensed);
@@ -448,7 +483,8 @@ body {
   font-weight: 500;
 }
 
-.facility .status {
+.facility .status,
+.nearby-card .status {
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.78rem;
@@ -465,11 +501,19 @@ body {
   color: var(--full);
 }
 
-.facility .caution {
-  padding: 4px 8px;
+.facility .caution,
+.facility-hero .caution {
+  margin: 10px 0 0;
+  padding: 6px 10px;
   border-radius: 6px;
   background: var(--unlicensed-bg);
   color: var(--unlicensed);
+  font-size: 0.8rem;
+}
+
+.facility .caution {
+  margin: 0;
+  padding: 4px 8px;
   font-size: 0.78rem;
 }
 
@@ -566,6 +610,8 @@ body {
 }
 
 .links a,
+.detail-links a,
+.nearby-more a,
 .wards a,
 .sources li > a {
   display: inline-block;
@@ -575,6 +621,196 @@ body {
 
 .links .map-link {
   font-weight: 700;
+}
+
+/* ---- 施設詳細ページ ---- */
+.facility-hero {
+  border-left: 4px solid var(--line);
+}
+
+.facility-hero.facility-nursery {
+  border-left-color: var(--nursery);
+}
+
+.facility-hero.facility-kodomoen {
+  border-left-color: var(--kodomoen);
+}
+
+.facility-hero.facility-community {
+  border-left-color: var(--community);
+}
+
+.facility-hero.facility-kigyo {
+  border-left-color: var(--kigyo);
+}
+
+.facility-hero .badges {
+  margin-bottom: 8px;
+}
+
+.facility-hero h1 {
+  margin-bottom: 4px;
+}
+
+.facility-kana {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.facility-hero .chips {
+  margin-top: 10px;
+}
+
+.detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.detail-list dt {
+  color: var(--muted);
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+.detail-subsection {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-subsection h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.capacity-table {
+  width: calc(100% + 12px);
+  border-collapse: separate;
+  border-spacing: 6px 0;
+  margin: 0 -6px;
+  table-layout: fixed;
+  text-align: center;
+}
+
+.capacity-table th {
+  padding: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.capacity-table td {
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.capacity-unit {
+  margin-left: 1px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.detail-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.88rem;
+}
+
+.section-note {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.nearby-list {
+  display: grid;
+  gap: 12px;
+}
+
+.nearby-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px 16px;
+  border-left: 4px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.nearby-card.facility-nursery {
+  border-left-color: var(--nursery);
+}
+
+.nearby-card.facility-kodomoen {
+  border-left-color: var(--kodomoen);
+}
+
+.nearby-card.facility-community {
+  border-left-color: var(--community);
+}
+
+.nearby-card.facility-kigyo {
+  border-left-color: var(--kigyo);
+}
+
+.nearby-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.nearby-card p {
+  margin: 0;
+}
+
+.nearby-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.nearby-ages {
+  color: var(--open);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.nearby-more {
+  margin: 12px 0 0;
+  font-size: 0.88rem;
 }
 
 /* ---- ほかの区・出典 ---- */
@@ -598,7 +834,11 @@ body {
 }
 
 .cta:focus-visible,
+.cta-secondary:focus-visible,
 .facility a:focus-visible,
+.detail-card a:focus-visible,
+.nearby-card a:focus-visible,
+.nearby-more a:focus-visible,
 .wards a:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
@@ -610,7 +850,8 @@ body {
     max-width: 1080px;
   }
 
-  .facilities {
+  .facilities,
+  .nearby-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
@@ -627,6 +868,16 @@ body {
 
   .ward-hero {
     padding: 16px;
+  }
+
+  .detail-card {
+    padding: 14px 16px;
+  }
+
+  .capacity-table {
+    border-spacing: 4px 0;
+    margin: 0 -4px;
+    width: calc(100% + 8px);
   }
 
   .summary {

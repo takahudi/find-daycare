@@ -64,10 +64,11 @@ describe('区ページ', () => {
     expect(body).toContain('<p class="status status-open">空き 計1人</p>');
   });
 
-  it('アプリへのリンクは区と施設を ADR 0004 の URL で指定する', () => {
+  it('アプリと施設詳細ページへのリンクを出力する', () => {
     const body = renderWardPageBody(single([base]), ward);
     expect(body).toContain('href="/?ward=kita"');
     expect(body).toContain(`href="/?ward=kita&amp;facility=${base.id}"`);
+    expect(body).toContain(`href="/facility/${base.id}/"`);
   });
 
   it('自分以外の区へのリンクを並べ、現在の区はパンくずにだけ出す', () => {
@@ -132,6 +133,7 @@ describe('区ページ', () => {
     expect(json[1].itemListElement[0].item).toMatchObject({
       '@type': 'ChildCare',
       name: base.name,
+      url: `https://osaka.hoiku-map.com/facility/${base.id}/`,
       telephone: base.phone,
       geo: { latitude: base.lat, longitude: base.lng },
     });

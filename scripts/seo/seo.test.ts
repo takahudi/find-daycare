@@ -83,14 +83,19 @@ describe('トップページ', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('トップページと全区のページを取得日つきで載せる', () => {
+  it('トップページ・全区ページ・全施設ページを取得日つきで載せる', () => {
     const latest = data.wards
       .map((w) => w.snapshot)
       .sort()
       .at(-1);
+    const snapshotByWard = new Map(data.wards.map((w) => [w.id, w.snapshot]));
     expect(sitemapEntries(data)).toEqual([
       { path: '/', lastmod: latest },
       ...data.wards.map((w) => ({ path: `/${w.id}/`, lastmod: w.snapshot })),
+      ...data.facilities.map((f) => ({
+        path: `/facility/${encodeURIComponent(f.id)}/`,
+        lastmod: snapshotByWard.get(f.ward),
+      })),
     ]);
     expect(renderSitemap([{ path: '/', lastmod: '2026-11-22' }])).toBe(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
