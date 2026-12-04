@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/04-takamityo.pdf": {
       "sha256": "90808d758098c25788cc2d7e855cfbf238b88ea35d04edc3c85c441f061303b3",
@@ -94,7 +94,7 @@
       "size": 952609
     },
     "kigyo_page.html": {
-      "sha256": "351784c0714bb8ad87b98ca17f38eb68cca0e603b071edd1320fab9c29fb6040",
+      "sha256": "07051da080eac4f6c6a87bd9611fa018f0d237c7c8c718385da97ec69869eb11",
       "size": 25603
     },
     "list.pdf": {
@@ -106,8 +106,8 @@
       "size": 12198
     },
     "vacancy_page.html": {
-      "sha256": "491be93aa46978816aa853cce91e72dd9ba182c2a01500ccb890e15e52b114af",
-      "size": 45365
+      "sha256": "b307fa25c4b7f13f1bcb947cdb1b581e92c9cb641ff22e9ccc1cbcf37bcbbfb2",
+      "size": 45790
     }
   }
 }

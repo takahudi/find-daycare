@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/22-takaai.pdf": {
       "sha256": "67411714a495f69bab98ec9386463c482b8b501598884c5387da617901bcaf2f",
@@ -141,17 +141,9 @@
       "sha256": "664756aa9ad089a494c769a0c29ed9cd577c9e534d73d279d25a60f97ff155c9",
       "size": 964684
     },
-    "homepage-sources/1.html": {
-      "sha256": "29721befc7d2913e21f00b8ff977f8f3168bb428a1818f598c83101b01f2fb34",
-      "size": 35655
-    },
-    "homepage-sources/2.html": {
-      "sha256": "3468ca333980983db4bcb5c69fd077def08229d42c29ff9f427901cf3ece8f74",
-      "size": 37913
-    },
     "kigyo_page.html": {
-      "sha256": "8b9119dd90e8e61377dafd0e7c26d2f5f189edfe54654e5fded906fdc2499b6c",
-      "size": 37083
+      "sha256": "a217010b844c64c22f8d74b34111db99b5b4f1ce86f2419c397d6de655bf0b1c",
+      "size": 37082
     },
     "list.pdf": {
       "sha256": "c5483cab07027b49c6fe22116bab09b480856a3ff4f0426866b14401821856fb",
@@ -162,8 +154,8 @@
       "size": 13167
     },
     "vacancy_page.html": {
-      "sha256": "c0053f78114586700d0ecbb7cb5c832ee066acc645f18fd190070554a064f0d4",
-      "size": 49267
+      "sha256": "92e399fbfdc8a00632a7d30f60a492f7b341f619bc81c0a68d46e429c36fb5aa",
+      "size": 49260
     }
   }
 }

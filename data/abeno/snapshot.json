@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/19-hannnan.pdf": {
       "sha256": "779d70605253cc2618568851d0a46c0b519f182f28cb6815e8b0902dda26aa6a",
@@ -206,7 +206,7 @@
       "size": 67937
     },
     "kigyo_page.html": {
-      "sha256": "23ead79d640c84043df48c9e3e962b4300711fdadade07a742f2f32fa5a50cc1",
+      "sha256": "1fa59d7a4c74bf140b06ada36fbe93e483ea9cddb5db67e6a255d3b96d195e25",
       "size": 36512
     },
     "list.pdf": {
@@ -218,8 +218,8 @@
       "size": 14180
     },
     "vacancy_page.html": {
-      "sha256": "ae001093e823691f96a00e212f2d472f399349f4e596b1aa0caaeed6ed3fda53",
-      "size": 56849
+      "sha256": "b7f89d2033e25ab9311e42f2b17b0834b9561407bc885ad1ca8a32d2c01d9136",
+      "size": 56850
     }
   }
 }

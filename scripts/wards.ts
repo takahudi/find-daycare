@@ -198,10 +198,8 @@ export const WARDS: WardConfig[] = [
     vacancyPage: `${ORIGIN}/higashisumiyoshi/page/0000309073.html`,
     vacancyFile: null,
     kigyoPage: `${ORIGIN}/higashisumiyoshi/page/0000445313.html`,
-    homepageSources: [
-      { label: '保育所（園）', url: `${ORIGIN}/higashisumiyoshi/page/0000386167.html` },
-      { label: '認定こども園・小規模保育施設', url: `${ORIGIN}/higashisumiyoshi/page/0000386168.html` },
-    ],
+    // 旧ページ（保育所（園） 0000386167.html・認定こども園・小規模保育施設 0000386168.html）は削除済み（404）。websites.json は削除前に転記
+    homepageSources: [],
   },
   {
     id: 'sumiyoshi',
@@ -350,7 +348,7 @@ export const WARDS: WardConfig[] = [
     // 企業主導型の専用ページはなく、空き情報ページの添付PDFの下段「【企業主導型保育事業所】」の表で公表している。
     // 表は施設名と空き人数のみなので、所在地・電話は市の認可外保育施設一覧（詳細）と施設名で対応付ける
     kigyoPage: `${ORIGIN}/suminoe/page/0000496286.html`,
-    kigyoFile: /\/bosyuusuu\.pdf$/,
+    kigyoFile: /\/bosyuu[^/]*\.pdf$/,
     kigyoPdfSection: '【企業主導型保育事業所】',
     homepageSources: [{ label: '保育所（園）・認定こども園・地域型保育事業所', url: `${ORIGIN}/suminoe/page/0000504109.html` }],
   },

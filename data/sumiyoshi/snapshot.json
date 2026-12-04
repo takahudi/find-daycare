@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/21-karitaminami.pdf": {
       "sha256": "a215f66a7c52ab56370c66a98dbe6d58415b979a0136d96218e9ba63d9da96b8",
@@ -202,7 +202,7 @@
       "size": 63279
     },
     "kigyo_page.html": {
-      "sha256": "6e2d742488d3dbd1160dae4a7a459120ad3040caa9e6e62838ce4aab702be34a",
+      "sha256": "6468b1f71056b396d2bdfc4a745185bb8d83a60c3dac6f207e69b6a093733310",
       "size": 36742
     },
     "list.pdf": {
@@ -214,8 +214,8 @@
       "size": 14353
     },
     "vacancy_page.html": {
-      "sha256": "05cf749aaae4f1469980cbb754978c179e884e6b966156957eeb12631e2ace40",
-      "size": 50399
+      "sha256": "e8b940ee567c575721ca2e3a9af9bb0d9b1717fd57e78cb311efa450a5ef07d7",
+      "size": 50240
     }
   }
 }

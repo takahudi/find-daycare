@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/01-ooyodo.pdf": {
       "sha256": "d746a7e19ea09469a7edd5d8a011652ef8699c8b119628cab723721208c9c388",
@@ -230,11 +230,11 @@
       "size": 3996158
     },
     "kigyo.xlsx": {
-      "sha256": "798d50edebc084c3d23e100248b51afd5e55eeedaf2580a383ac52360dcd947e",
+      "sha256": "7bb68311f62037e84989bb730795d56ff898a61b5ef0d4d87e2a62873b123a89",
       "size": 19444
     },
     "kigyo_page.html": {
-      "sha256": "6a790ecbd7679ef0110c863d109a1e887a167cbf20ec42f0578c35301d330dad",
+      "sha256": "a3513c93b2f6c933adbb2b469e819b2c47bf57d834e3d48a2ca7a50ab586460a",
       "size": 27382
     },
     "list.pdf": {
@@ -246,12 +246,12 @@
       "size": 14993
     },
     "vacancy.xlsx": {
-      "sha256": "26f9e6f4506c096af6322c3d93d8901d025c6d96cc0378a0211dd279ba84e0f2",
-      "size": 26025
+      "sha256": "ef0c602f8988d3333c1c4aeb13b0ea4e5fd91c8ec59b4fd1cb00f312a968e9b6",
+      "size": 21093
     },
     "vacancy_page.html": {
-      "sha256": "ecd5bac37c251b557d76b84beb1fbd99360cbfacdd241b8bf70a8914402d9054",
-      "size": 35247
+      "sha256": "5b95af08c382441a39a4cd1f19d42123a4eb17bc89f344f2ae28393a0935d414",
+      "size": 35249
     }
   }
 }

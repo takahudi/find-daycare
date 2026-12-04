@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/18-imazu.pdf": {
       "sha256": "de16e98ad4ab01c92c769cb477eb7a2cdcc0f8b731b01fd2327a9c9d8e2ac0a7",
@@ -390,11 +390,11 @@
       "size": 234593
     },
     "kigyo.pdf": {
-      "sha256": "53e11712be9df7c7dfdd8d7b29b4fd1c37301db63213d1dd2e34ecd578057b3e",
-      "size": 60520
+      "sha256": "8930ca4daaade2fa38f2d761e8a762f48650084ae6d0b92e0afda2e1fee72a32",
+      "size": 60719
     },
     "kigyo_page.html": {
-      "sha256": "9d6f3b4646f9b65a199a1f008415a41cef625e4d2cfdeeec90ed4b8efc8d9f6b",
+      "sha256": "c184c31f261a6160f90bd75d6397dca325205d35661bf6dfc4b082ceea219d95",
       "size": 31552
     },
     "list.pdf": {
@@ -406,12 +406,12 @@
       "size": 13764
     },
     "vacancy.xls": {
-      "sha256": "5240b9b35eb4b712fb84db6d8b735dc044d63798b095012f86ec5d7511c019e9",
+      "sha256": "6542668444dbc0a37c3ae620b4aa45eeffdf434f9228684d5fb06e5d72d0ada4",
       "size": 34816
     },
     "vacancy_page.html": {
-      "sha256": "78d50f596765269bc6b8c8d11279d87830c6f20106dfeb47373641e230ed49b4",
-      "size": 32089
+      "sha256": "49cdc0c3e9029a1d41926983d05e1a5bcbd7f001c6b07f41302c3514ec01e81f",
+      "size": 32144
     }
   }
 }

@@ -55,16 +55,29 @@ export async function reconcileVacancies(ward: WardConfig, wardFacilities: Facil
     .map(([t]) => t)
     .filter((t) => tableRows(t).some(isHeaderRow) && /0歳/.test(t));
   if (!wardRowsToCheck.length) {
-    for (const row of pageTables.flatMap((t) => tableRows(t))) {
-      // 結合セルは列数ぶんに展開する。福島区の小規模保育は3〜5歳の欄が上の行から縦に結合されていて、
-      // 2行目以降は「施設名・0歳・1歳・2歳」の4列しかないので、3〜5歳を空欄として補う
-      let cells = row.flatMap((c) => [c.text, ...Array<string>(c.span - 1).fill('')]);
-      if (cells.length === 4 && cells.slice(1).every((v) => /^\d+$/.test(v))) cells = [...cells, '', '', ''];
-      // 末尾6列が年齢別の空き人数。その前の列（区分・施設名・所在地・電話）のどれかが施設名
-      if (cells.length < 7 || isHeaderRow(row) || /期間限定/.test(cells.join(''))) continue;
-      // 表の中の空行・区分だけの行（福島区）は飛ばす
-      if (cells.slice(-6).every((v) => v === '') || cells.slice(0, -6).every((n) => !n)) continue;
-      wardRowsToCheck.push({ names: cells.slice(0, -6), vals: cells.slice(-6) });
+    for (const t of pageTables) {
+      const rows = tableRows(t);
+      // 都島区のように「5歳」の右に空列が入る表があるため、見出し行の「5歳」の右にある列数を数えて除く
+      const ageHeader = rows
+        .filter(isHeaderRow)
+        .map((r) => r.flatMap((c) => [c.text, ...Array<string>(c.span - 1).fill('')]))
+        .find((cs) => cs.some((h) => /0歳/.test(h)) && cs.some((h) => /5歳/.test(h)));
+      const fiveCol = ageHeader ? ageHeader.findIndex((h) => /5歳/.test(h)) : -1;
+      const trailingCols = ageHeader && fiveCol >= 0 ? ageHeader.length - 1 - fiveCol : 0;
+      for (const row of rows) {
+        // 結合セルは列数ぶんに展開する。福島区の小規模保育は3〜5歳の欄が上の行から縦に結合されていて、
+        // 2行目以降は「施設名・0歳・1歳・2歳」の4列しかないので、3〜5歳を空欄として補う
+        let cells = row.flatMap((c) => [c.text, ...Array<string>(c.span - 1).fill('')]);
+        if (cells.length === 4 && cells.slice(1).every((v) => /^\d+$/.test(v))) cells = [...cells, '', '', ''];
+        const end = cells.length - trailingCols;
+        // 年齢別の空き人数6列より前の列（区分・施設名・所在地・電話）のどれかが施設名
+        if (end < 7 || isHeaderRow(row) || /期間限定/.test(cells.join(''))) continue;
+        const names = cells.slice(0, end - 6);
+        const vals = cells.slice(end - 6, end);
+        // 表の中の空行・区分だけの行（福島区）は飛ばす
+        if (vals.every((v) => v === '') || names.every((n) => !n)) continue;
+        wardRowsToCheck.push({ names, vals });
+      }
     }
   }
   // 添付PDFの表だけで公表している区（旭区）は、PDFの表を列の位置で読む

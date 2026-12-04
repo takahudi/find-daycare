@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/23-hiranonishi.pdf": {
       "sha256": "75f2258111194f2bff858394ed34a8f71e3dfd10d6d4e3ba82123a66b05ec625",
@@ -366,7 +366,7 @@
       "size": 153795
     },
     "kigyo_page.html": {
-      "sha256": "fd8aaf204552d27127577690b7f2aead0abb33089aea7410de29cf3ee0bb536a",
+      "sha256": "db15f0e1796aad93c7a403ad37f7ff3f9e25e3b0426619fe6d46e41df82af23d",
       "size": 28327
     },
     "list.pdf": {
@@ -378,7 +378,7 @@
       "size": 13771
     },
     "vacancy_page.html": {
-      "sha256": "9acbefecd7077a0e60b42b8ff28e391607af4c00f1c09602c2b927ba17138af9",
+      "sha256": "06b012b471239577b6ede129d4a3d92fc69feb569be5216298c11d738eb1e05d",
       "size": 43139
     }
   }

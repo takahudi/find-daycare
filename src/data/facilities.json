@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-11-22T15:10:24.329Z",
-  "citySnapshot": "2026-11-23",
+  "generatedAt": "2026-12-04T11:45:58.739Z",
+  "citySnapshot": "2026-12-04",
   "wards": [
     {
       "id": "chuo",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "中央区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "中央区役所「保育施設等の空き状況」",
@@ -31,12 +31,12 @@
     },
     {
       "id": "higashinari",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "東成区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "東成区役所「保育施設等の空き状況」",
@@ -62,12 +62,12 @@
     },
     {
       "id": "tennoji",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "天王寺区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "天王寺区役所「保育施設等の空き状況」",
@@ -97,12 +97,12 @@
     },
     {
       "id": "naniwa",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "浪速区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "浪速区役所「保育施設等の空き状況」",
@@ -144,12 +144,12 @@
     },
     {
       "id": "nishi",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "西区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "西区役所「保育施設等の空き状況」",
@@ -175,12 +175,12 @@
     },
     {
       "id": "ikuno",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "生野区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "生野区役所「保育施設等の空き状況」",
@@ -198,11 +198,11 @@
     },
     {
       "id": "abeno",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "阿倍野区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
       "kigyoVacancyAsOf": "令和8年4月1日現在",
       "sources": [
         {
@@ -225,12 +225,12 @@
     },
     {
       "id": "joto",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "城東区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "城東区役所「保育施設等の空き状況」",
@@ -252,12 +252,12 @@
     },
     {
       "id": "kita",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "北区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "北区役所「保育施設等の空き状況」",
@@ -279,12 +279,12 @@
     },
     {
       "id": "miyakojima",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "都島区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "都島区役所「保育施設等の空き状況」",
@@ -302,12 +302,12 @@
     },
     {
       "id": "fukushima",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "福島区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "福島区役所「保育施設等の空き状況」",
@@ -329,12 +329,12 @@
     },
     {
       "id": "nishinari",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "西成区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "西成区役所「保育施設等の空き状況」",
@@ -352,12 +352,12 @@
     },
     {
       "id": "higashisumiyoshi",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "東住吉区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "東住吉区役所「保育施設等の空き状況」",
@@ -368,14 +368,6 @@
           "url": "https://www.city.osaka.lg.jp/kodomo/page/0000012695.html"
         },
         {
-          "label": "東住吉区役所「保育所（園）」（各施設のホームページ）",
-          "url": "https://www.city.osaka.lg.jp/higashisumiyoshi/page/0000386167.html"
-        },
-        {
-          "label": "東住吉区役所「認定こども園・小規模保育施設」（各施設のホームページ）",
-          "url": "https://www.city.osaka.lg.jp/higashisumiyoshi/page/0000386168.html"
-        },
-        {
           "label": "東住吉区役所「企業主導型保育事業所の空き情報」（企業主導型の空き人数【地域枠】）",
           "url": "https://www.city.osaka.lg.jp/higashisumiyoshi/page/0000445313.html"
         }
@@ -383,12 +375,12 @@
     },
     {
       "id": "sumiyoshi",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "住吉区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "住吉区役所「保育施設等の空き状況」",
@@ -410,12 +402,12 @@
     },
     {
       "id": "hirano",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "平野区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "平野区役所「保育施設等の空き状況」",
@@ -437,12 +429,12 @@
     },
     {
       "id": "tsurumi",
-      "snapshot": "2026-11-22",
+      "snapshot": "2026-12-04",
       "name": "鶴見区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "鶴見区役所「保育施設等の空き状況」",
@@ -464,12 +456,12 @@
     },
     {
       "id": "asahi",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "旭区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "旭区役所「保育施設等の空き状況」",
@@ -487,11 +479,11 @@
     },
     {
       "id": "yodogawa",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "淀川区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
       "kigyoVacancyAsOf": null,
       "sources": [
         {
@@ -510,12 +502,12 @@
     },
     {
       "id": "higashiyodogawa",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "東淀川区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "東淀川区役所「保育施設等の空き状況」",
@@ -533,12 +525,12 @@
     },
     {
       "id": "nishiyodogawa",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "西淀川区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "西淀川区役所「保育施設等の空き状況」",
@@ -560,12 +552,12 @@
     },
     {
       "id": "konohana",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "此花区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "此花区役所「保育施設等の空き状況」",
@@ -583,12 +575,12 @@
     },
     {
       "id": "minato",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "港区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "港区役所「保育施設等の空き状況」",
@@ -606,12 +598,12 @@
     },
     {
       "id": "taisho",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "大正区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "大正区役所「保育施設等の空き状況」",
@@ -633,12 +625,12 @@
     },
     {
       "id": "suminoe",
-      "snapshot": "2026-11-23",
+      "snapshot": "2026-12-04",
       "name": "住之江区",
-      "vacancyAsOf": "令和8年11月1日現在",
-      "vacancyFor": "12月1日入所用",
-      "admissionDate": "2026-12-01",
-      "kigyoVacancyAsOf": "令和8年11月1日現在",
+      "vacancyAsOf": "令和8年12月1日現在",
+      "vacancyFor": "1月1日入所用",
+      "admissionDate": "2027-01-01",
+      "kigyoVacancyAsOf": "令和8年12月1日現在",
       "sources": [
         {
           "label": "住之江区役所「保育施設等の空き状況」",
@@ -687,8 +679,8 @@
       "lat": 34.680602,
       "lng": 135.516296,
       "vacancies": [
-        1,
         0,
+        1,
         1,
         5,
         3,
@@ -831,7 +823,7 @@
       "lng": 135.511481,
       "vacancies": [
         0,
-        1,
+        0,
         2,
         null,
         null,
@@ -988,10 +980,10 @@
       "lat": 34.666226,
       "lng": 135.509663,
       "vacancies": [
-        1,
-        1,
-        1,
-        1,
+        0,
+        0,
+        2,
+        0,
         0,
         0
       ],
@@ -1202,7 +1194,7 @@
         0,
         1,
         0,
-        3
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -1251,7 +1243,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         1,
         1,
         0
@@ -1306,7 +1298,7 @@
         0,
         1,
         0,
-        2
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -1461,7 +1453,7 @@
         0,
         0,
         0,
-        2,
+        0,
         4
       ],
       "sharedVacancy": null,
@@ -1757,7 +1749,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -1909,7 +1901,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        2,
         4,
         0,
         0
@@ -2387,7 +2379,7 @@
       "lng": 135.514609,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         null,
         null,
@@ -3066,7 +3058,7 @@
         0,
         0,
         0,
-        0,
+        1,
         1,
         0
       ],
@@ -3195,7 +3187,7 @@
       "lat": 34.683582083358,
       "lng": 135.51813102068,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -3641,8 +3633,8 @@
       "vacancies": [
         null,
         0,
-        0,
-        0,
+        1,
+        1,
         0,
         0
       ],
@@ -3727,9 +3719,9 @@
       "lat": 34.672842005747,
       "lng": 135.5095544345,
       "vacancies": [
-        1,
-        1,
-        1,
+        0,
+        0,
+        0,
         null,
         null,
         null
@@ -3774,7 +3766,7 @@
       "vacancies": [
         0,
         3,
-        2,
+        1,
         0,
         null,
         null
@@ -3819,9 +3811,9 @@
       "vacancies": [
         null,
         null,
-        0,
-        0,
-        0,
+        null,
+        1,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -3916,7 +3908,7 @@
         0,
         0,
         1,
-        7,
+        6,
         2,
         8
       ],
@@ -4170,7 +4162,7 @@
       "lat": 34.676951,
       "lng": 135.556843,
       "vacancies": [
-        3,
+        0,
         0,
         0,
         0,
@@ -4636,7 +4628,7 @@
       "lng": 135.55151,
       "vacancies": [
         0,
-        1,
+        0,
         1,
         null,
         null,
@@ -4683,7 +4675,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -4728,8 +4720,8 @@
       "lng": 135.540968,
       "vacancies": [
         0,
-        0,
         1,
+        0,
         null,
         null,
         null
@@ -5181,9 +5173,9 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         7,
-        6,
+        5,
         8
       ],
       "sharedVacancy": null,
@@ -5325,10 +5317,10 @@
       "lat": 34.668008,
       "lng": 135.529071,
       "vacancies": [
+        1,
         0,
-        0,
-        0,
-        2,
+        1,
+        1,
         1,
         0
       ],
@@ -5426,12 +5418,12 @@
       "lat": 34.654749,
       "lng": 135.513139,
       "vacancies": [
-        2,
+        1,
         1,
         0,
-        0,
-        0,
-        0
+        3,
+        2,
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -5477,7 +5469,7 @@
       "lat": 34.647415,
       "lng": 135.517462,
       "vacancies": [
-        0,
+        1,
         0,
         2,
         0,
@@ -5585,10 +5577,10 @@
       "vacancies": [
         0,
         0,
+        1,
         0,
         0,
-        0,
-        1
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -5636,7 +5628,7 @@
       "lng": 135.525965,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -5791,7 +5783,7 @@
       "lat": 34.654062,
       "lng": 135.52247,
       "vacancies": [
-        3,
+        0,
         0,
         0,
         0,
@@ -5948,7 +5940,7 @@
       "lng": 135.53242,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -6099,7 +6091,7 @@
       "lat": 34.647449,
       "lng": 135.518152,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         0,
@@ -6151,11 +6143,11 @@
       "lng": 135.527913,
       "vacancies": [
         0,
-        1,
         0,
         0,
         0,
-        2
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -6254,7 +6246,7 @@
       "lat": 34.67472,
       "lng": 135.521003,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         1,
@@ -6361,7 +6353,7 @@
         0,
         0,
         0,
-        0,
+        1,
         1,
         0
       ],
@@ -6607,7 +6599,7 @@
       "lat": 34.674112,
       "lng": 135.521853,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -6792,7 +6784,7 @@
       "lng": 135.531638,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -6982,8 +6974,8 @@
       "lng": 135.519525,
       "vacancies": [
         0,
-        0,
         1,
+        2,
         null,
         null,
         null
@@ -7470,7 +7462,7 @@
       "lng": 135.518433,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -7849,10 +7841,10 @@
       "lng": 135.491306,
       "vacancies": [
         0,
-        1,
+        0,
+        5,
         6,
-        6,
-        12,
+        11,
         6
       ],
       "sharedVacancy": null,
@@ -7902,7 +7894,7 @@
       "lng": 135.484514,
       "vacancies": [
         0,
-        1,
+        0,
         2,
         9,
         9,
@@ -7956,7 +7948,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         0,
         0,
         0
@@ -8112,7 +8104,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         2,
         0
@@ -8164,7 +8156,7 @@
       "lng": 135.500243,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         1,
         1,
@@ -8219,7 +8211,7 @@
         0,
         1,
         0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -8269,9 +8261,9 @@
       "vacancies": [
         0,
         0,
-        1,
-        1,
+        2,
         0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -8322,7 +8314,7 @@
         0,
         0,
         0,
-        2,
+        1,
         1,
         1
       ],
@@ -8376,8 +8368,8 @@
         0,
         0,
         0,
-        1,
-        1
+        0,
+        2
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -8518,7 +8510,7 @@
       "lng": 135.495892,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         null,
         null,
@@ -8790,9 +8782,9 @@
       "lat": 34.6572503983,
       "lng": 135.503931722,
       "vacancies": [
+        1,
         0,
         1,
-        2,
         null,
         null,
         null
@@ -8968,9 +8960,9 @@
       "lat": 34.6573304591,
       "lng": 135.496041255,
       "vacancies": [
+        1,
+        1,
         0,
-        2,
-        2,
         null,
         null,
         null
@@ -9119,7 +9111,7 @@
       "lng": 135.481644,
       "vacancies": [
         0,
-        4,
+        3,
         3,
         6,
         0,
@@ -9175,9 +9167,9 @@
         0,
         0,
         0,
-        1,
         0,
-        1
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -9517,7 +9509,7 @@
         null,
         null,
         0,
-        3,
+        2,
         0,
         0
       ],
@@ -9567,7 +9559,7 @@
       "lat": 34.671564,
       "lng": 135.489879,
       "vacancies": [
-        2,
+        0,
         0,
         null,
         null,
@@ -9662,8 +9654,8 @@
       "lng": 135.491729,
       "vacancies": [
         0,
-        1,
-        1,
+        0,
+        0,
         0,
         1,
         3
@@ -9717,7 +9709,7 @@
         0,
         0,
         1,
-        3,
+        2,
         0,
         2
       ],
@@ -9755,7 +9747,7 @@
       "lat": 34.670296,
       "lng": 135.481609,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         0,
@@ -10018,7 +10010,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         3,
         3,
         2
@@ -10069,11 +10061,11 @@
       "lat": 34.677657,
       "lng": 135.486403,
       "vacancies": [
-        2,
-        3,
         0,
         1,
+        0,
         1,
+        2,
         1
       ],
       "sharedVacancy": null,
@@ -10226,7 +10218,7 @@
       "lng": 135.482784,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         5,
         0,
@@ -10283,7 +10275,7 @@
         0,
         0,
         0,
-        0,
+        1,
         2
       ],
       "sharedVacancy": null,
@@ -10487,7 +10479,7 @@
         0,
         0,
         0,
-        3,
+        2,
         0,
         0
       ],
@@ -11200,7 +11192,7 @@
       "lat": 34.676384,
       "lng": 135.486112,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -11517,7 +11509,7 @@
       "lat": 34.67722280318,
       "lng": 135.49586816493,
       "vacancies": [
-        2,
+        0,
         3,
         3,
         null,
@@ -11568,20 +11560,14 @@
       "lat": 34.676294987441,
       "lng": 135.49495769429,
       "vacancies": [
-        1,
-        1,
+        0,
+        0,
         0,
         null,
         null,
         null
       ],
-      "sharedVacancy": {
-        "ages": [
-          0,
-          1
-        ],
-        "count": 1
-      },
+      "sharedVacancy": null,
       "capacity": {
         "total": 30,
         "byAge": []
@@ -11595,7 +11581,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "0・1歳クラスの空きはあわせて1人です（区の一覧で結合表記）。月極保育の対象は2歳まで。事業開始 平成30年3月1日。",
+      "note": "月極保育の対象は2歳まで。事業開始 平成30年3月1日。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=59",
@@ -11795,8 +11781,8 @@
       "lat": 34.669504882076,
       "lng": 135.49668342484,
       "vacancies": [
-        0,
-        0,
+        1,
+        1,
         0,
         null,
         null,
@@ -11840,7 +11826,7 @@
       "lng": 135.49091527798,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         null,
         null,
@@ -12107,7 +12093,7 @@
       "lng": 135.48190817371,
       "vacancies": [
         null,
-        2,
+        1,
         1,
         null,
         null,
@@ -12275,12 +12261,12 @@
       "lat": 34.677881740139,
       "lng": 135.47904864343,
       "vacancies": [
-        3,
-        2,
-        2,
-        null,
-        null,
-        null
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -12454,7 +12440,7 @@
       "vacancies": [
         null,
         null,
-        null,
+        0,
         0,
         0,
         0
@@ -12497,19 +12483,13 @@
       "lng": 135.49069690463,
       "vacancies": [
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         null,
         null
       ],
-      "sharedVacancy": {
-        "ages": [
-          1,
-          2
-        ],
-        "count": 1
-      },
+      "sharedVacancy": null,
       "capacity": {
         "total": 19,
         "byAge": []
@@ -12523,7 +12503,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "1・2歳クラスの空きはあわせて1人です（区の一覧で結合表記）。月極保育の対象は3歳まで。事業開始 平成29年4月1日。",
+      "note": "月極保育の対象は3歳まで。事業開始 平成29年4月1日。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=54",
@@ -12593,7 +12573,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         5,
         5,
         5
@@ -12687,7 +12667,7 @@
       "lat": 34.673619601122,
       "lng": 135.49645197204,
       "vacancies": [
-        1,
+        0,
         1,
         0,
         null,
@@ -12823,7 +12803,7 @@
         null,
         null,
         8,
-        4,
+        5,
         8,
         0
       ],
@@ -12875,8 +12855,8 @@
       "vacancies": [
         0,
         0,
-        2,
-        11,
+        0,
+        10,
         5,
         1
       ],
@@ -12980,7 +12960,7 @@
       "lat": 34.661571,
       "lng": 135.541667,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         0,
@@ -13082,7 +13062,7 @@
       "lng": 135.538373,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -13297,7 +13277,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -13401,9 +13381,9 @@
       "vacancies": [
         0,
         0,
-        1,
-        4,
-        6,
+        3,
+        0,
+        7,
         3
       ],
       "sharedVacancy": null,
@@ -13451,10 +13431,10 @@
       "lng": 135.534768,
       "vacancies": [
         0,
-        1,
         0,
-        1,
-        1,
+        0,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -13503,7 +13483,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         4,
         0
@@ -13610,9 +13590,9 @@
         0,
         0,
         0,
-        1,
-        2,
-        2
+        0,
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -13662,7 +13642,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         1,
         0,
         2
@@ -14132,7 +14112,7 @@
       "lat": 34.63895,
       "lng": 135.548218,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         0,
@@ -14364,7 +14344,7 @@
         "体調不良児対応型"
       ],
       "approvedOn": "2024年4月1日",
-      "note": "空き人数は区の公表値です（大阪市の空き情報マップのデータでは3歳児1人・4歳児0人・5歳児2人）。",
+      "note": "空き人数は区の公表値です（大阪市の空き情報マップのデータでは2歳児0人・3歳児1人・4歳児0人・5歳児2人）。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000012/12688/h15-21-popinstatumi.pdf",
@@ -14434,7 +14414,7 @@
       "lng": 135.531361,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         null,
         null,
@@ -14571,8 +14551,8 @@
       "lat": 34.659793,
       "lng": 135.54436,
       "vacancies": [
-        1,
         0,
+        1,
         0,
         null,
         null,
@@ -14891,13 +14871,19 @@
       "lng": 135.549637,
       "vacancies": [
         0,
-        0,
-        0,
+        1,
+        1,
         null,
         null,
         null
       ],
-      "sharedVacancy": null,
+      "sharedVacancy": {
+        "ages": [
+          1,
+          2
+        ],
+        "count": 1
+      },
       "capacity": {
         "total": 12,
         "byAge": []
@@ -14911,7 +14897,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "月極保育の対象は5歳まで。事業開始 令和元年7月1日。地図の位置は住所から推定しています。",
+      "note": "1・2歳クラスの空きはあわせて1人です（区の一覧で結合表記）。月極保育の対象は5歳まで。事業開始 令和元年7月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=113",
@@ -14978,7 +14964,7 @@
       "lat": 34.641392,
       "lng": 135.535126,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         null,
@@ -15114,7 +15100,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -15212,9 +15198,9 @@
       "vacancies": [
         0,
         0,
-        1,
         0,
-        0,
+        2,
+        2,
         0
       ],
       "sharedVacancy": null,
@@ -15475,7 +15461,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -15580,9 +15566,9 @@
       "vacancies": [
         0,
         0,
-        0,
-        0,
-        4,
+        1,
+        2,
+        5,
         0
       ],
       "sharedVacancy": null,
@@ -15635,8 +15621,8 @@
         0,
         0,
         0,
-        3,
-        2
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -15687,7 +15673,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -16050,7 +16036,7 @@
       "lat": 34.625658,
       "lng": 135.50844,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         0,
@@ -17088,8 +17074,8 @@
       "lat": 34.624301,
       "lng": 135.511066,
       "vacancies": [
-        0,
-        0,
+        2,
+        1,
         0,
         null,
         null,
@@ -17227,7 +17213,7 @@
       "lng": 135.516567,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         null,
         null,
@@ -17413,7 +17399,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -17471,7 +17457,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成29年7月1日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成29年7月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=129",
@@ -17496,7 +17482,7 @@
       "vacancies": [
         null,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -17515,7 +17501,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は3歳まで。事業開始 平成29年4月1日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は3歳まで。事業開始 平成29年4月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=132",
@@ -17560,7 +17546,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成29年11月13日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成29年11月13日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=132",
@@ -17604,7 +17590,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成31年4月1日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成31年4月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=130",
@@ -17648,7 +17634,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成31年3月29日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 平成31年3月29日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=129",
@@ -17692,7 +17678,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 令和元年6月1日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は2歳まで。事業開始 令和元年6月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=131",
@@ -17736,7 +17722,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は5歳まで。事業開始 令和2年5月1日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は5歳まで。事業開始 令和2年5月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=133",
@@ -17780,7 +17766,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は3歳まで。事業開始 令和3年4月1日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は3歳まで。事業開始 令和3年4月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=135",
@@ -17803,9 +17789,9 @@
       "lat": 34.624016,
       "lng": 135.496887,
       "vacancies": [
-        3,
-        2,
-        1,
+        0,
+        0,
+        0,
         null,
         null,
         null
@@ -17824,7 +17810,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "空き人数は令和8年10月16日の区の調査時点の値です。月極保育の対象は3歳まで。事業開始 令和5年3月27日。地図の位置は住所から推定しています。",
+      "note": "空き人数は令和8年11月10日の区の調査時点の値です。月極保育の対象は3歳まで。事業開始 令和5年3月27日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=134",
@@ -17903,7 +17889,7 @@
         0,
         0,
         0,
-        1,
+        2,
         2,
         0
       ],
@@ -18063,9 +18049,9 @@
         0,
         0,
         0,
-        0,
+        1,
         4,
-        12
+        7
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -18116,7 +18102,7 @@
         0,
         0,
         0,
-        4,
+        3,
         3,
         0
       ],
@@ -18221,7 +18207,7 @@
       "lng": 135.55894,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         1,
         0,
@@ -18277,7 +18263,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -18380,8 +18366,8 @@
       "vacancies": [
         0,
         0,
-        2,
-        3,
+        0,
+        0,
         0,
         0
       ],
@@ -18590,8 +18576,8 @@
         0,
         0,
         0,
-        1,
-        2,
+        0,
+        0,
         5
       ],
       "sharedVacancy": null,
@@ -18742,7 +18728,7 @@
       "lat": 34.704501,
       "lng": 135.537375,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         0,
@@ -18905,10 +18891,10 @@
       "vacancies": [
         0,
         0,
-        1,
         0,
         0,
-        1
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -19008,11 +18994,11 @@
       "lat": 34.705859,
       "lng": 135.545036,
       "vacancies": [
+        1,
         0,
         0,
         0,
         1,
-        2,
         1
       ],
       "sharedVacancy": null,
@@ -19330,10 +19316,10 @@
       "vacancies": [
         0,
         0,
-        3,
+        1,
         2,
         0,
-        0
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -19383,7 +19369,7 @@
       "lng": 135.557808,
       "vacancies": [
         0,
-        0,
+        3,
         0,
         0,
         0,
@@ -19533,7 +19519,7 @@
       "lat": 34.69443,
       "lng": 135.546446,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -19671,9 +19657,9 @@
       "lat": 34.700977,
       "lng": 135.550822,
       "vacancies": [
-        1,
         0,
-        3,
+        0,
+        2,
         null,
         null,
         null
@@ -19859,8 +19845,8 @@
         0,
         0,
         0,
-        2,
-        0
+        1,
+        2
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -19954,7 +19940,7 @@
       "lat": 34.705509,
       "lng": 135.538095,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -20001,9 +19987,9 @@
       "lng": 135.547864,
       "vacancies": [
         0,
-        1,
         0,
-        1,
+        0,
+        0,
         1,
         0
       ],
@@ -20055,7 +20041,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         0,
         1,
         2
@@ -20177,7 +20163,7 @@
       "vacancies": [
         1,
         0,
-        0,
+        1,
         null,
         null,
         null
@@ -20554,11 +20540,11 @@
       "lat": 34.71422,
       "lng": 135.498156,
       "vacancies": [
-        2,
         0,
         0,
-        3,
-        2,
+        0,
+        1,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -20662,8 +20648,8 @@
       "vacancies": [
         0,
         0,
-        2,
-        1,
+        0,
+        0,
         0,
         0
       ],
@@ -20714,11 +20700,11 @@
       "lng": 135.506852,
       "vacancies": [
         0,
-        1,
         0,
         0,
         1,
-        0
+        1,
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -20823,7 +20809,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -20875,9 +20861,9 @@
       "vacancies": [
         0,
         0,
-        2,
         0,
-        3,
+        1,
+        2,
         0
       ],
       "sharedVacancy": null,
@@ -20977,7 +20963,7 @@
       "lat": 34.715918,
       "lng": 135.513917,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         0,
@@ -21064,7 +21050,7 @@
       "lng": 135.479887,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -21111,7 +21097,7 @@
       "operator": "社会福祉法人 清光福祉会",
       "postalCode": "531-0041",
       "address": "大阪市北区天神橋8-4-16",
-      "phone": "06-6755-4600",
+      "phone": "06‐6755-4600",
       "lat": 34.71598,
       "lng": 135.511044,
       "vacancies": [
@@ -21170,7 +21156,7 @@
         0,
         0,
         0,
-        2,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -21273,8 +21259,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        1,
+        2,
         0
       ],
       "sharedVacancy": null,
@@ -21326,8 +21312,8 @@
         0,
         0,
         0,
-        1,
-        2
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -21429,7 +21415,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         0
       ],
@@ -21533,9 +21519,9 @@
         0,
         0,
         0,
-        1,
         0,
-        2
+        1,
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -21586,7 +21572,7 @@
         0,
         0,
         0,
-        3,
+        4,
         1
       ],
       "sharedVacancy": null,
@@ -21770,7 +21756,7 @@
       "ownership": "私立",
       "operator": "株式会社 アイグラン",
       "postalCode": "530-0043",
-      "address": "大阪市北区天満3-10-4 2・3階",
+      "address": "大阪市北区天満3-10-4 2",
       "phone": "06-6151-3493",
       "lat": 34.694866,
       "lng": 135.515123,
@@ -21883,7 +21869,7 @@
         0,
         0,
         0,
-        0
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -21935,7 +21921,7 @@
         0,
         0,
         0,
-        7
+        8
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -22085,8 +22071,8 @@
       "lat": 34.706525,
       "lng": 135.506406,
       "vacancies": [
+        2,
         1,
-        0,
         0,
         0,
         0,
@@ -22197,8 +22183,8 @@
         null,
         0,
         0,
-        0,
-        0
+        4,
+        3
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -22522,9 +22508,9 @@
       "lat": 34.695458,
       "lng": 135.50749,
       "vacancies": [
-        1,
         0,
-        2,
+        0,
+        0,
         null,
         null,
         null
@@ -22568,9 +22554,9 @@
       "lat": 34.71079,
       "lng": 135.493414,
       "vacancies": [
-        0,
         1,
-        2,
+        0,
+        3,
         null,
         null,
         null
@@ -22846,7 +22832,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -22892,7 +22878,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -23075,9 +23061,9 @@
       "lat": 34.699291,
       "lng": 135.505936,
       "vacancies": [
+        0,
         4,
-        6,
-        8,
+        3,
         1,
         1,
         1
@@ -23120,7 +23106,7 @@
       "lng": 135.516876,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -23530,7 +23516,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -23573,7 +23559,7 @@
       "lng": 135.504654,
       "vacancies": [
         0,
-        0,
+        1,
         1,
         null,
         null,
@@ -23617,13 +23603,19 @@
       "lng": 135.516556,
       "vacancies": [
         0,
-        0,
-        0,
+        1,
+        1,
         0,
         0,
         0
       ],
-      "sharedVacancy": null,
+      "sharedVacancy": {
+        "ages": [
+          1,
+          2
+        ],
+        "count": 1
+      },
       "capacity": {
         "total": 12,
         "byAge": []
@@ -23637,7 +23629,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "月極保育の対象は5歳まで。事業開始 平成30年4月1日。地図の位置は住所から推定しています。",
+      "note": "1・2歳クラスの空きはあわせて1人です（区の一覧で結合表記）。月極保育の対象は5歳まで。事業開始 平成30年4月1日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=7",
@@ -23785,19 +23777,13 @@
       "lng": 135.512314,
       "vacancies": [
         1,
-        1,
+        0,
         0,
         null,
         null,
         null
       ],
-      "sharedVacancy": {
-        "ages": [
-          0,
-          1
-        ],
-        "count": 1
-      },
+      "sharedVacancy": null,
       "capacity": {
         "total": 19,
         "byAge": []
@@ -23812,7 +23798,7 @@
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "0・1歳クラスの空きはあわせて1人です（区の一覧で結合表記）。月極保育の対象は2歳まで。事業開始 令和元年5月29日。地図の位置は住所から推定しています。",
+      "note": "月極保育の対象は2歳まで。事業開始 令和元年5月29日。地図の位置は住所から推定しています。",
       "website": null,
       "websiteLabel": null,
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=19",
@@ -24055,7 +24041,7 @@
         0,
         0,
         0,
-        10,
+        9,
         2,
         6
       ],
@@ -24214,9 +24200,9 @@
       "lat": 34.706514,
       "lng": 135.529693,
       "vacancies": [
-        1,
         0,
-        1,
+        0,
+        0,
         null,
         null,
         null
@@ -24324,8 +24310,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        2,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -24377,7 +24363,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -24589,7 +24575,7 @@
         0,
         1,
         3,
-        2,
+        3,
         0
       ],
       "sharedVacancy": null,
@@ -24639,10 +24625,10 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         1,
         0,
-        1
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -25059,10 +25045,10 @@
       "lat": 34.706737,
       "lng": 135.523642,
       "vacancies": [
-        1,
         0,
         0,
-        1,
+        0,
+        0,
         0,
         0
       ],
@@ -25166,9 +25152,9 @@
       "vacancies": [
         0,
         0,
+        1,
         0,
-        0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -25516,7 +25502,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        2,
         null,
         null,
         null
@@ -25652,7 +25638,7 @@
       "lat": 34.697345,
       "lng": 135.527295,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         null,
@@ -25699,7 +25685,7 @@
       "lng": 135.520252,
       "vacancies": [
         0,
-        2,
+        0,
         0,
         null,
         null,
@@ -25744,7 +25730,7 @@
       "lat": 34.710622,
       "lng": 135.530597,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -26194,8 +26180,8 @@
         0,
         0,
         0,
-        0,
-        2,
+        1,
+        4,
         9
       ],
       "sharedVacancy": null,
@@ -26246,9 +26232,9 @@
       "lng": 135.477605,
       "vacancies": [
         0,
-        1,
         0,
-        4,
+        0,
+        3,
         0,
         10
       ],
@@ -26876,7 +26862,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         1
       ],
@@ -26980,9 +26966,9 @@
       "vacancies": [
         0,
         0,
+        1,
         0,
-        0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -27137,9 +27123,9 @@
       "vacancies": [
         0,
         0,
+        2,
         0,
         0,
-        1,
         0
       ],
       "sharedVacancy": null,
@@ -27578,7 +27564,7 @@
       "lat": 34.688961,
       "lng": 135.474432,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -28218,7 +28204,7 @@
       "lng": 135.477325,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -28265,7 +28251,7 @@
         0,
         0,
         1,
-        0,
+        1,
         9
       ],
       "sharedVacancy": null,
@@ -28318,7 +28304,7 @@
         null,
         0,
         1,
-        0,
+        1,
         13
       ],
       "sharedVacancy": null,
@@ -28370,8 +28356,8 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -28516,12 +28502,12 @@
       "lat": 34.644474,
       "lng": 135.49097,
       "vacancies": [
+        0,
+        0,
+        0,
+        0,
         1,
-        0,
-        0,
-        0,
-        2,
-        1
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -28572,10 +28558,10 @@
       "lat": 34.646206,
       "lng": 135.506621,
       "vacancies": [
-        1,
+        0,
+        0,
         0,
         1,
-        0,
         1,
         1
       ],
@@ -28731,7 +28717,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         0,
         0,
         0
@@ -28835,8 +28821,8 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -28887,9 +28873,9 @@
       "vacancies": [
         0,
         0,
+        1,
         0,
         0,
-        2,
         0
       ],
       "sharedVacancy": null,
@@ -28993,7 +28979,7 @@
         0,
         0,
         0,
-        1,
+        0,
         1
       ],
       "sharedVacancy": null,
@@ -29318,8 +29304,8 @@
       "lat": 34.632020753983,
       "lng": 135.49273400192,
       "vacancies": [
+        2,
         0,
-        1,
         0,
         null,
         null,
@@ -29406,7 +29392,7 @@
       "lat": 34.635207,
       "lng": 135.537761,
       "vacancies": [
-        2,
+        0,
         0,
         0,
         0,
@@ -29460,8 +29446,8 @@
       "lng": 135.542686,
       "vacancies": [
         1,
-        1,
-        1,
+        0,
+        0,
         0,
         0,
         0
@@ -29515,7 +29501,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -29621,9 +29607,9 @@
         0,
         0,
         0,
-        7,
+        6,
         3,
-        1
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -29989,7 +29975,7 @@
       "vacancies": [
         1,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -30038,7 +30024,7 @@
       "lat": 34.632449,
       "lng": 135.531649,
       "vacancies": [
-        2,
+        1,
         0,
         0,
         null,
@@ -30199,7 +30185,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -30250,7 +30236,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         0,
         0,
         0
@@ -30759,7 +30745,7 @@
       "lng": 135.537563,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -30896,7 +30882,7 @@
       "lat": 34.618834,
       "lng": 135.532117,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -31707,11 +31693,11 @@
       "lng": 135.515987,
       "vacancies": [
         0,
-        1,
         0,
+        0,
+        6,
         2,
-        2,
-        0
+        5
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -31815,7 +31801,7 @@
         null,
         null,
         null,
-        2,
+        3,
         1,
         1
       ],
@@ -32075,7 +32061,7 @@
       "lat": 34.619996,
       "lng": 135.507823,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         null,
@@ -32128,7 +32114,7 @@
       "lat": 34.619684,
       "lng": 135.507925,
       "vacancies": [
-        2,
+        0,
         0,
         0,
         0,
@@ -32655,7 +32641,7 @@
       "lng": 135.493977,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         1,
         1,
@@ -32707,7 +32693,7 @@
       "lng": 135.513855,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -32916,7 +32902,7 @@
         0,
         0,
         0,
-        0,
+        2,
         0,
         0
       ],
@@ -33016,7 +33002,7 @@
       "lat": 34.597139,
       "lng": 135.504132,
       "vacancies": [
-        0,
+        1,
         0,
         null,
         null,
@@ -33074,7 +33060,7 @@
         null,
         null,
         0,
-        0,
+        1,
         null,
         null
       ],
@@ -33476,7 +33462,7 @@
       "lng": 135.521424,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -33514,7 +33500,7 @@
       "lat": 34.607218,
       "lng": 135.496814,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -33746,7 +33732,7 @@
       "vacancies": [
         0,
         0,
-        2,
+        1,
         null,
         null,
         null
@@ -34067,8 +34053,8 @@
       "lng": 135.490203,
       "vacancies": [
         0,
-        1,
-        1,
+        0,
+        0,
         null,
         null,
         null
@@ -34159,7 +34145,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         null,
         null,
         null
@@ -34619,7 +34605,7 @@
         0,
         0,
         0,
-        4,
+        3,
         7,
         8
       ],
@@ -34725,7 +34711,7 @@
         0,
         0,
         0,
-        2,
+        3,
         0
       ],
       "sharedVacancy": null,
@@ -34778,8 +34764,8 @@
         0,
         0,
         0,
-        4,
-        1,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -34832,9 +34818,9 @@
       "vacancies": [
         null,
         0,
-        1,
-        7,
-        7,
+        0,
+        6,
+        6,
         7
       ],
       "sharedVacancy": null,
@@ -34988,7 +34974,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        3,
         0,
         0,
         0
@@ -35040,8 +35026,8 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -35091,8 +35077,8 @@
         0,
         0,
         0,
-        1,
-        2,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -35249,7 +35235,7 @@
         0,
         0,
         0,
-        4,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -35298,9 +35284,9 @@
       "lng": 135.562883,
       "vacancies": [
         0,
-        1,
         0,
-        1,
+        0,
+        0,
         0,
         0
       ],
@@ -35405,9 +35391,9 @@
         0,
         0,
         0,
-        1,
-        3,
-        2
+        0,
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -35508,7 +35494,7 @@
         0,
         0,
         0,
-        3,
+        0,
         0,
         0
       ],
@@ -35559,7 +35545,7 @@
       "lng": 135.544489,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -35665,7 +35651,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -35717,7 +35703,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -35768,7 +35754,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -35976,9 +35962,9 @@
         0,
         0,
         0,
-        3,
-        4,
-        6
+        0,
+        0,
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -36618,7 +36604,7 @@
       "vacancies": [
         0,
         0,
-        2,
+        0,
         null,
         null,
         null
@@ -36664,7 +36650,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -36709,7 +36695,7 @@
       "lng": 135.546585,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         null,
@@ -36833,7 +36819,7 @@
       "lng": 135.544373,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -37298,8 +37284,8 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -37347,7 +37333,7 @@
         null,
         0,
         0,
-        0,
+        1,
         0,
         0
       ],
@@ -37397,7 +37383,7 @@
       "lat": 34.711125,
       "lng": 135.583059,
       "vacancies": [
-        0,
+        2,
         0,
         null,
         null,
@@ -37444,7 +37430,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        3,
         2,
         0,
         0
@@ -37650,12 +37636,12 @@
       "lat": 34.716139,
       "lng": 135.583536,
       "vacancies": [
-        2,
+        0,
         0,
         0,
         1,
         0,
-        2
+        1
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -37705,8 +37691,8 @@
       "vacancies": [
         0,
         0,
-        0,
         1,
+        0,
         0,
         0
       ],
@@ -37959,10 +37945,10 @@
       "lng": 135.567448,
       "vacancies": [
         0,
-        0,
-        0,
         1,
         0,
+        1,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -38378,7 +38364,7 @@
         0,
         0,
         0,
-        1,
+        0,
         1
       ],
       "sharedVacancy": null,
@@ -38433,7 +38419,7 @@
         0,
         0,
         0,
-        0
+        2
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -38638,7 +38624,7 @@
       "lat": 34.703928,
       "lng": 135.561483,
       "vacancies": [
-        1,
+        0,
         0,
         null,
         null,
@@ -39675,7 +39661,7 @@
         null,
         null,
         0,
-        1,
+        0,
         2,
         8
       ],
@@ -39780,7 +39766,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -39989,7 +39975,7 @@
         0,
         0,
         0,
-        3
+        2
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -40297,7 +40283,7 @@
       "lat": 34.717955,
       "lng": 135.548458,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         0,
@@ -40732,7 +40718,7 @@
       "lng": 135.552255,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -40777,7 +40763,7 @@
       "lat": 34.715747,
       "lng": 135.562055,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         null,
@@ -41185,10 +41171,10 @@
       "vacancies": [
         0,
         0,
-        2,
+        1,
         5,
         2,
-        18
+        13
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -41289,7 +41275,7 @@
         0,
         0,
         1,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -41338,9 +41324,9 @@
       "lng": 135.488988,
       "vacancies": [
         0,
+        1,
         0,
-        0,
-        3,
+        1,
         4,
         0
       ],
@@ -41748,7 +41734,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -41798,7 +41784,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         null,
         null,
         null
@@ -42007,7 +41993,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         0,
         0,
         0
@@ -42203,9 +42189,9 @@
       "vacancies": [
         0,
         0,
+        2,
         0,
-        0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -42416,8 +42402,8 @@
         0,
         0,
         0,
-        3,
-        2,
+        1,
+        0,
         20
       ],
       "sharedVacancy": null,
@@ -42785,7 +42771,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         0
       ],
@@ -42837,7 +42823,7 @@
       "lng": 135.487121,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -42947,7 +42933,7 @@
       "vacancies": [
         0,
         0,
-        4,
+        0,
         0,
         0,
         0
@@ -43002,7 +42988,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -43051,7 +43037,7 @@
       "lng": 135.492915,
       "vacancies": [
         0,
-        1,
+        0,
         1,
         null,
         null,
@@ -43096,8 +43082,8 @@
       "lat": 34.735128,
       "lng": 135.484133,
       "vacancies": [
-        2,
-        1,
+        0,
+        0,
         0,
         null,
         null,
@@ -43144,7 +43130,7 @@
       "vacancies": [
         0,
         0,
-        2,
+        3,
         null,
         null,
         null
@@ -43372,7 +43358,7 @@
       "lat": 34.726906,
       "lng": 135.490168,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -43419,7 +43405,7 @@
       "lng": 135.499034,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -43695,7 +43681,7 @@
       "lng": 135.471973,
       "vacancies": [
         0,
-        3,
+        0,
         0,
         null,
         null,
@@ -43834,7 +43820,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         null,
         null,
         null
@@ -43921,7 +43907,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -43958,7 +43944,7 @@
       "vacancies": [
         0,
         0,
-        5,
+        4,
         null,
         null,
         null
@@ -43996,9 +43982,9 @@
       "lng": 135.481009,
       "vacancies": [
         0,
+        1,
         0,
-        0,
-        0,
+        1,
         0,
         0
       ],
@@ -44435,7 +44421,7 @@
       "vacancies": [
         1,
         0,
-        1,
+        0,
         null,
         null,
         null
@@ -44522,7 +44508,7 @@
       "lng": 135.537381,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -44627,9 +44613,9 @@
       "vacancies": [
         0,
         0,
-        1,
         0,
-        6,
+        0,
+        0,
         0
       ],
       "sharedVacancy": null,
@@ -44938,7 +44924,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         3,
         3,
         3
@@ -45353,7 +45339,7 @@
       "lng": 135.511288,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -45826,7 +45812,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -46655,7 +46641,7 @@
       "lat": 34.750106,
       "lng": 135.536726,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         null,
@@ -47195,7 +47181,7 @@
       "vacancies": [
         0,
         0,
-        2,
+        0,
         null,
         null,
         null
@@ -47683,7 +47669,7 @@
       "lng": 135.442988,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -47736,7 +47722,7 @@
         0,
         0,
         0,
-        1,
+        0,
         2,
         1
       ],
@@ -47979,7 +47965,7 @@
       "lat": 34.708783,
       "lng": 135.456603,
       "vacancies": [
-        0,
+        1,
         0,
         1,
         0,
@@ -48031,7 +48017,7 @@
       "lat": 34.707451,
       "lng": 135.467209,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         0,
@@ -48295,7 +48281,7 @@
         0,
         1,
         0,
-        0,
+        1,
         0
       ],
       "sharedVacancy": null,
@@ -48343,7 +48329,7 @@
       "lng": 135.458116,
       "vacancies": [
         0,
-        0,
+        3,
         0,
         0,
         0,
@@ -48813,7 +48799,7 @@
       "lat": 34.710962,
       "lng": 135.465267,
       "vacancies": [
-        1,
+        0,
         0,
         0,
         null,
@@ -48952,7 +48938,7 @@
       "lng": 135.456211,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,
@@ -48974,7 +48960,7 @@
       },
       "services": [],
       "approvedOn": "2018年4月1日",
-      "note": null,
+      "note": "空き人数は区の公表値です（大阪市の空き情報マップのデータでは1歳児0人）。",
       "website": "https://tkr.or.jp/nishiyodo-room/",
       "websiteLabel": "公式サイト（西淀川区役所「認可保育施設等一覧表」に掲載）",
       "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000012/12683/t11-6-takaranishiyodo.pdf",
@@ -49223,7 +49209,7 @@
       "lat": 34.723116,
       "lng": 135.454746,
       "vacancies": [
-        1,
+        0,
         2,
         1,
         0,
@@ -49269,7 +49255,7 @@
       "vacancies": [
         0,
         0,
-        0,
+        1,
         null,
         null,
         null
@@ -49403,7 +49389,7 @@
         0,
         5,
         0,
-        9,
+        8,
         8
       ],
       "sharedVacancy": null,
@@ -49878,7 +49864,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         2,
         2,
         1
@@ -49933,7 +49919,7 @@
         0,
         null,
         0,
-        1
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -50135,7 +50121,7 @@
       "lng": 135.438568,
       "vacancies": [
         0,
-        2,
+        0,
         0,
         1,
         1,
@@ -50514,7 +50500,7 @@
       "lng": 135.468698,
       "vacancies": [
         0,
-        2,
+        0,
         0,
         0,
         1,
@@ -50567,8 +50553,8 @@
       "lng": 135.457062,
       "vacancies": [
         1,
-        0,
-        0,
+        1,
+        1,
         null,
         null,
         null
@@ -50815,7 +50801,7 @@
       "lat": 34.656084,
       "lng": 135.44348,
       "vacancies": [
-        0,
+        1,
         0,
         0,
         1,
@@ -50922,7 +50908,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        2,
         0,
         0,
         0
@@ -51028,7 +51014,7 @@
         0,
         0,
         0,
-        5,
+        0,
         0,
         0
       ],
@@ -51234,7 +51220,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         0
       ],
@@ -51514,7 +51500,7 @@
       "lng": 135.463985,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         null,
         null,
@@ -51654,8 +51640,8 @@
         0,
         0,
         0,
-        2,
         1,
+        0,
         7
       ],
       "sharedVacancy": null,
@@ -51848,7 +51834,7 @@
       "vacancies": [
         0,
         0,
-        1,
+        0,
         0,
         0,
         0
@@ -52093,7 +52079,7 @@
         0,
         0,
         7,
-        14,
+        13,
         7
       ],
       "sharedVacancy": null,
@@ -52249,7 +52235,7 @@
       "vacancies": [
         0,
         0,
-        2,
+        1,
         null,
         null,
         null
@@ -52355,8 +52341,8 @@
         0,
         0,
         1,
-        5,
-        5
+        6,
+        6
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -52458,9 +52444,9 @@
       "vacancies": [
         null,
         2,
-        4,
+        5,
         6,
-        4,
+        6,
         4
       ],
       "sharedVacancy": null,
@@ -52561,7 +52547,7 @@
       "lng": 135.455976,
       "vacancies": [
         0,
-        14,
+        0,
         8,
         16,
         9,
@@ -53050,8 +53036,8 @@
         0,
         0,
         0,
-        2,
-        2,
+        1,
+        4,
         0
       ],
       "sharedVacancy": null,
@@ -53103,7 +53089,7 @@
       "lng": 135.426074,
       "vacancies": [
         0,
-        1,
+        0,
         0,
         4,
         2,
@@ -53158,7 +53144,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
@@ -53363,7 +53349,7 @@
       "lat": 34.600998,
       "lng": 135.47967,
       "vacancies": [
-        0,
+        3,
         0,
         1,
         0,
@@ -53628,7 +53614,7 @@
         0,
         0,
         1,
-        5,
+        4,
         0,
         0
       ],
@@ -53996,7 +53982,7 @@
         0,
         0,
         0,
-        2
+        0
       ],
       "sharedVacancy": null,
       "capacity": {
@@ -54279,8 +54265,8 @@
       "lat": 34.641792,
       "lng": 135.415238,
       "vacancies": [
-        1,
-        2,
+        0,
+        3,
         0,
         null,
         null,
@@ -54499,7 +54485,7 @@
       "lng": 135.481506,
       "vacancies": [
         0,
-        0,
+        1,
         0,
         null,
         null,

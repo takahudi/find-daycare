@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/10-hirota.pdf": {
       "sha256": "e1a5d19612897d9201adfbe500c41f696be3795887f0fa7aaefe03367e827b2e",
@@ -102,7 +102,7 @@
       "size": 58374
     },
     "kigyo_page.html": {
-      "sha256": "9d0dc25f9e03e7e3718678ee6341ab50836a216d56f67e91ed267afa4eeed41e",
+      "sha256": "1051e7d3b742bd991c83e9ad789f2aa567dc9b20401fb033805a95644f31ca1b",
       "size": 37220
     },
     "list.pdf": {
@@ -114,12 +114,12 @@
       "size": 12097
     },
     "vacancy.pdf": {
-      "sha256": "dff35b91c0d1a0214b3ed50140ad1e93b12f38f042534f45a064b28284683b83",
-      "size": 431388
+      "sha256": "cea3209b7e2b30c1ea2db6f69c7d2fcc52b3bec5a8cf8b00ff8b723dd8c5615b",
+      "size": 431189
     },
     "vacancy_page.html": {
-      "sha256": "321802572d5ddc789c6d69d7d994e700f515456839592ab7afc5d856f5fd82cc",
-      "size": 36250
+      "sha256": "341c9cc6a284716305ea311454d974d99682d30f4ef4ba679ddede6415db765c",
+      "size": 36248
     }
   }
 }

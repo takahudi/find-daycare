@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/16-ikue.pdf": {
       "sha256": "bad3ebe06352a2473266c7748a1f8996b9262e9c40eb598844d026f5121a396f",
@@ -106,11 +106,11 @@
       "size": 961587
     },
     "kigyo.pdf": {
-      "sha256": "1e09cf35fab89644e82f9cea83a851489be49b201acc3f1ff99118e269ce4f12",
-      "size": 64394
+      "sha256": "93713cee1a795f54c9cc4444fd1daa7b91af31a1e11da9c8444f0b6bd187d4ea",
+      "size": 64649
     },
     "kigyo_page.html": {
-      "sha256": "acde40699e27b00bcd04e9d208284eb4b830e6bc114c8662a4553a752d1132be",
+      "sha256": "637e6ce97e9c2778d9ae3f38615b954f849e48830709e3970b5714da61f80c86",
       "size": 31190
     },
     "list.pdf": {
@@ -122,12 +122,12 @@
       "size": 12712
     },
     "vacancy.pdf": {
-      "sha256": "5b31002ab757f0d262cfacc4253d0625f45092aab2f66f3646d5b513270f64ff",
-      "size": 87885
+      "sha256": "d92a8f17c4cf889520859fc75d296f7c7e21823330a40b42001379d89c93b20a",
+      "size": 88235
     },
     "vacancy_page.html": {
-      "sha256": "850fa6cfdc944c2fad7cc0249cb7393d7bc51b6f0ea3016d65de8e97dcd94a94",
-      "size": 35399
+      "sha256": "a5cb2b8ed5dc3bc0a91c503d6f0829fd5b81143d46ffb3a226e1f3ca328b4a40",
+      "size": 35400
     }
   }
 }

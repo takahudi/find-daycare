@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/09-ajihara.pdf": {
       "sha256": "8fcd73fb2729cb7079bf235dcd44b2bd95a3b714f6bb9a7f51d8dbf668c4ab1e",
@@ -374,8 +374,8 @@
       "size": 579576
     },
     "kigyo_page.html": {
-      "sha256": "ba68a9f2709895c6c3a0a6ecf949cc084de6a327b0395fee76a1c994015654b6",
-      "size": 38530
+      "sha256": "51ab34fdf16c9ad28334dbac1206b18f54efa556762450985359f9262e13af75",
+      "size": 38528
     },
     "list.pdf": {
       "sha256": "0dd4e78557b6bbf96366ae81abf37bf3e4e7760d5faa5110d47118897e5aa0ff",
@@ -386,12 +386,12 @@
       "size": 13812
     },
     "vacancy.pdf": {
-      "sha256": "a793114cbe8ea7eb0e909294ced06cc4a9c2cb46c3117c37de936c368e882d93",
-      "size": 123584
+      "sha256": "7825ec67f1208bcc831bb20cc747e9d54fd2f203107fb30c7e3679b9201148f9",
+      "size": 123748
     },
     "vacancy_page.html": {
-      "sha256": "3c4283ce45539c01ef6f3859c52a63b99627c62e3f32b0c217f971338b331bef",
-      "size": 45078
+      "sha256": "561749c525682ecfdc3fe4cf6df7f1c4090da2bca076c3e3fcd79134ae6ff07b",
+      "size": 45077
     }
   }
 }

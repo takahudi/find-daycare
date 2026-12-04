@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/17-imahukuminami.pdf": {
       "sha256": "8acc253292e46f608de11f9e3e1025491a785f21c44a3a37f9644c18b511f5e0",
@@ -194,7 +194,7 @@
       "size": 406929
     },
     "kigyo_page.html": {
-      "sha256": "8814427fd91bde34651e3ed04bbb86baa60fb0a6eb41224a3b35667ac43107c7",
+      "sha256": "c62808d1cb942f8ad3f9040254446bc06d8598ab0dacc8f161e5b072214b55b3",
       "size": 38789
     },
     "list.pdf": {
@@ -206,8 +206,8 @@
       "size": 14688
     },
     "vacancy_page.html": {
-      "sha256": "7f6ffbc78a53aec3219a3cfe6ed0aa615f6d0ee62b1f70852439af611e2dbe69",
-      "size": 44263
+      "sha256": "3936b5882d484f73776df137e9e21de1269fb94c62504fba497727b000620c22",
+      "size": 44265
     }
   }
 }
