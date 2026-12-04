@@ -6,6 +6,8 @@
     "scripts/dump-pdf-text.ts",
     "scripts/extract-ward-homepages.ts",
     "scripts/kigyo-pdf-fixture.ts",
+    // 区ページのひな形 ward-page.html の入口。scripts/seo/plugin.ts が client 環境の入力に追加する。
+    "src/ward-page/main.ts",
   ],
   "project": ["src/**/*.{ts,tsx}", "worker/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "*.{ts,mjs}"],
   "vite": { "config": ["vite.config.ts"] },

@@ -1,5 +1,6 @@
 import type { Dataset } from '../../src/schema.ts';
 import { SITE_ORIGIN, escapeHtml } from './site.ts';
+import { wardPath } from './ward-page.ts';
 
 interface SitemapEntry {
   path: string;
@@ -10,7 +11,10 @@ interface SitemapEntry {
 const latest = (dates: readonly string[]) => dates.reduce((a, b) => (a > b ? a : b));
 
 export function sitemapEntries(data: Dataset): SitemapEntry[] {
-  return [{ path: '/', lastmod: latest(data.wards.map((w) => w.snapshot)) }];
+  return [
+    { path: '/', lastmod: latest(data.wards.map((w) => w.snapshot)) },
+    ...data.wards.map((w) => ({ path: wardPath(w), lastmod: w.snapshot })),
+  ];
 }
 
 export function renderSitemap(entries: readonly SitemapEntry[]): string {

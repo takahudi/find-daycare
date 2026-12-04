@@ -1,15 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import { THEME_STORAGE_KEY, parseTheme, type Theme } from './theme-preference.ts';
 
-export type Theme = 'light' | 'dark';
+export { THEME_STORAGE_KEY, parseTheme, type Theme };
 
-export const THEME_STORAGE_KEY = 'find-daycare:theme';
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 const storedListeners = new Set<() => void>();
 let fallbackStoredTheme: Theme | null = null;
-
-export function parseTheme(value: unknown): Theme | null {
-  return value === 'light' || value === 'dark' ? value : null;
-}
 
 export function readStoredTheme(): Theme | null {
   try {

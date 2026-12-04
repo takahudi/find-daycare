@@ -68,7 +68,7 @@ describe('トップページ', () => {
         ],
       ),
     );
-    expect(root).toContain(`<li>${ward.name} 2施設（空きあり 1施設）</li>`);
+    expect(root).toContain(`<li><a href="/${ward.id}/">${ward.name}</a> 2施設（空きあり 1施設）</li>`);
     expect(root).toContain('<p role="status">施設データを読み込んでいます…</p>');
   });
 
@@ -83,12 +83,15 @@ describe('トップページ', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('トップページを最新の取得日つきで載せる', () => {
+  it('トップページと全区のページを取得日つきで載せる', () => {
     const latest = data.wards
       .map((w) => w.snapshot)
       .sort()
       .at(-1);
-    expect(sitemapEntries(data)).toEqual([{ path: '/', lastmod: latest }]);
+    expect(sitemapEntries(data)).toEqual([
+      { path: '/', lastmod: latest },
+      ...data.wards.map((w) => ({ path: `/${w.id}/`, lastmod: w.snapshot })),
+    ]);
     expect(renderSitemap([{ path: '/', lastmod: '2026-11-22' }])).toBe(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>

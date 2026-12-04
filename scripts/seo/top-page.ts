@@ -9,6 +9,7 @@ import {
   hasVacancy,
   jsonLdScript,
 } from './site.ts';
+import { wardPath } from './ward-page.ts';
 
 export function topPageMeta(data: Dataset) {
   const count = formatCount(data.facilities.length);
@@ -49,7 +50,7 @@ export function renderTopPageRoot(data: Dataset): string {
   const wards = data.wards.map((w) => {
     const facilities = data.facilities.filter((f) => f.ward === w.id);
     const open = facilities.filter(hasVacancy).length;
-    return `<li>${escapeHtml(w.name)} ${formatCount(facilities.length)}施設（空きあり ${formatCount(open)}施設）</li>`;
+    return `<li><a href="${wardPath(w)}">${escapeHtml(w.name)}</a> ${formatCount(facilities.length)}施設（空きあり ${formatCount(open)}施設）</li>`;
   });
   return `<div class="loading-app">
         <header class="loading-topbar">
@@ -61,7 +62,7 @@ export function renderTopPageRoot(data: Dataset): string {
             <p>
               大阪市${escapeHtml(areaLabel(data))}の保育施設（保育所・認定こども園・地域型保育事業・企業主導型保育事業所）${formatCount(data.facilities.length)}施設の、0〜5歳クラス別の空き人数を地図と一覧で確認できます。${vacancyLabel ? `空き人数は${escapeHtml(vacancyLabel)}の情報です。` : ''}
             </p>
-            <h2 id="loading-overview-heading">区別の施設数</h2>
+            <h2 id="loading-overview-heading">区別の保育園 空き状況</h2>
             <ul>
               ${wards.join('\n              ')}
             </ul>
