@@ -60,10 +60,10 @@ export async function pdfTableRows(
       if (line) line.items.push(i);
       else lines.push({ y: i.y, items: [i] });
     }
-    // 所在地・連絡先を2〜3行に分けて書く区（鶴見区・旭区）は、施設名の列が空の行を、上下13pt以内にある施設名の行に含める
+    // 所在地・連絡先を2〜3行に分けて書く区（鶴見区・旭区）は、施設名の列が空の行を、上下15pt以内にある施設名の行に含める
     const named = lines.filter((l) => l.items.some((i) => columnOf(i) === 0));
     for (const l of lines.filter((line) => !named.includes(line))) {
-      const near = named.filter((n) => Math.abs(n.y - l.y) <= 13).sort((a, b) => Math.abs(a.y - l.y) - Math.abs(b.y - l.y))[0];
+      const near = named.filter((n) => Math.abs(n.y - l.y) <= 15).sort((a, b) => Math.abs(a.y - l.y) - Math.abs(b.y - l.y))[0];
       if (near) near.items.push(...l.items);
     }
     for (const line of named) {

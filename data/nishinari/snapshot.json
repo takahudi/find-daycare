@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/24-kitatumori.pdf": {
       "sha256": "7509da0e838541f0d6502d2f2d8568a22dff84a4a68f2751361ec8a7943c3c7e",
@@ -70,8 +70,8 @@
       "size": 969604
     },
     "kigyo_page.html": {
-      "sha256": "9461bf5955b4479825cd66e222790c92e3aa78be7feb0da8bfa7e2dc5c8a52d4",
-      "size": 28675
+      "sha256": "d036d0fd1301dc327b74bfd9b73510417f6ef4ac6a837ebf5ae2cf6ffe7f27b4",
+      "size": 28676
     },
     "list.pdf": {
       "sha256": "9d53801a43b520fcc33ee700143590493111af4567e0400f051fa71bb44aaf24",
@@ -82,8 +82,8 @@
       "size": 11853
     },
     "vacancy_page.html": {
-      "sha256": "c6733f59b76400316ca05c40441fa9f02c9acbc45b1b45bc84ed4f73c550b9c8",
-      "size": 30373
+      "sha256": "1ec4ae1c7f99ea7e7169d57247243883add227bdfad0b5dad78bdeb29f2c7426",
+      "size": 30374
     }
   }
 }

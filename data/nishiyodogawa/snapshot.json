@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/11-himejima.pdf": {
       "sha256": "4a42ddc7b2018c89d76efc8da7483302c5c275041291464f03d620f36f03c482",
@@ -122,16 +122,16 @@
       "size": 961451
     },
     "homepage-sources/1.html": {
-      "sha256": "7419d1f8821b89cce92454f5503038b6a54920aefa4bf4dd5545274f337dbd38",
-      "size": 61361
+      "sha256": "87552d3cc9b3a2b794727b0d9cb88594cbf1d78eeab8e506fc497a8bcb683f5e",
+      "size": 60858
     },
-    "homepage-sources/1/hoikushoichiranR804.pdf": {
-      "sha256": "bdc5578dbabb5657d22bdfe41657833ef74f4f921af8e2748f9984154e6044e0",
-      "size": 169671
+    "homepage-sources/1/r81201hoikuichiran.pdf": {
+      "sha256": "5d89bed7e66dabfb2cae4871fb6ad6278df7e7b02e5e3970e47ca886fb77948a",
+      "size": 165346
     },
     "kigyo_page.html": {
-      "sha256": "e4382f30760f3277aa044c71cb7d431737c1f256fd615905e37cf88671fc82d8",
-      "size": 40924
+      "sha256": "2358c349cb475e776c1eadfc3094e20db46ab102b6da00c8d7e5153ddec260cb",
+      "size": 40921
     },
     "list.pdf": {
       "sha256": "d2a0b057ea88fb72c7829c7eb24e9e2ee1ad0d1c14cd03814e3ade6a81738abd",
@@ -142,8 +142,8 @@
       "size": 12830
     },
     "vacancy_page.html": {
-      "sha256": "d0af21eea23844484adfbf0ac078bc393b56c45fe18a4f50ee650865bb0c76d2",
-      "size": 48539
+      "sha256": "836960f50c909665cfdc0d1d62b7ab15087bd85166b2deb531828863ba959008",
+      "size": 46259
     }
   }
 }

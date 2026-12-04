@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/12-kasimadai1.pdf": {
       "sha256": "5ecc50eab87833d592adc6eedab9eed818e185794494df9259984ba2c0c054ea",
@@ -230,8 +230,8 @@
       "size": 966517
     },
     "kigyo_page.html": {
-      "sha256": "73be77e78448e8fc1d2d34fe93eecf61c9ad3a3d5ec74a8285b84346c890241e",
-      "size": 34898
+      "sha256": "2714de66d826eb341b06129ce7c9c3cc5fe52ba938bdf22a1b70eddccadd5ace",
+      "size": 35066
     },
     "list.pdf": {
       "sha256": "74b6f1c8ab7e0e54e31313ab25f67cf15e70266a8bc0350ba5ea35c8ed34834a",
@@ -242,8 +242,8 @@
       "size": 15258
     },
     "vacancy_page.html": {
-      "sha256": "463c539131fbd745df52431bc6fea6de18d431c66e17071634591d6d0e65ded4",
-      "size": 38784
+      "sha256": "ff47bba7fc7c8eaeb4ac1af426e4cb5f66c7385d15786409be04395ac6055f02",
+      "size": 38956
     }
   }
 }

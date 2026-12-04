@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/14-higashinakamoto.pdf": {
       "sha256": "f5189a9280ac0d36975b6280a595ae374566b5e0a2d91714bab0bfe324bcb525",
@@ -102,7 +102,7 @@
       "size": 474998
     },
     "kigyo_page.html": {
-      "sha256": "b872b0da941dbfa2a945ff594b77a8867880cf58ed4ba347b421f51f1628690f",
+      "sha256": "65bfa7dbee6df4df6897f4fb606f454a65ed3852f77523ba4cdf470cbefe94b8",
       "size": 34750
     },
     "list.pdf": {
@@ -114,12 +114,12 @@
       "size": 12308
     },
     "vacancy.xlsx": {
-      "sha256": "db33af253a2715c22e96c01b621a9e60a7623c8bab57ac8f1f9dcab3699367d3",
+      "sha256": "5ae1252ab351f1691197b0df8ee6692116feee6a9a94ecd5c1e4d168e1e88ed9",
       "size": 12539
     },
     "vacancy_page.html": {
-      "sha256": "69404e34f6b067e846c196fdaf6bc1a26acb0a2d1ebce19b0d5676626b0e5d2b",
-      "size": 37340
+      "sha256": "10822871d1ceec12377ab4d2dc4095f6eff1590a8c6d46580d69aaf3bdc57c6d",
+      "size": 37337
     }
   }
 }

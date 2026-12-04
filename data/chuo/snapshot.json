@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/05-minamiooe.pdf": {
       "sha256": "66316fc887cf1be1af897d2354297bbdc9d62c71f60659981a7e595c146c2294",
@@ -354,8 +354,8 @@
       "size": 533636
     },
     "kigyo_page.html": {
-      "sha256": "6907b5960d6e9d8bba1f05265e5b88f29af21159745a92d0ec80ba8a478c64d4",
-      "size": 38108
+      "sha256": "4075b05bde60dbd337b1015c76ca944c12f06ac1fcdee42c9f72133a47683908",
+      "size": 38096
     },
     "list.pdf": {
       "sha256": "d0f4994a4b21646b81f26b3d688b35c5f21e26422e93de97a75028496899a0af",
@@ -366,12 +366,12 @@
       "size": 14795
     },
     "vacancy.pdf": {
-      "sha256": "4a45b4098f0f4037fa562b3d70514063cb0c9e336d417631ac6705b041a4ff95",
-      "size": 156373
+      "sha256": "b93e9ee3333a82efa66f860be781def991524ddff4f7f6dc8cf422280304b1aa",
+      "size": 156506
     },
     "vacancy_page.html": {
-      "sha256": "522f2fa2e21a142ed8cc626e651d76c5a3ebb37e419f561b1882d9fe6b1724e0",
-      "size": 41693
+      "sha256": "a6539395be5352c1d26f952cc584956e9a75012745e26c33646bc9348fb19989",
+      "size": 41702
     }
   }
 }

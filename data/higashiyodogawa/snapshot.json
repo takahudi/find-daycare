@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/13-hinode.pdf": {
       "sha256": "3bc7d2f258e659a8188990b48dd02bef7ba6e5884cb7ec7de3f33e3ae03276a6",
@@ -218,7 +218,7 @@
       "size": 970034
     },
     "kigyo_page.html": {
-      "sha256": "38c2e952569734ea0d8bfd129d6dc894ecfa1e603cc1c8f3ae55c7769bb332dc",
+      "sha256": "f30b817c31a591f1adc1691d4ee9385861b819cdf9c79dfd3b8288f65973d308",
       "size": 35539
     },
     "list.pdf": {
@@ -230,12 +230,12 @@
       "size": 14819
     },
     "vacancy.xls": {
-      "sha256": "1f721fe7e678bc9cf44d36a910209362545fe1900060e0a52410b21c6f17f7c1",
-      "size": 45568
+      "sha256": "c2d62603472497f7314ddb165ae819143b0ff2a775571990ae59cd73dc33df73",
+      "size": 46080
     },
     "vacancy_page.html": {
-      "sha256": "a4bad4c576bc97344df5cc62c5930d32fc04960a5718c5da65fa88f4030ffb56",
-      "size": 30923
+      "sha256": "8fd74ddeb48b7eeb6ea869e41fa32819d7464f82cb867004776bcc7a98cc5ced",
+      "size": 30922
     }
   }
 }

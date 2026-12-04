@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/08-oonami.pdf": {
       "sha256": "150e1ae528ab804034f310a21a37f75afc120649965bc64cd6ca102fca4ab095",
@@ -190,7 +190,7 @@
       "size": 308745
     },
     "kigyo_page.html": {
-      "sha256": "c2a12ae4e49d91949686e171698bd5c93cdf8186587babf15bd7affdc1ca082d",
+      "sha256": "803cae039b21cc77a6a98083048313717ca02ede4666192c21095b80bdd5ff72",
       "size": 31067
     },
     "list.pdf": {
@@ -202,7 +202,7 @@
       "size": 11744
     },
     "vacancy_page.html": {
-      "sha256": "c63089fe8a539d64e3e4e1db9afc9bfce23cf0a7697f7a70e50087ef3329d8fd",
+      "sha256": "124d91efb3ad6b71b9e36a9c975539025dc7f30047dc4ceb62b6b817f862dc64",
       "size": 29562
     }
   }

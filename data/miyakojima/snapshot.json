@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/02-miyuki.pdf": {
       "sha256": "7ab37e579650bac6341372a3af2736409b09b0d6034c85eee9189e20550c444b",
@@ -142,7 +142,7 @@
       "size": 963533
     },
     "kigyo_page.html": {
-      "sha256": "91a661d3078f0464305ca45f5bb249e893d54fc78a2676374443b3184eaa96b0",
+      "sha256": "68d7fb2fc9050ec39228d5e159c10b7162ad7e0a9180a6f5b0722a76fbd1911a",
       "size": 44001
     },
     "list.pdf": {
@@ -154,8 +154,8 @@
       "size": 13311
     },
     "vacancy_page.html": {
-      "sha256": "d3e75fac8c2e3b1db2719fcc7c4e4b4054ecac70a6adcf92247f061def747f92",
-      "size": 58676
+      "sha256": "059b7c33181df089bacf3b11df87e437f060f388bebb8f01c52322979d8d3a41",
+      "size": 59490
     }
   }
 }

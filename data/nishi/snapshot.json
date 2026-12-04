@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-22",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/06-umemoto.pdf": {
       "sha256": "254ba49ae6f1d1818c6a7cbf5ee0548f03d1191e9799c827139f252fb4e2fa22",
@@ -186,8 +186,8 @@
       "size": 37332
     },
     "kigyo_page.html": {
-      "sha256": "97ac845ec29e342b42e5e8d3cdadaf2651951009a572064472dec122419f81bf",
-      "size": 52910
+      "sha256": "34b06874d6cbe56d454b5db33d2ba69cd1077253ffa2037d6a8e29134f79868d",
+      "size": 49485
     },
     "list.pdf": {
       "sha256": "5e04b9c72257421d3e1198b8f4f12401de6e613100eb5e096d6064280eb9f5cf",
@@ -198,8 +198,8 @@
       "size": 14371
     },
     "vacancy_page.html": {
-      "sha256": "014e6eccff9443661020e5fab8d45903ce7480ae4afd92eeaab0ff78ada612ec",
-      "size": 46437
+      "sha256": "2caa30319b74706454f0892e8f18df087fc6bf456713f5eae9e94724903acdab",
+      "size": 45621
     }
   }
 }

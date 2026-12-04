@@ -1,5 +1,5 @@
 {
-  "fetchedOn": "2026-11-23",
+  "fetchedOn": "2026-12-04",
   "files": {
     "facility-pdfs/20-hamaguchi.pdf": {
       "sha256": "5b3ad010e7554b03c1530972d8e7168749e6f860df4008b6aa2ccdd27585ec24",
@@ -138,12 +138,12 @@
       "size": 104047
     },
     "kigyo.pdf": {
-      "sha256": "c12e271cde462216c275faba84f305a4716448949bbc50defc71df3ef9ef074f",
-      "size": 99376
+      "sha256": "e8c3b06f9aaf6ae0f039fd071429f2e0c8ae5f5d64e0f8f58b15f05aa24302a6",
+      "size": 99393
     },
     "kigyo_page.html": {
-      "sha256": "4e0a285cd550d563cdb4561bb293c011fb33d86453f5d276b78761e54d57e5f6",
-      "size": 40381
+      "sha256": "cb3975f649a33e820dd4c14cc870efd99d0d67c1460df294c410902f1ee9e429",
+      "size": 40379
     },
     "list.pdf": {
       "sha256": "3f1452444d67303090a19a0660d2d150edf005cfe1257013440fe12dfe3300ef",
@@ -154,8 +154,8 @@
       "size": 12948
     },
     "vacancy_page.html": {
-      "sha256": "4e0a285cd550d563cdb4561bb293c011fb33d86453f5d276b78761e54d57e5f6",
-      "size": 40381
+      "sha256": "cb3975f649a33e820dd4c14cc870efd99d0d67c1460df294c410902f1ee9e429",
+      "size": 40379
     }
   }
 }
