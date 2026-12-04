@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mapAxe, mapContrastSummary } from './map.ts';
+import { expectOgImage } from './og-image.ts';
 import data from '../src/data/facilities.json' with { type: 'json' };
 
 const kita = data.wards.find((w) => w.id === 'kita')!;
@@ -22,6 +23,8 @@ test('施設ページは JavaScript なしで詳細情報と構造化データ�
   expect(html).toContain('"@type":"ChildCare"');
   expect(html).toContain('近くの空きがある施設');
   expect(html).not.toContain('<!-- seo:');
+  expect(html).toContain(`<meta property="og:url" content="https://osaka.hoiku-map.com/facility/${sample.id}/" />`);
+  await expectOgImage(request, html);
 });
 
 test('区ページから施設ページへ移動し、詳細確認・地図アプリ起動までできる', async ({ page }) => {

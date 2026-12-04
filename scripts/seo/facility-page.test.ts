@@ -10,6 +10,7 @@ import {
   renderFacilityPageBody,
   renderFacilityPageHead,
 } from './facility-page.ts';
+import { ogImageMeta } from './og-image.ts';
 import { admissionLabel } from './shared.ts';
 
 const data = v.parse(DatasetSchema, JSON.parse(readFileSync('src/data/facilities.json', 'utf8')));
@@ -17,6 +18,7 @@ const wardById = new Map(data.wards.map((w) => [w.id, w]));
 const kita = wardById.get('kita')!;
 const base = data.facilities.find((f) => f.ward === 'kita' && f.facilityType === 'nursery' && f.capacity?.byAge.length)!;
 const kigyo = data.facilities.find((f) => f.ward === 'kita' && f.facilityType === 'kigyo')!;
+const ogImage = ogImageMeta(data);
 
 function facility(overrides: Partial<Facility>): Facility {
   return { ...base, sharedVacancy: null, ...overrides };
@@ -31,9 +33,19 @@ describe('施設ページ', () => {
     const meta = facilityPageMeta(base, kita);
     expect(meta.title).toBe(`${base.name}（大阪市北区）の空き状況（${admissionLabel(kita)}）｜大阪市の保育園 空き状況マップ`);
     expect(meta.description).toContain(`${kita.vacancyAsOf}・${kita.vacancyFor}`);
-    expect(renderFacilityPageHead(base, kita)).toContain(
+    expect(renderFacilityPageHead(base, kita, ogImage)).toContain(
       `<link rel="canonical" href="https://osaka.hoiku-map.com/facility/${base.id}/" />`,
     );
+  });
+
+  it('SNS のカードに受け取った OGP 画像を大きく出す', () => {
+    const head = renderFacilityPageHead(base, kita, ogImage);
+    expect(head).toContain(`<meta property="og:url" content="https://osaka.hoiku-map.com/facility/${base.id}/" />`);
+    expect(head).toContain(`<meta property="og:image" content="${ogImage.url}" />`);
+    expect(head).toContain('<meta property="og:image:width" content="1200" />');
+    expect(head).toContain('<meta property="og:image:height" content="630" />');
+    expect(head).toContain(`<meta property="og:image:alt" content="${ogImage.alt}" />`);
+    expect(head).toContain('<meta name="twitter:card" content="summary_large_image" />');
   });
 
   it('企業主導型保育事業所のタイトルには入所月を入れず、時点と地域枠を使う', () => {
@@ -48,12 +60,12 @@ describe('施設ページ', () => {
     expect(nonAscii).toBeDefined();
     const encoded = encodeURIComponent(nonAscii!.id);
     expect(facilityPath(nonAscii!)).toBe(`/facility/${encoded}/`);
-    const head = renderFacilityPageHead(nonAscii!, wardById.get(nonAscii!.ward)!);
+    const head = renderFacilityPageHead(nonAscii!, wardById.get(nonAscii!.ward)!, ogImage);
     expect(head).toContain(`<link rel="canonical" href="https://osaka.hoiku-map.com/facility/${encoded}/" />`);
   });
 
   it('BreadcrumbList（3階層）と ChildCare の構造化データを出力する', () => {
-    const head = renderFacilityPageHead(base, kita);
+    const head = renderFacilityPageHead(base, kita, ogImage);
     const json = [...head.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     expect(json.map((j) => j['@type'])).toEqual(['BreadcrumbList', 'ChildCare']);
     expect(json[0].itemListElement).toEqual([

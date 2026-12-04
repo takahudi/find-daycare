@@ -14,7 +14,8 @@ import {
   vacancyCells,
   wardPath,
 } from './shared.ts';
-import { SITE_NAME, SITE_ORIGIN, escapeHtml, hasVacancy, jsonLdScript } from './site.ts';
+import type { OgImageMeta } from './og-image.ts';
+import { SITE_NAME, SITE_ORIGIN, escapeHtml, hasVacancy, jsonLdScript, renderSocialMeta } from './site.ts';
 
 const NEARBY_LIMIT = 6;
 const jaCollator = new Intl.Collator('ja');
@@ -66,7 +67,7 @@ export function facilityPageMeta(facility: Facility, ward: Ward) {
   return { total, typeLabel, title, description, url: SITE_ORIGIN + facilityPath(facility) };
 }
 
-export function renderFacilityPageHead(facility: Facility, ward: Ward): string {
+export function renderFacilityPageHead(facility: Facility, ward: Ward, ogImage: OgImageMeta): string {
   const { title, description, url } = facilityPageMeta(facility, ward);
   const wardUrl = SITE_ORIGIN + wardPath(ward);
   const breadcrumb = {
@@ -99,13 +100,7 @@ export function renderFacilityPageHead(facility: Facility, ward: Ward): string {
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
-    '<meta property="og:type" content="website" />',
-    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
-    `<meta property="og:title" content="${escapeHtml(title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(description)}" />`,
-    `<meta property="og:url" content="${escapeHtml(url)}" />`,
-    '<meta property="og:locale" content="ja_JP" />',
-    '<meta name="twitter:card" content="summary" />',
+    ...renderSocialMeta({ title, description, url, ogImage }),
     jsonLdScript(breadcrumb),
     jsonLdScript(childCare),
   ].join('\n    ');

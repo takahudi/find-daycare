@@ -14,7 +14,8 @@ import {
   vacancyCells,
   wardPath,
 } from './shared.ts';
-import { SITE_NAME, SITE_ORIGIN, escapeHtml, formatCount, hasVacancy, jsonLdScript } from './site.ts';
+import { ogImageMeta, type OgImageMeta } from './og-image.ts';
+import { SITE_ORIGIN, escapeHtml, formatCount, hasVacancy, jsonLdScript, renderSocialMeta } from './site.ts';
 
 export { admissionLabel, wardPath };
 
@@ -45,7 +46,7 @@ export function wardPageMeta(data: Dataset, ward: Ward) {
   return { facilities, title, description, url: SITE_ORIGIN + wardPath(ward) };
 }
 
-export function renderWardPageHead(data: Dataset, ward: Ward): string {
+export function renderWardPageHead(data: Dataset, ward: Ward, ogImage: OgImageMeta = ogImageMeta(data)): string {
   const { facilities, title, description, url } = wardPageMeta(data, ward);
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -84,13 +85,7 @@ export function renderWardPageHead(data: Dataset, ward: Ward): string {
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
-    '<meta property="og:type" content="website" />',
-    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
-    `<meta property="og:title" content="${escapeHtml(title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(description)}" />`,
-    `<meta property="og:url" content="${escapeHtml(url)}" />`,
-    '<meta property="og:locale" content="ja_JP" />',
-    '<meta name="twitter:card" content="summary" />',
+    ...renderSocialMeta({ title, description, url, ogImage }),
     jsonLdScript(breadcrumb),
     jsonLdScript(itemList),
   ].join('\n    ');

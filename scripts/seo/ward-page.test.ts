@@ -11,6 +11,7 @@ import {
   sortByVacancy,
   wardPageMeta,
 } from './ward-page.ts';
+import { renderTopPageHead } from './top-page.ts';
 
 const data = v.parse(DatasetSchema, JSON.parse(readFileSync('src/data/facilities.json', 'utf8')));
 const ward = data.wards.find((w) => w.id === 'kita')!;
@@ -36,6 +37,20 @@ describe('区ページ', () => {
     expect(meta.description).toContain(`${ward.vacancyAsOf}・${ward.vacancyFor}`);
     expect(meta.description.length).toBeLessThanOrEqual(160);
     expect(renderWardPageHead(data, ward)).toContain('<link rel="canonical" href="https://osaka.hoiku-map.com/kita/" />');
+  });
+
+  it('SNS のカードにトップページと同じ OGP 画像を大きく出す', () => {
+    const head = renderWardPageHead(data, ward);
+    const image = head.match(
+      /<meta property="og:image" content="(https:\/\/osaka\.hoiku-map\.com\/assets\/og-[0-9a-f]{8}\.png)" \/>/,
+    );
+    expect(image).not.toBeNull();
+    expect(renderTopPageHead(data)).toContain(image![0]);
+    expect(head).toContain('<meta property="og:url" content="https://osaka.hoiku-map.com/kita/" />');
+    expect(head).toContain('<meta property="og:image:width" content="1200" />');
+    expect(head).toContain('<meta property="og:image:height" content="630" />');
+    expect(head).toContain('<meta property="og:image:alt" content="大阪市の保育園 空き状況マップ（全24区・');
+    expect(head).toContain('<meta name="twitter:card" content="summary_large_image" />');
   });
 
   it('空き人数の多い順、同数はふりがな順に並べる', () => {
