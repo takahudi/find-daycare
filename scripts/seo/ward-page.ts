@@ -1,8 +1,8 @@
-import type { Dataset, Facility, Ward } from '../../src/schema.ts';
-import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
+import type { Dataset, Facility, FacilityType, Ward } from '../../src/schema.ts';
+import { FACILITY_TYPES, FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
 import { AGES, vacancyCount } from '../../src/lib/vacancy.ts';
 import { vacancyExpiryMessage } from '../../src/lib/vacancy-expiry.ts';
-import { SITE_NAME, SITE_ORIGIN, escapeHtml, formatCount, jsonLdScript } from './site.ts';
+import { SITE_NAME, SITE_ORIGIN, escapeHtml, formatCount, hasVacancy, jsonLdScript } from './site.ts';
 
 export const wardPath = (ward: Pick<Ward, 'id'>) => `/${ward.id}/`;
 
@@ -93,6 +93,23 @@ export function renderWardPageHead(data: Dataset, ward: Ward): string {
   ].join('\n    ');
 }
 
+/** 冒頭の種別内訳に使う短い名前（アプリの絞り込みラベルから年齢の補足を除いたもの） */
+const TYPE_SHORT_LABELS: Record<FacilityType, string> = {
+  nursery: '保育所',
+  kodomoen: '認定こども園',
+  community: '地域型保育',
+  kigyo: '企業主導型',
+};
+
+/** 年齢別サマリーのバーの長さ。最も多い年齢を100として10%刻みのクラス名にする（CSP のためインライン style は使わない） */
+export function barClass(count: number, max: number): string {
+  if (count <= 0 || max <= 0) return 'bar-0';
+  return `bar-${Math.max(10, Math.round((count / max) * 10) * 10)}`;
+}
+
+const hiddenText = (text: string) => `<span class="visually-hidden">${text}</span>`;
+
+/** アプリの施設カードと同じ「年齢ラベル＋大きな数字」のタイル。表の意味は保ち、年齢見出しは読み上げ用に残す */
 function vacancyCells(f: Facility): string {
   const shared = f.sharedVacancy;
   const cells: string[] = [];
@@ -101,13 +118,21 @@ function vacancyCells(f: Facility): string {
     if (group[0] !== age) continue;
     const v = f.vacancies[age];
     const span = group.length > 1 ? ` colspan="${group.length}"` : '';
+    const ageLabel = `<span class="vcell-age" aria-hidden="true">${group.join('・')}歳</span>`;
     if (v === null) {
-      cells.push(`<td class="na"${span}><span aria-hidden="true">—</span><span class="visually-hidden">受入れ対象外</span></td>`);
+      cells.push(
+        `<td class="vcell na"${span}>${ageLabel}<span class="vcell-num" aria-hidden="true">—</span>${hiddenText('受入れ対象外')}</td>`,
+      );
     } else if (v === 0) {
-      cells.push(`<td class="full"${span}><span aria-hidden="true">×</span><span class="visually-hidden">空きなし</span></td>`);
+      cells.push(
+        `<td class="vcell full"${span}>${ageLabel}<span class="vcell-num" aria-hidden="true">×</span>${hiddenText('空きなし')}</td>`,
+      );
+    } else if (group.length > 1) {
+      cells.push(
+        `<td class="vcell open"${span}>${ageLabel}<span class="vcell-num">${v}</span><span class="vcell-tag" aria-hidden="true">共有</span>${hiddenText(`人（${group.join('・')}歳で共有）`)}</td>`,
+      );
     } else {
-      const note = group.length > 1 ? `<span class="shared">（${group.join('・')}歳で共有）</span>` : '';
-      cells.push(`<td class="open"${span}>${v}人${note}</td>`);
+      cells.push(`<td class="vcell open"${span}>${ageLabel}<span class="vcell-num">${v}</span>${hiddenText('人')}</td>`);
     }
   }
   return cells.join('');
@@ -117,11 +142,11 @@ function renderFacility(ward: Ward, f: Facility): string {
   const headingId = `facility-${escapeHtml(f.id)}`;
   const typeLabel = FACILITY_TYPE_LABELS[f.facilityType].label;
   const badges = [
-    typeLabel,
-    LICENSING_LABELS[f.licensing],
-    f.ownership,
-    f.detailType && f.detailType !== typeLabel ? f.detailType : null,
-  ].filter((b): b is string => !!b);
+    `<li class="badge badge-${f.facilityType}">${escapeHtml(typeLabel)}</li>`,
+    f.licensing === 'unlicensed' && `<li class="badge badge-unlicensed">${LICENSING_LABELS[f.licensing]}</li>`,
+    f.ownership && `<li class="badge badge-plain">${escapeHtml(f.ownership)}</li>`,
+    f.detailType && f.detailType !== typeLabel && `<li class="badge badge-plain">${escapeHtml(f.detailType)}</li>`,
+  ].filter(Boolean);
   const total = vacancyCount(f, []);
   const facts: [string, string][] = [];
   if (f.capacity) facts.push(['定員', `${f.capacity.total}人`]);
@@ -136,41 +161,74 @@ function renderFacility(ward: Ward, f: Facility): string {
   facts.push(['住所', `${f.postalCode ? `〒${f.postalCode} ` : ''}${f.address}`]);
   if (f.operator) facts.push(['運営', f.operator]);
   const links = [
-    `<a href="${escapeHtml(appUrl(ward, f))}">地図で見る</a>`,
-    f.website && `<a href="${escapeHtml(f.website)}" rel="noreferrer">公式サイト</a>`,
-    f.infoPdfUrl && f.infoPdfLabel && `<a href="${escapeHtml(f.infoPdfUrl)}" rel="noreferrer">${escapeHtml(f.infoPdfLabel)}</a>`,
+    `<a class="map-link" href="${escapeHtml(appUrl(ward, f))}"><span aria-hidden="true">📍</span>地図で見る</a>`,
+    f.website && `<a href="${escapeHtml(f.website)}" rel="noreferrer">公式サイト<span aria-hidden="true"> ↗</span></a>`,
+    f.infoPdfUrl &&
+      f.infoPdfLabel &&
+      `<a href="${escapeHtml(f.infoPdfUrl)}" rel="noreferrer">${escapeHtml(f.infoPdfLabel)}<span aria-hidden="true"> ↗</span></a>`,
   ].filter(Boolean);
   return `<li>
-          <article class="facility" aria-labelledby="${headingId}">
+          <article class="facility facility-${f.facilityType}${total > 0 ? '' : ' facility-empty'}" aria-labelledby="${headingId}">
+            <div class="facility-head">
+              <ul class="badges" aria-label="分類">${badges.join('')}</ul>
+              <p class="status status-${total > 0 ? 'open' : 'full'}">${total > 0 ? `空き 計${total}人` : '空きなし'}</p>
+            </div>
             <h3 id="${headingId}">${escapeHtml(f.name)}</h3>
-            <p class="badges">${badges.map(escapeHtml).join('・')}</p>
             ${
               f.licensing === 'unlicensed'
-                ? `<p class="caution">認可外保育施設です。申込みは区役所ではなく施設との直接契約です${f.facilityType === 'kigyo' ? '（空き人数は地域枠）' : ''}。</p>`
+                ? `<p class="caution">区役所ではなく施設と直接契約${f.facilityType === 'kigyo' ? '（空きは地域枠）' : ''}</p>`
                 : ''
             }
             <table class="vacancy">
-              <caption>年齢別の空き人数（${total > 0 ? `空きあり 計${total}人` : '現在空きなし'}）</caption>
-              <thead><tr>${AGES.map((a) => `<th scope="col">${a}歳</th>`).join('')}</tr></thead>
+              <caption class="visually-hidden">年齢別の空き人数</caption>
+              <thead class="visually-hidden"><tr>${AGES.map((a) => `<th scope="col">${a}歳</th>`).join('')}</tr></thead>
               <tbody><tr>${vacancyCells(f)}</tr></tbody>
             </table>
             <dl>
               ${facts.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join('\n              ')}
               <dt>電話</dt><dd><a href="tel:${escapeHtml(f.phone)}">${escapeHtml(f.phone)}</a></dd>
             </dl>
-            ${f.services.length ? `<p class="services">${f.services.map(escapeHtml).join('・')}</p>` : ''}
+            ${f.services.length ? `<ul class="services" aria-label="特別保育など">${f.services.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
             ${f.note ? `<p class="note">${escapeHtml(f.note)}</p>` : ''}
             <p class="links">${links.join('\n              ')}</p>
           </article>
         </li>`;
 }
 
+const LEGEND = `<ul class="legend" aria-label="空き人数の見方">
+            <li><span class="legend-chip open" aria-hidden="true">3</span>空き人数</li>
+            <li><span class="legend-chip full" aria-hidden="true">×</span>空きなし</li>
+            <li><span class="legend-chip na" aria-hidden="true">—</span>受入れ対象外</li>
+            <li><span class="legend-chip open legend-chip-shared" aria-hidden="true">共有</span>複数の年齢で共有</li>
+          </ul>`;
+
+function renderGroup(ward: Ward, id: string, title: string, facilities: readonly Facility[]): string {
+  if (facilities.length === 0) return '';
+  return `<section class="facility-group" aria-labelledby="${id}">
+          <h2 id="${id}" class="group-heading">${title}<span class="count">${formatCount(facilities.length)}施設</span></h2>
+          <ul class="facilities">
+        ${facilities.map((f) => renderFacility(ward, f)).join('\n        ')}
+          </ul>
+        </section>`;
+}
+
 export function renderWardPageBody(data: Dataset, ward: Ward): string {
   const { facilities } = wardPageMeta(data, ward);
   const byAge = openCountsByAge(facilities);
+  const maxByAge = Math.max(...byAge);
+  const sorted = sortByVacancy(facilities);
+  const open = sorted.filter(hasVacancy);
+  const full = sorted.filter((f) => !hasVacancy(f));
   const name = escapeHtml(ward.name);
   const expiry = vacancyExpiryMessage([ward], 1);
   const sources = [...ward.sources, ...data.commonSources];
+  const typeCounts = FACILITY_TYPES.map((t) => [t, facilities.filter((f) => f.facilityType === t).length] as const).filter(
+    ([, n]) => n > 0,
+  );
+  const kigyoAsOf =
+    ward.kigyoVacancyAsOf && ward.kigyoVacancyAsOf !== ward.vacancyAsOf
+      ? `<li class="chip">企業主導型 ${escapeHtml(ward.kigyoVacancyAsOf)}</li>`
+      : '';
   return `<div class="ward-page">
       <header class="ward-topbar">
         <p class="ward-site"><a href="/">大阪市の保育園 <span>空き状況マップ</span></a></p>
@@ -182,34 +240,48 @@ export function renderWardPageBody(data: Dataset, ward: Ward): string {
         </nav>
       </header>
       <main class="ward-main">
-        <h1>大阪市${name}の保育園 空き状況</h1>
-        <p class="asof">
-          空き情報：<strong>${escapeHtml(ward.vacancyAsOf)}（${escapeHtml(ward.vacancyFor)}）</strong>${
-            ward.kigyoVacancyAsOf ? ` ／ 企業主導型（地域枠）：${escapeHtml(ward.kigyoVacancyAsOf)}` : ''
-          }
-        </p>
-        ${expiry ? `<p class="expiry" role="note" data-admission-date="${ward.admissionDate}" hidden>${escapeHtml(expiry)}</p>` : ''}
-        <p>
-          ${name}の保育施設（保育所・認定こども園・地域型保育事業・企業主導型保育事業所）${formatCount(facilities.length)}施設の、0〜5歳クラス別の空き人数です。空き人数は月1回の公表値で日々変動します。利用申込みの前に必ず${name}役所（保健福祉センター）または各施設へご確認ください。
-        </p>
-        <p><a class="cta" href="${escapeHtml(appUrl(ward))}">地図で${name}の施設を探す（自宅から近い順にも並べ替えできます）</a></p>
+        <section class="ward-hero" aria-labelledby="ward-heading">
+          <h1 id="ward-heading">大阪市${name}の保育園 空き状況</h1>
+          <ul class="chips" aria-label="概要">
+            <li class="chip chip-strong">${escapeHtml(ward.vacancyFor)}<span>${escapeHtml(ward.vacancyAsOf)}</span></li>
+            ${kigyoAsOf}
+            <li class="chip">${formatCount(facilities.length)}施設</li>
+            <li class="chip chip-open">空きあり ${formatCount(open.length)}施設</li>
+          </ul>
+          <ul class="type-counts" aria-label="施設種別の内訳">
+            ${typeCounts
+              .map(
+                ([t, n]) =>
+                  `<li><span class="type-dot type-dot-${t}" aria-hidden="true"></span>${TYPE_SHORT_LABELS[t]} ${n}</li>`,
+              )
+              .join('\n            ')}
+          </ul>
+          ${expiry ? `<p class="expiry" role="note" data-admission-date="${ward.admissionDate}" hidden>${escapeHtml(expiry)}</p>` : ''}
+          <div class="hero-cta">
+            <a class="cta" href="${escapeHtml(appUrl(ward))}"><span aria-hidden="true">📍</span>地図で${name}の施設を探す</a>
+            <span class="cta-sub">自宅から近い順・年齢で絞り込み</span>
+          </div>
+          <p class="hero-note">空き人数は月1回の公表値です。申込み前に${name}役所または各施設へご確認ください。</p>
+        </section>
 
         <section aria-labelledby="summary-heading">
-          <h2 id="summary-heading">クラス年齢別の空きのある施設数</h2>
+          <h2 id="summary-heading">年齢別 空きのある施設数</h2>
           <table class="summary">
-            <thead><tr><th scope="col">年齢</th>${AGES.map((a) => `<th scope="col">${a}歳</th>`).join('')}</tr></thead>
-            <tbody><tr><th scope="row">施設数</th>${byAge.map((n) => `<td>${n}</td>`).join('')}</tr></tbody>
+            <thead><tr>${AGES.map((a) => `<th scope="col">${a}歳</th>`).join('')}</tr></thead>
+            <tbody><tr>${byAge
+              .map(
+                (n) =>
+                  `<td class="${n > 0 ? 'has-open' : 'none-open'}"><span class="summary-num">${n}</span>${hiddenText('施設')}<span class="summary-track" aria-hidden="true"><span class="summary-fill ${barClass(n, maxByAge)}"></span></span></td>`,
+              )
+              .join('')}</tr></tbody>
           </table>
         </section>
 
-        <section aria-labelledby="facilities-heading">
-          <h2 id="facilities-heading">${name}の施設一覧（空きが多い順・${formatCount(facilities.length)}施設）</h2>
-          <ul class="facilities">
-        ${sortByVacancy(facilities)
-          .map((f) => renderFacility(ward, f))
-          .join('\n        ')}
-          </ul>
-        </section>
+        <div class="list-head">
+          ${LEGEND}
+        </div>
+        ${renderGroup(ward, 'open-heading', '空きのある施設', open)}
+        ${renderGroup(ward, 'full-heading', '現在空きのない施設', full)}
 
         <nav aria-labelledby="wards-heading">
           <h2 id="wards-heading">ほかの区の保育園 空き状況</h2>

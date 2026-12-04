@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DatasetSchema, type Dataset, type Facility } from '../../src/schema.ts';
 import {
   admissionLabel,
+  barClass,
   openCountsByAge,
   renderWardPageBody,
   renderWardPageHead,
@@ -55,9 +56,12 @@ describe('区ページ', () => {
       ward,
     );
     expect(body).toContain('<span class="visually-hidden">受入れ対象外</span>');
-    expect(body).toContain('<td class="open" colspan="2">1人<span class="shared">（1・2歳で共有）</span></td>');
+    expect(body).toContain(
+      '<td class="vcell open" colspan="2"><span class="vcell-age" aria-hidden="true">1・2歳</span><span class="vcell-num">1</span>',
+    );
+    expect(body).toContain('<span class="visually-hidden">人（1・2歳で共有）</span>');
     expect(body).toContain('<span class="visually-hidden">空きなし</span>');
-    expect(body).toContain('空きあり 計1人');
+    expect(body).toContain('<p class="status status-open">空き 計1人</p>');
   });
 
   it('アプリへのリンクは区と施設を ADR 0004 の URL で指定する', () => {
@@ -72,6 +76,36 @@ describe('区ページ', () => {
       expect(body).toContain(`<a href="/${other.id}/">${other.name}</a>`);
     }
     expect(body.match(/href="\/kita\/"/g)).toHaveLength(1);
+  });
+
+  it('空きのある施設とない施設を分けて並べる', () => {
+    const body = renderWardPageBody(
+      single([
+        facility({ id: 'kita-open', vacancies: [1, 0, 0, 0, 0, 0] }),
+        facility({ id: 'kita-full', vacancies: [0, 0, 0, 0, 0, 0] }),
+      ]),
+      ward,
+    );
+    const openAt = body.indexOf('id="open-heading"');
+    const fullAt = body.indexOf('id="full-heading"');
+    expect(openAt).toBeGreaterThan(-1);
+    expect(body.indexOf('facility-kita-open')).toBeGreaterThan(openAt);
+    expect(body.indexOf('facility-kita-open')).toBeLessThan(fullAt);
+    expect(body.indexOf('facility-kita-full')).toBeGreaterThan(fullAt);
+    expect(body).toContain('facility-nursery facility-empty');
+  });
+
+  it('空きのない施設がなければそのグループを出さない', () => {
+    const body = renderWardPageBody(single([facility({ vacancies: [1, 0, 0, 0, 0, 0] })]), ward);
+    expect(body).not.toContain('id="full-heading"');
+  });
+
+  it('年齢別サマリーのバーは最多の年齢を100%として10%刻みにする', () => {
+    expect(barClass(0, 15)).toBe('bar-0');
+    expect(barClass(1, 15)).toBe('bar-10');
+    expect(barClass(7, 15)).toBe('bar-50');
+    expect(barClass(15, 15)).toBe('bar-100');
+    expect(barClass(0, 0)).toBe('bar-0');
   });
 
   it('入所日の警告は隠した状態で出力し、表示はブラウザで判定する', () => {

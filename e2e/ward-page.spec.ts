@@ -14,9 +14,9 @@ test('区ページは JavaScript なしで施設一覧と構造化データを�
   expect(response.status()).toBe(200);
   expect(response.headers()['content-security-policy']).toContain("default-src 'self'");
   const html = await response.text();
-  expect(html).toContain(`<h1>大阪市北区の保育園 空き状況</h1>`);
+  expect(html).toContain(`<h1 id="ward-heading">大阪市北区の保育園 空き状況</h1>`);
   expect(html).toContain('<link rel="canonical" href="https://osaka.hoiku-map.com/kita/" />');
-  expect(html.match(/<article class="facility"/g)).toHaveLength(kitaCount);
+  expect(html.match(/<article class="facility /g)).toHaveLength(kitaCount);
   expect(html).toContain('"@type":"ItemList"');
   expect(html).not.toContain('<!-- seo:');
 });
@@ -45,7 +45,8 @@ test('区ページを表示し、地図アプリをその区に絞って開け�
 
   const results = await mapAxe(page);
   expect(results.flatMap((result) => result.violations)).toEqual([]);
-  expect(mapContrastSummary(results)).toEqual([]);
+  // 「受入れ対象外」の斜線（グラデーション）は axe が背景色を判定できない。アプリと同じ配色で、コントラストは src/app/theme.test.ts で検証している
+  expect(mapContrastSummary(results).filter((item) => !item.target.join(' ').includes('.na'))).toEqual([]);
 
   await page.getByRole('link', { name: /^地図で北区の施設を探す/ }).click();
   await expect(page).toHaveURL(/\/\?ward=kita$/);
@@ -64,11 +65,16 @@ test('区ページの「地図で見る」は施設を選んだ状態でアプ�
   await expect(page.locator('article[aria-current="true"]').getByRole('heading', { level: 2 })).toHaveText(name!);
 });
 
-test('ダークモードの保存値を区ページにも反映する', async ({ page }) => {
+test('モバイルのダークモードでも区ページを横スクロールなく表示し、アクセシビリティ違反がない', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.addInitScript(() => localStorage.setItem('find-daycare:theme', 'dark'));
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/kita/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const results = await mapAxe(page);
+  expect(results.flatMap((result) => result.violations)).toEqual([]);
+  expect(mapContrastSummary(results).filter((item) => !item.target.join(' ').includes('.na'))).toEqual([]);
 });
 
 test('末尾のスラッシュがない区のURLは区ページへ転送する', async ({ page }) => {
