@@ -95,9 +95,13 @@ test('トップページとアプリのフッターから全区のページへ�
   }
 });
 
-test('sitemap.xml にトップと全区のページを載せる', async ({ request }) => {
+test('sitemap.xml にトップ・全区・全施設のページを載せる', async ({ request }) => {
   const response = await request.get('/sitemap.xml');
   expect(response.status()).toBe(200);
   const locs = [...(await response.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(locs).toEqual(['https://osaka.hoiku-map.com/', ...data.wards.map((w) => `https://osaka.hoiku-map.com/${w.id}/`)]);
+  expect(locs).toEqual([
+    'https://osaka.hoiku-map.com/',
+    ...data.wards.map((w) => `https://osaka.hoiku-map.com/${w.id}/`),
+    ...data.facilities.map((f) => `https://osaka.hoiku-map.com/facility/${encodeURIComponent(f.id)}/`),
+  ]);
 });

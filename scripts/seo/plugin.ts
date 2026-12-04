@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
-import { DatasetSchema, type Dataset } from '../../src/schema.ts';
+import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
+import { facilityPath, renderFacilityPageBody, renderFacilityPageHead } from './facility-page.ts';
+import { hasVacancy } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
 import { renderTopPageHead, renderTopPageRoot } from './top-page.ts';
 import { renderWardPageBody, renderWardPageHead, wardPath } from './ward-page.ts';
@@ -19,7 +21,7 @@ function replaceMarker(html: string, marker: string, content: string): string {
   return html.replace(marker, () => content);
 }
 
-function fillWardPage(template: string, data: Dataset, ward: Dataset['wards'][number]): string {
+function fillWardPage(template: string, data: Dataset, ward: Ward): string {
   return replaceMarker(
     replaceMarker(template, HEAD_MARKER, renderWardPageHead(data, ward)),
     BODY_MARKER,
@@ -27,10 +29,32 @@ function fillWardPage(template: string, data: Dataset, ward: Dataset['wards'][nu
   );
 }
 
+function fillFacilityPage(
+  template: string,
+  data: Dataset,
+  facility: Facility,
+  ward: Ward,
+  openFacilities?: readonly Facility[],
+): string {
+  return replaceMarker(
+    replaceMarker(template, HEAD_MARKER, renderFacilityPageHead(facility, ward)),
+    BODY_MARKER,
+    renderFacilityPageBody(data, facility, ward, openFacilities),
+  );
+}
+
+function decodePathname(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 /**
  * 検索エンジン向けの静的な内容を施設データから生成する。
- * index.html のタイトル・説明・JavaScript 実行前の本文、区ごとの静的ページ（/<区ID>/）と sitemap.xml を、
- * データ更新に合わせて作り直す。
+ * index.html のタイトル・説明・JavaScript 実行前の本文、区ごとの静的ページ（/<区ID>/）、
+ * 施設ごとの静的ページ（/facility/<施設ID>/）と sitemap.xml を、データ更新に合わせて作り直す。
  */
 export function seoPages(): Plugin {
   let root = '';
@@ -68,20 +92,47 @@ export function seoPages(): Plugin {
         }
         const data = loadData();
         const ward = data.wards.find((w) => pathname === wardPath(w) || pathname === wardPath(w).slice(0, -1));
-        if (!ward) return next();
-        if (!pathname.endsWith('/')) {
-          res.statusCode = 307;
-          res.setHeader('Location', wardPath(ward));
-          res.end();
+        if (ward) {
+          if (!pathname.endsWith('/')) {
+            res.statusCode = 307;
+            res.setHeader('Location', wardPath(ward));
+            res.end();
+            return;
+          }
+          server
+            .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
+            .then((template) => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.end(fillWardPage(template, data, ward));
+            })
+            .catch(next);
           return;
         }
-        server
-          .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
-          .then((template) => {
-            res.setHeader('Content-Type', 'text/html; charset=utf-8');
-            res.end(fillWardPage(template, data, ward));
-          })
-          .catch(next);
+        const decoded = decodePathname(pathname);
+        if (decoded.startsWith('/facility/')) {
+          const rest = decoded.slice('/facility/'.length);
+          const hasSlash = rest.endsWith('/');
+          const id = hasSlash ? rest.slice(0, -1) : rest;
+          const facility = id && !id.includes('/') ? data.facilities.find((f) => f.id === id) : undefined;
+          const facilityWard = facility ? data.wards.find((w) => w.id === facility.ward) : undefined;
+          if (facility && facilityWard) {
+            if (!hasSlash) {
+              res.statusCode = 307;
+              res.setHeader('Location', facilityPath(facility));
+              res.end();
+              return;
+            }
+            server
+              .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
+              .then((template) => {
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(fillFacilityPage(template, data, facility, facilityWard));
+              })
+              .catch(next);
+            return;
+          }
+        }
+        return next();
       });
     },
     buildStart() {
@@ -111,6 +162,17 @@ export function seoPages(): Plugin {
             type: 'asset',
             fileName: `${ward.id}/index.html`,
             source: fillWardPage(template.source, data, ward),
+          });
+        }
+        const wardById = new Map(data.wards.map((w) => [w.id, w]));
+        const openFacilities = data.facilities.filter(hasVacancy);
+        for (const facility of data.facilities) {
+          const ward = wardById.get(facility.ward);
+          if (!ward) continue;
+          this.emitFile({
+            type: 'asset',
+            fileName: `facility/${facility.id}/index.html`,
+            source: fillFacilityPage(template.source, data, facility, ward, openFacilities),
           });
         }
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(sitemapEntries(data)) });
