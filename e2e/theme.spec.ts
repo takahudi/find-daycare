@@ -9,6 +9,7 @@ import {
   renderedPins,
   viewToggle,
 } from './map.ts';
+import data from '../src/data/facilities.json' with { type: 'json' };
 
 const DARK_BG = 'rgb(20, 21, 24)';
 const DARK_SURFACE = 'rgb(29, 31, 36)';
@@ -17,6 +18,12 @@ const LIGHT_BG = 'rgb(246, 244, 239)';
 const LIGHT_SURFACE = 'rgb(255, 255, 255)';
 
 const violationsByPage = new WeakMap<Page, string[]>();
+
+// 入所日を過ぎると空き情報の期限切れ警告でヘッダーが高くなる。実行日やデータの更新時期に結果が左右されないよう、
+// 位置を測るテストは最も早い入所日の前日に時刻を固定し、警告のない状態で検査する。
+const beforeAdmission = new Date(
+  Math.min(...data.wards.map((ward) => Date.parse(`${ward.admissionDate}T00:00:00+09:00`))) - 24 * 60 * 60 * 1000,
+);
 
 test.beforeEach(async ({ page }) => {
   const violations: string[] = [];
@@ -60,9 +67,11 @@ for (const [device, viewport] of [
   test(`${device}で右上端アイコンからダークモードを切り替え、再読み込み後も保持する`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ colorScheme: 'light' });
+    await page.clock.setFixedTime(beforeAdmission);
     await page.goto('/');
 
     const banner = page.getByRole('banner');
+    await expect(banner.getByRole('note', { name: '入所日を過ぎた空き情報' })).toHaveCount(0);
     const toggleToDark = banner.getByRole('button', { name: 'ダークモードに切り替え', exact: true });
     await expect(toggleToDark).toBeVisible();
 
