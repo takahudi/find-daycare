@@ -31,7 +31,7 @@ for (const [name, viewport] of [
       const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
       expect(await response!.text()).toContain('<p role="status">施設データを読み込んでいます…</p>');
       await expect(page.getByRole('article')).toHaveCount(0);
-      await expect(page.getByRole('heading', { level: 1, name: '大阪市の保育施設 空き状況マップ' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: '大阪市の保育園 空き状況マップ' })).toBeVisible();
       await expect(page.getByRole('status')).toHaveText('施設データを読み込んでいます…');
       await expect(page.getByRole('heading', { level: 1 }).locator('span')).toHaveCSS('color', 'rgb(232, 116, 59)');
       await expectAccessible(page);

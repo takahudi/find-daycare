@@ -1,4 +1,4 @@
-import { FacilityTypeSchema, type FacilityType, type Licensing } from '../schema';
+import { FacilityTypeSchema, type FacilityType, type Licensing } from '../schema.ts';
 
 export const FACILITY_TYPE_LABELS: Record<FacilityType, { label: string; filterLabel: string }> = {
   nursery: { label: '保育所', filterLabel: '保育所' },

@@ -207,6 +207,27 @@ select {
   padding: 14px 20px 32px;
 }
 
+/* 読み込み中に添える概要（scripts/seo/top-page.ts）。アプリの描画で置き換わるので控えめに表示する。 */
+.loading-overview {
+  max-width: 720px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.loading-overview h2 {
+  margin: 16px 0 4px;
+  font-size: 0.875rem;
+}
+
+.loading-overview ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css で揃える。 */
 @media (width <= 860px) {
   .loading-app {
