@@ -23,6 +23,9 @@ export function Sources({ data, summary: { wardNames, asOfLabels } }: { data: Da
           ))}
         </ul>
       </nav>
+      <p className={styles.guideLink}>
+        <a href="/guide/">申込みの流れ・日程・利用調整の点数を確認する（申込みガイド）</a>
+      </p>
       <ul>
         {[...data.wards.flatMap((w) => w.sources), ...data.commonSources].map((s) => (
           <li key={s.url + s.label}>

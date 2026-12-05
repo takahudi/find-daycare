@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
+import { GUIDE_LASTMOD } from './guide-content.ts';
 import { ogImageMeta } from './og-image.ts';
 import { commonVacancyFor, commonVacancyLabel, escapeHtml, jsonLdScript, renderSocialMeta } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
@@ -107,6 +108,7 @@ describe('トップページ', () => {
     );
     expect(root).toContain(`<li><a href="/${ward.id}/">${ward.name}</a> 2施設（空きあり 1施設）</li>`);
     expect(root).toContain('<p role="status">施設データを読み込んでいます…</p>');
+    expect(root).toContain('<a href="/guide/">');
   });
 
   it('区名や時点の文字列をエスケープする', () => {
@@ -120,7 +122,7 @@ describe('トップページ', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('トップページ・全区ページ・全施設ページを取得日つきで載せる', () => {
+  it('トップページ・申込みガイド・全区ページ・全施設ページを取得日つきで載せる', () => {
     const latest = data.wards
       .map((w) => w.snapshot)
       .sort()
@@ -128,6 +130,7 @@ describe('sitemap.xml', () => {
     const snapshotByWard = new Map(data.wards.map((w) => [w.id, w.snapshot]));
     expect(sitemapEntries(data)).toEqual([
       { path: '/', lastmod: latest },
+      { path: '/guide/', lastmod: GUIDE_LASTMOD },
       ...data.wards.map((w) => ({ path: `/${w.id}/`, lastmod: w.snapshot })),
       ...data.facilities.map((f) => ({
         path: `/facility/${encodeURIComponent(f.id)}/`,

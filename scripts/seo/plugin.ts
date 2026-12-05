@@ -4,7 +4,9 @@ import * as v from 'valibot';
 import type { Plugin } from 'vite';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
 import { facilityPath, renderFacilityPageBody, renderFacilityPageHead } from './facility-page.ts';
+import { renderGuidePageBody, renderGuidePageHead } from './guide-page.ts';
 import { ogImageMeta, renderOgPng, type OgImageMeta } from './og-image.ts';
+import { GUIDE_PATH } from './shared.ts';
 import { hasVacancy } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
 import { renderTopPageHead, renderTopPageRoot } from './top-page.ts';
@@ -45,6 +47,14 @@ function fillFacilityPage(
   );
 }
 
+function fillGuidePage(template: string, data: Dataset, ogImage: OgImageMeta): string {
+  return replaceMarker(
+    replaceMarker(template, HEAD_MARKER, renderGuidePageHead(ogImage)),
+    BODY_MARKER,
+    renderGuidePageBody(data),
+  );
+}
+
 function decodePathname(raw: string): string {
   try {
     return decodeURIComponent(raw);
@@ -56,7 +66,7 @@ function decodePathname(raw: string): string {
 /**
  * 検索エンジン向けの静的な内容を施設データから生成する。
  * index.html のタイトル・説明・JavaScript 実行前の本文、区ごとの静的ページ（/<区ID>/）、
- * 施設ごとの静的ページ（/facility/<施設ID>/）、OGP 画像と sitemap.xml を、データ更新に合わせて作り直す。
+ * 施設ごとの静的ページ（/facility/<施設ID>/）、申込みガイド（/guide/）、OGP 画像と sitemap.xml を、データ更新に合わせて作り直す。
  */
 export function seoPages(): Plugin {
   let root = '';
@@ -105,6 +115,23 @@ export function seoPages(): Plugin {
             res.end(devOgImage.png);
             return;
           }
+        }
+        if (pathname === GUIDE_PATH.slice(0, -1)) {
+          res.statusCode = 307;
+          res.setHeader('Location', GUIDE_PATH);
+          res.end();
+          return;
+        }
+        if (pathname === GUIDE_PATH) {
+          const ogImage = ogImageMeta(data);
+          server
+            .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
+            .then((template) => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.end(fillGuidePage(template, data, ogImage));
+            })
+            .catch(next);
+          return;
         }
         const ward = data.wards.find((w) => pathname === wardPath(w) || pathname === wardPath(w).slice(0, -1));
         if (ward) {
@@ -182,6 +209,11 @@ export function seoPages(): Plugin {
             source: fillWardPage(template.source, data, ward, ogImage),
           });
         }
+        this.emitFile({
+          type: 'asset',
+          fileName: `${GUIDE_PATH.slice(1)}index.html`,
+          source: fillGuidePage(template.source, data, ogImage),
+        });
         const wardById = new Map(data.wards.map((w) => [w.id, w]));
         const openFacilities = data.facilities.filter(hasVacancy);
         for (const facility of data.facilities) {

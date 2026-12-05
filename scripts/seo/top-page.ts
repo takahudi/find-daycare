@@ -11,6 +11,7 @@ import {
   jsonLdScript,
   renderSocialMeta,
 } from './site.ts';
+import { GUIDE_PATH } from './shared.ts';
 import { wardPath } from './ward-page.ts';
 
 export function topPageMeta(data: Dataset) {
@@ -62,6 +63,7 @@ export function renderTopPageRoot(data: Dataset): string {
             <ul>
               ${wards.join('\n              ')}
             </ul>
+            <p class="loading-guide"><a href="${GUIDE_PATH}">申込みの流れ・日程・利用調整の点数（申込みガイド）</a></p>
           </section>
         </main>
       </div>`;
