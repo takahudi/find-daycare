@@ -9,7 +9,7 @@ export default function DatasetErrorScreen({ error }: { error: Error }) {
         <div className={styles.topbarHeading}>
           <SiteTitle area="大阪市" />
         </div>
-        <div className={styles.topbarTheme}>
+        <div className={styles.topbarActions}>
           <ThemeToggle />
         </div>
       </header>

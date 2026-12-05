@@ -146,3 +146,28 @@ test('点数シミュレーターで条件を選ぶと合計点数と内訳が�
   await expect(calc.getByRole('list', { name: '選んでいる調整指数' }).getByRole('listitem')).toHaveText(['なし']);
   expect(cspViolations).toEqual([]);
 });
+
+for (const [device, viewport] of [
+  ['PC', { width: 1280, height: 800 }],
+  ['モバイル', { width: 390, height: 844 }],
+] as const) {
+  test(`${device}で地図アプリのヘッダーからテーマ切替の左隣のリンクでガイドへ移れる`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const banner = page.getByRole('banner');
+    const link = banner.getByRole('link', { name: '申込みガイド' });
+    const [linkBox, toggleBox] = await Promise.all([
+      link.boundingBox(),
+      banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true }).boundingBox(),
+    ]);
+    expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(toggleBox!.x);
+    expect(Math.abs(linkBox!.y + linkBox!.height / 2 - (toggleBox!.y + toggleBox!.height / 2))).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expectAccessible(page, ['header:has(h1)']);
+
+    await link.click();
+    await expect(page).toHaveURL(/\/guide\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('大阪市の保育園 申込み・保活ガイド');
+  });
+}

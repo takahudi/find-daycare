@@ -190,7 +190,25 @@ export default function App({ data }: { data: Dataset }) {
           <HomeForm home={home} wardNames={wardNames} setHome={setHome} clearHome={clearHome} onHomeChosen={onHomeChosen} />
         </div>
 
-        <div className={styles.topbarTheme}>
+        <div className={styles.topbarActions}>
+          <a href="/guide/" className={styles.guideLink} aria-label="申込みガイド">
+            <svg
+              className={styles.guideIcon}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+            </svg>
+            <span>
+              <span className={styles.guideLinkLong}>申込み</span>ガイド
+            </span>
+          </a>
           <ThemeToggle />
         </div>
       </header>
