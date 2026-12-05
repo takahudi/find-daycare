@@ -1149,6 +1149,340 @@ body {
   outline-offset: 2px;
 }
 
+/* ---- 点数シミュレーター（申込みガイド） ---- */
+.score-calc {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.guide-section .score-calc h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.score-calc-body {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.score-calc-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.score-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.score-group legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.score-parent,
+.score-adjustments {
+  display: grid;
+  gap: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.score-parent .score-group legend,
+.score-adjustments .score-group legend {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.score-calc [hidden] {
+  display: none;
+}
+
+.score-calc .score-group-note {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.score-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.score-pill {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+/* 入力は透明にして選択肢全体に重ね、タップ領域とキーボード操作をそのまま使う。 */
+.score-pill input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.score-pill-face {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+  transition: transform 0.15s;
+}
+
+.score-pill-points {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score-pill:hover .score-pill-face {
+  border-color: var(--accent);
+}
+
+.score-pill:active .score-pill-face {
+  transform: translateY(1px);
+}
+
+.score-pill input:checked + .score-pill-face {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--on-fill);
+}
+
+.score-pill input:checked + .score-pill-face > :first-child::before {
+  content: '✓ ' / '';
+}
+
+.score-pill input:checked + .score-pill-face .score-pill-points {
+  color: var(--on-fill);
+}
+
+.score-pill input:focus-visible + .score-pill-face {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.score-calc .score-calc-single-note {
+  margin: -4px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--open-bg);
+  color: var(--open);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.score-calc-result {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.score-calc .score-calc-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.score-calc-total strong {
+  color: var(--accent-ink);
+  font-size: 2rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-calc-breakdown {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.score-calc-breakdown div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 10px;
+}
+
+.score-calc-breakdown dt {
+  color: var(--muted);
+}
+
+.score-calc-breakdown dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-calc-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.score-calc .score-calc-applied-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.score-calc-applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.score-applied-bonus,
+.score-applied-penalty {
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.score-applied-bonus {
+  background: var(--open-bg);
+  color: var(--open);
+}
+
+.score-applied-penalty {
+  background: var(--unlicensed-bg);
+  color: var(--unlicensed);
+}
+
+.score-applied-none {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.score-calc-reset {
+  justify-self: start;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.score-calc-reset:hover {
+  border-color: var(--accent);
+}
+
+.score-calc-reset:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+@media (width > 860px) {
+  .score-calc-body {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+  }
+
+  .score-calc-result {
+    grid-area: 1 / 2;
+    top: 16px;
+  }
+
+  .score-calc-fields {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (width <= 860px) {
+  .score-calc {
+    padding: 12px;
+  }
+
+  .score-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .score-adjustments > .score-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .score-pill-face {
+    width: 100%;
+    padding: 8px 12px;
+  }
+
+  .score-calc-result {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .score-calc-total strong {
+    font-size: 1.7rem;
+  }
+
+  /* 上に貼り付く結果欄を低く保つ。選んだ調整指数は各選択肢の表示でわかる。 */
+  .score-calc .score-calc-applied-title,
+  .score-calc-applied {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .score-pill input:checked + .score-pill-face {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 /* PC では施設カードを2列に並べる（860px は index.css などと揃える） */
 @media (width > 860px) {
   .ward-main {

@@ -15,3 +15,7 @@ try {
 for (const note of document.querySelectorAll<HTMLElement>('[data-admission-date]')) {
   note.hidden = !isVacancyExpired(note.dataset.admissionDate ?? '', new Date());
 }
+
+// 申込みガイドだけにある点数シミュレーターは、区ページ・施設ページで読み込まないよう分けて読む。
+const scoreCalculator = document.querySelector<HTMLFormElement>('form[data-score-calculator]');
+if (scoreCalculator) void import('./score-calculator.ts').then(({ initScoreCalculator }) => initScoreCalculator(scoreCalculator));

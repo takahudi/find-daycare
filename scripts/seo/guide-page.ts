@@ -1,6 +1,21 @@
 import type { Dataset } from '../../src/schema.ts';
 import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
 import {
+  ADJUSTMENT_GROUPS,
+  ADJUSTMENT_TOGGLES,
+  BASE_SCORE_TIERS,
+  DEFAULT_SCORE_INPUT,
+  HOUSEHOLD_LABELS,
+  SINGLE_PARENT_BONUS,
+  WORK_STATUSES,
+  WORK_STATUS_LABELS,
+  calculateScore,
+  describeBase,
+  formatPoints,
+  formatSignedPoints,
+  parentBaseScore,
+} from '../../src/lib/scoring.ts';
+import {
   ADJUSTMENTS,
   APRIL_AFTER_NOTE,
   APRIL_PRIMARY_CAPTION,
@@ -216,8 +231,130 @@ function renderTypes(): string {
           <p>${escapeHtml(CARE_HOURS_NOTE)}</p>`;
 }
 
+function pill(
+  type: 'radio' | 'checkbox',
+  name: string,
+  value: string,
+  label: string,
+  points: string | null,
+  checked: boolean,
+): string {
+  const hint = points === null ? '' : ` <span class="score-pill-points">${escapeHtml(points)}</span>`;
+  return `<label class="score-pill"><input type="${type}" name="${name}" value="${escapeHtml(value)}"${checked ? ' checked' : ''} /><span class="score-pill-face"><span>${escapeHtml(label)}</span>${hint}</span></label>`;
+}
+
+function scoreGroup(legend: string, pills: readonly string[], note = ''): string {
+  return `<fieldset class="score-group">
+                <legend>${legend}</legend>
+                ${note}<div class="score-options">${pills.join('')}</div>
+              </fieldset>`;
+}
+
+const radioGroup = (name: string, legend: string, options: readonly [value: string, label: string][], selected: string) =>
+  scoreGroup(
+    escapeHtml(legend),
+    options.map(([value, label]) => pill('radio', name, value, label, null, value === selected)),
+  );
+
+function parentFields(slot: 'parent1' | 'parent2', legend: string): string {
+  const parent = DEFAULT_SCORE_INPUT[slot];
+  const household = DEFAULT_SCORE_INPUT.household;
+  const statuses = WORK_STATUSES.map((status): [string, string] => [status, WORK_STATUS_LABELS[status]]);
+  const hours = BASE_SCORE_TIERS.map((tier) =>
+    pill(
+      'radio',
+      `${slot}-hours`,
+      tier.hours,
+      tier.label,
+      formatPoints(parentBaseScore(household, { status: parent.status, hours: tier.hours })),
+      tier.hours === parent.hours,
+    ),
+  );
+  return `<fieldset class="score-group score-parent" data-score-${slot}>
+                <legend>${escapeHtml(legend)}</legend>
+                ${radioGroup(`${slot}-status`, '区分', statuses, parent.status)}
+                ${scoreGroup('月間就労時間（休憩時間を含む）', hours)}
+              </fieldset>`;
+}
+
+function togglePills(toggles: readonly (typeof ADJUSTMENT_TOGGLES)[number][]): string[] {
+  return toggles.map((toggle) =>
+    pill('checkbox', toggle.id, 'on', toggle.label, formatSignedPoints(toggle.points), DEFAULT_SCORE_INPUT.toggles[toggle.id]),
+  );
+}
+
+function renderScoreCalculator(): string {
+  const input = DEFAULT_SCORE_INPUT;
+  const score = calculateScore(input);
+  const choiceGroups = ADJUSTMENT_GROUPS.map((group) => {
+    const options: readonly { id: string; label: string; points: number }[] = group.options;
+    const pills = options.map((option) =>
+      pill(
+        'radio',
+        group.id,
+        option.id,
+        option.label,
+        option.points === 0 ? null : formatSignedPoints(option.points),
+        option.id === input.choices[group.id],
+      ),
+    );
+    return scoreGroup(
+      escapeHtml(group.label),
+      pills,
+      'note' in group ? `<p class="score-group-note">${escapeHtml(group.note)}</p>` : '',
+    );
+  });
+  const bonusToggles = ADJUSTMENT_TOGGLES.filter((toggle) => toggle.points > 0);
+  const penaltyToggles = ADJUSTMENT_TOGGLES.filter((toggle) => toggle.points < 0);
+  return `<form class="score-calc" id="score-calculator" data-score-calculator aria-labelledby="score-calc-heading">
+            <h3 id="score-calc-heading">点数シミュレーター</h3>
+            <p>就労・就労内定の世帯について、当てはまる条件を選ぶと基本点数と調整指数の合計（目安）を計算します。育児休業中や育児短時間勤務中も、労働契約上の本来の就労時間で選びます。</p>
+            <div class="score-calc-body">
+              <div class="score-calc-result">
+                <div class="score-calc-summary" aria-live="polite" aria-atomic="true">
+                  <p class="score-calc-total"><span>合計点数（目安）</span><strong data-score="total">${formatPoints(score.total)}</strong></p>
+                  <dl class="score-calc-breakdown">
+                    <div><dt>基本点数</dt><dd><span data-score="base">${formatPoints(score.baseTotal)}</span><span class="score-calc-detail" data-score="base-detail">${escapeHtml(describeBase(input, score))}</span></dd></div>
+                    <div><dt>調整指数</dt><dd><span data-score="adjustment">${formatSignedPoints(score.adjustmentTotal)}</span></dd></div>
+                  </dl>
+                </div>
+                <p class="score-calc-applied-title" id="score-calc-applied-heading">選んでいる調整指数</p>
+                <ul class="score-calc-applied" aria-labelledby="score-calc-applied-heading" data-score="applied"><li class="score-applied-none">なし</li></ul>
+                <button type="button" class="score-calc-reset" data-score-reset>条件をリセット</button>
+              </div>
+              <div class="score-calc-fields">
+                ${radioGroup('household', '世帯区分', Object.entries(HOUSEHOLD_LABELS), input.household)}
+                ${parentFields('parent1', '保護者1（ひとり親世帯等は本人）の状況')}
+                ${parentFields('parent2', '保護者2の状況')}
+                <p class="score-calc-single-note" data-score-single-note hidden>ひとり親世帯等は＋${SINGLE_PARENT_BONUS}点が自動で加算されます。</p>
+                ${radioGroup(
+                  'transfer',
+                  '申込み区分',
+                  [
+                    ['new', '新規申込み'],
+                    ['transfer', '転所希望（基本点数 ×0.5）'],
+                  ],
+                  input.transfer ? 'transfer' : 'new',
+                )}
+                <fieldset class="score-group score-adjustments">
+                  <legend>調整指数（加点）</legend>
+                  ${choiceGroups.join('\n                  ')}
+                  <div class="score-options">${togglePills(bonusToggles).join('')}</div>
+                </fieldset>
+                <fieldset class="score-group score-adjustments">
+                  <legend>調整指数（減点）</legend>
+                  <p class="score-group-note">当てはまるものをすべて選びます。</p>
+                  <div class="score-options">${togglePills(penaltyToggles).join('')}</div>
+                </fieldset>
+              </div>
+            </div>
+            <p class="guide-note">この計算は目安です。就労・就労内定以外の事由（妊娠・出産、疾病・障がい、介護・看護、就学、求職活動など）やその他の調整指数、経過措置は、${officialLink('scoringPdfR9')}でご確認ください。</p>
+          </form>`;
+}
+
 function renderScoring(): string {
   return `<p>${escapeHtml(SCORING_INTRO)}</p>
+          ${renderScoreCalculator()}
           <h3>基本点数（通常の就労・就労内定）</h3>
           ${table(
             '休憩時間を含む月間就労時間ごとの基本点数（通常の就労・就労内定、父母それぞれ）',
