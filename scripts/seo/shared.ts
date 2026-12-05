@@ -5,6 +5,8 @@ import { escapeHtml } from './site.ts';
 
 export const wardPath = (ward: Pick<Ward, 'id'>) => `/${ward.id}/`;
 
+export const GUIDE_PATH = '/guide/';
+
 export const facilityPath = (facility: Pick<Facility, 'id'>) => `/facility/${encodeURIComponent(facility.id)}/`;
 
 /** 地図アプリを、その区や施設に絞った状態（ADR 0004 の URL 形式）で開く */
@@ -82,5 +84,6 @@ export function renderSourcesFooter(ward: Ward, commonSources: readonly Source[]
           <ul>
             ${sources.map((s) => `<li><a href="${escapeHtml(s.url)}" rel="noreferrer">${escapeHtml(s.label)}</a></li>`).join('\n            ')}
           </ul>
+          <p class="guide-link"><a href="${GUIDE_PATH}">申込みの流れ・日程・利用調整の点数を確認する（申込みガイド）</a></p>
         </footer>`;
 }

@@ -219,6 +219,10 @@ select {
   font-size: 0.875rem;
 }
 
+.loading-guide {
+  margin: 12px 0 0;
+}
+
 .loading-overview ul {
   display: flex;
   flex-wrap: wrap;
