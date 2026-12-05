@@ -1,4 +1,5 @@
 import type { FacilityType, Licensing } from '../../src/schema.ts';
+import { BASE_SCORE_TIERS } from '../../src/lib/scoring.ts';
 
 interface OfficialLink {
   readonly label: string;
@@ -310,19 +311,7 @@ export const CARE_HOURS_NOTE = '認定された利用時間帯や最大時間を
 export const SCORING_INTRO =
   '申込数が受入可能人数を上回る場合、「保育利用調整基準」にもとづき「基本点数」と「調整指数（加点・減点）」の合計が高い世帯から順に利用調整を行います。同点の場合は「順位表」で優先順位を決めます。';
 
-interface BaseScoreRow {
-  readonly hours: string;
-  readonly working: number;
-  readonly offered: number;
-}
-
-export const BASE_SCORES: readonly BaseScoreRow[] = [
-  { hours: '月160時間以上', working: 100, offered: 90 },
-  { hours: '月120時間以上', working: 90, offered: 80 },
-  { hours: '月96時間以上', working: 80, offered: 70 },
-  { hours: '月64時間以上', working: 70, offered: 60 },
-  { hours: '月48時間以上', working: 60, offered: 50 },
-];
+export const BASE_SCORES = BASE_SCORE_TIERS.map(({ label, working, offered }) => ({ hours: label, working, offered }));
 
 export const BASE_SCORE_RULES: readonly string[] = [
   '父母それぞれの基本点数（各100点満点）を合計します。ひとり親世帯等は本人の基本点数＋100点となり、就労は月64時間以上で100点・月48時間以上で90点（就労内定は月160時間以上で100点・月64時間以上で90点・月48時間以上で80点）など、上の表とは別の区分が適用されます。',
