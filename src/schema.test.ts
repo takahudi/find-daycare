@@ -32,6 +32,8 @@ describe('公開データ', () => {
   ])('入所日%sと取得日%sの間隔の検証結果は%s', (admissionDate, snapshot, valid) => {
     const data = dataset();
     Object.assign(data.wards[0], { admissionDate, snapshot, vacancyFor: Number(admissionDate.slice(5, 7)) + '月1日入所用' });
+    // 入所月を動かすと推移の月が入所月以降になりうるため、この検証では推移を外す
+    for (const f of data.facilities) f.vacancyHistory = [];
     const result = v.safeParse(DatasetSchema, data);
     expect(result.success).toBe(valid);
     if (!valid && !result.success)
@@ -114,6 +116,57 @@ describe('公開データ', () => {
     const f = dataset().facilities[0];
     f.vacancies[0] = n;
     expect(() => v.parse(FacilitySchema, f)).toThrow(message);
+  });
+
+  describe('空き人数の推移', () => {
+    const entry = (
+      month: string,
+      vacancies: (number | null)[] = [0, 0, 0, 0, 0, 0],
+      sharedVacancy: { ages: number[]; count: number } | null = null,
+    ) => ({
+      month,
+      vacancies,
+      sharedVacancy,
+    });
+    const withHistory = (history: ReturnType<typeof entry>[]) => {
+      const data = dataset();
+      data.facilities[0].vacancyHistory = history;
+      return data;
+    };
+
+    it('推移のない施設は空の推移として読み込む', () => {
+      const { vacancyHistory: _, ...withoutHistory } = dataset().facilities[0];
+      expect(v.parse(FacilitySchema, withoutHistory).vacancyHistory).toEqual([]);
+    });
+
+    it('入所月より前の月を古い順に並べた推移を受け付ける', () => {
+      const result = v.safeParse(
+        DatasetSchema,
+        withHistory([entry('2026-11'), entry('2026-12', [0, 1, 1, null, 0, 0], { ages: [1, 2], count: 1 })]),
+      );
+      expect(result.success, result.issues ? v.summarize(result.issues) : undefined).toBe(true);
+    });
+
+    it.each([
+      ['新しい順', [entry('2026-12'), entry('2026-11')], '古い月から重複なく'],
+      ['同じ月の重複', [entry('2026-12'), entry('2026-12')], '古い月から重複なく'],
+      ['入所月と同じ月', [entry('2027-01')], '入所月以降の月'],
+      ['入所月より後の月', [entry('2027-02')], '入所月以降の月'],
+    ])('%sの推移を施設ID付きで拒否する', (_, history, message) => {
+      const data = withHistory(history);
+      expectFacilityIssue(data, data.facilities[0].id, message);
+    });
+
+    it.each([
+      ['共有枠と人数が違う', entry('2026-12', [0, 1, 2, 0, 0, 0], { ages: [1, 2], count: 1 }), '共有枠の人数'],
+      ['共有枠の年齢が1件', entry('2026-12', [0, 1, 0, 0, 0, 0], { ages: [1], count: 1 }), '共有枠の年齢'],
+      ['年齢が6件でない', entry('2026-12', [0, 0, 0]), '6件'],
+      ['月の形式が不正', entry('2026-13'), 'YYYY-MM'],
+    ])('%s月の記録を拒否する', (_, history, message) => {
+      const result = v.safeParse(DatasetSchema, withHistory([history]));
+      expect(result.success).toBe(false);
+      if (!result.success) expect(result.issues.some((issue) => issue.message.includes(message))).toBe(true);
+    });
   });
 
   it('同じ施設IDを複数回掲載できない', () => {

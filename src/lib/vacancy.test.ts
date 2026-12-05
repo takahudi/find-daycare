@@ -29,6 +29,7 @@ const facility = (vacancies: (number | null)[], sharedVacancy: Facility['sharedV
   websiteLabel: null,
   infoPdfUrl: null,
   infoPdfLabel: null,
+  vacancyHistory: [],
 });
 
 describe('vacancyCount', () => {

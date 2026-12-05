@@ -29,6 +29,7 @@ const facility = (id: string, overrides: Partial<Facility> = {}): Facility => ({
   websiteLabel: null,
   infoPdfUrl: null,
   infoPdfLabel: null,
+  vacancyHistory: [],
   ...overrides,
 });
 const facilities = [
