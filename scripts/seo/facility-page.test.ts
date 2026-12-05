@@ -145,6 +145,47 @@ describe('施設ページ', () => {
     expect(body).toContain('施設との直接契約');
   });
 
+  it('前月以前の記録と今回の空き人数を古い月から推移の表にし、前月比をチップに出す', () => {
+    const f = facility({
+      vacancies: [0, 1, 1, 3, null, 0],
+      sharedVacancy: { ages: [1, 2], count: 1 },
+      vacancyHistory: [
+        { month: '2026-11', vacancies: [0, 0, 0, 0, null, 0], sharedVacancy: null },
+        { month: '2026-12', vacancies: [1, 0, 0, 1, null, 0], sharedVacancy: null },
+      ],
+    });
+    const body = renderFacilityPageBody(datasetWith([f]), f, kita);
+    expect(body).toContain('<li class="chip chip-increased">前月比 +2</li>');
+    expect(body).toContain('<h3 id="history-heading">空き人数の推移</h3>');
+    const months = ['2026年11月', '2026年12月', '2027年1月'].map((m) =>
+      body.indexOf(`<th scope="row" class="history-month">${m}</th>`),
+    );
+    expect(months.every((i) => i > 0)).toBe(true);
+    expect(months).toEqual([...months].sort((a, b) => a - b));
+    const current = body.slice(body.indexOf('<tr class="history-current">'));
+    expect(current).toMatch(
+      /^<tr class="history-current"><th scope="row" class="history-month">2027年1月<\/th><td>0<\/td><td colspan="2" class="history-open">1<span class="history-shared"/,
+    );
+    expect(current).toContain('<td class="history-total">4</td></tr>');
+    expect(body).toContain('<td class="history-na"><span aria-hidden="true">—</span>');
+  });
+
+  it('前月に空きがなく今回空きがある施設には新規空きのチップを出す', () => {
+    const f = facility({
+      vacancies: [2, 0, 0, 0, 0, 0],
+      vacancyHistory: [{ month: '2026-12', vacancies: [0, 0, 0, 0, 0, 0], sharedVacancy: null }],
+    });
+    expect(renderFacilityPageBody(datasetWith([f]), f, kita)).toContain('<li class="chip chip-newly-open">新規空き +2</li>');
+  });
+
+  it('記録がなければ推移の表も前月比も出さない', () => {
+    const f = facility({ vacancyHistory: [] });
+    const body = renderFacilityPageBody(datasetWith([f]), f, kita);
+    expect(body).not.toContain('空き人数の推移');
+    expect(body).not.toContain('前月比');
+    expect(body).not.toContain('新規空き');
+  });
+
   it('施設の文字列をエスケープする', () => {
     const xss = facility({ name: '<script>x</script>', note: 'a&b', website: 'https://example.com/?a=1&b="2"' });
     const body = renderFacilityPageBody(datasetWith([xss]), xss, kita);
