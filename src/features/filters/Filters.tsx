@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Ward } from '../../schema';
 import { AGE_LABELS, AGES } from '../../lib/vacancy';
 import type { useFilters } from './useFilters';
+import { DetailFilter } from './DetailFilter';
 import { FacilityTypeFilter } from './FacilityTypeFilter';
 import { WardFilter } from './WardFilter';
 import styles from './Filters.module.css';
@@ -25,12 +26,41 @@ export function Filters({ wards, state }: Props) {
     selectAllFacilityTypes,
     clearFacilityTypes,
     setOnlyOpen,
+    query,
+    closeTime,
+    hoursFlags,
+    services,
+    setQueryText,
+    setCloseTime,
+    toggleHoursFlag,
+    toggleService,
+    clearDetailFilters,
   } = state;
-  const [openPanel, setOpenPanel] = useState<'ward' | 'type' | null>(null);
+  const [openPanel, setOpenPanel] = useState<'ward' | 'type' | 'detail' | null>(null);
 
   return (
     <section className={styles.filters} aria-label="絞り込み">
       <div className={styles.primaryRow}>
+        <div className={styles.search}>
+          <input
+            type="search"
+            className={styles.searchInput}
+            aria-label="施設名で検索"
+            placeholder="施設名で検索"
+            value={query}
+            onChange={(e) => setQueryText(e.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              className={styles.searchClear}
+              aria-label="施設名の検索をクリア"
+              onClick={() => setQueryText('')}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+        </div>
         {wards.length > 1 && (
           <WardFilter
             wards={wards}
@@ -51,6 +81,18 @@ export function Filters({ wards, state }: Props) {
           onToggle={toggleFacilityType}
           onSelectAll={selectAllFacilityTypes}
           onClearAll={clearFacilityTypes}
+        />
+        <DetailFilter
+          closeTime={closeTime}
+          hoursFlags={hoursFlags}
+          services={services}
+          open={openPanel === 'detail'}
+          onToggleOpen={() => setOpenPanel((current) => (current === 'detail' ? null : 'detail'))}
+          onClose={() => setOpenPanel((current) => (current === 'detail' ? null : current))}
+          onSelectCloseTime={setCloseTime}
+          onToggleHoursFlag={toggleHoursFlag}
+          onToggleService={toggleService}
+          onClearAll={clearDetailFilters}
         />
         <label className={`${styles.chip} ${styles.toggleChip}${onlyOpen ? ` ${styles.on}` : ''}`}>
           <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />

@@ -509,6 +509,21 @@ const accessibilityStates: {
     scope: representativeCardScope,
   },
   {
+    name: 'モバイルで施設名を入力し、条件パネルで時間と特別保育を選んだ表示',
+    viewport: { width: 390, height: 844 },
+    fullPage: false,
+    setup: async (page, { facilities }) => {
+      await filterToRepresentativeWards(page, facilities);
+      const filters = page.getByRole('region', { name: '絞り込み' });
+      await filters.getByRole('searchbox', { name: '施設名で検索' }).fill('保育');
+      await filters.getByRole('button', { name: /^条件 / }).click();
+      await filters.getByRole('button', { name: '19:00以降', exact: true }).click();
+      await filters.getByRole('button', { name: '延長保育', exact: true }).click();
+      await expect(page.getByRole('group', { name: '特別保育', exact: true })).toBeVisible();
+    },
+    scope: async () => ['[aria-label="絞り込み"]'],
+  },
+  {
     name: 'モバイルで空き情報の詳細と自宅設定済みバーを表示',
     viewport: { width: 390, height: 844 },
     fullPage: false,

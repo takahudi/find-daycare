@@ -73,6 +73,10 @@ const defaults: ListingOptions = {
   wardIds: ['kita', 'chuo'],
   facilityTypes: ['nursery', 'kodomoen', 'community', 'kigyo'],
   onlyOpen: false,
+  query: '',
+  closeTime: null,
+  hoursFlags: [],
+  services: [],
   sort: 'vacancy',
 };
 const home: Home = { lat: 34.7, lng: 135.5, label: '自宅' };
@@ -118,6 +122,30 @@ describe('listFacilities', () => {
     const result = list({ sort: 'distance' });
     expect(ids(result)).toEqual(['a', 'b', 'c', 'd']);
     expect(result.distanceOf(facilities[1])).toBeNull();
+  });
+  it('施設名・開園時間・特別保育の条件をすべて満たす施設を返す', () => {
+    const conditioned = [
+      facility('late', {
+        name: 'ひまわり園',
+        kana: 'ひまわりえん',
+        hours: { weekday: '07:00〜20:00', saturday: '07:00〜18:00', holiday: null },
+        services: ['延長保育'],
+      }),
+      facility('early', {
+        name: 'ヒマワリ分園',
+        kana: '',
+        hours: { weekday: '07:30〜18:30', saturday: null, holiday: null },
+        services: ['延長保育'],
+      }),
+      facility('other', { name: 'さくら園', kana: 'さくらえん', services: ['延長保育'] }),
+    ];
+    const pick = (filters: Partial<ListingOptions>) =>
+      ids(listFacilities(conditioned, { ...defaults, sort: 'name', ...filters }, null));
+    expect(pick({ query: 'ひまわり' })).toEqual(['late', 'early']);
+    expect(pick({ query: 'ひまわり', closeTime: '19:30' })).toEqual(['late']);
+    expect(pick({ hoursFlags: ['saturday'] })).toEqual(['late']);
+    expect(pick({ services: ['extended'] })).toEqual(['other', 'late', 'early']);
+    expect(pick({ services: ['extended', 'temporary'] })).toEqual([]);
   });
   it('区や施設種別の選択が空なら空の一覧を返す', () => {
     expect(ids(list({ wardIds: [] }))).toEqual([]);

@@ -1,4 +1,13 @@
 import type { Facility, FacilityType, Home } from '../schema';
+import {
+  matchesCloseTime,
+  matchesHoursFlags,
+  matchesQuery,
+  matchesServices,
+  type CloseTimeFilter,
+  type OpenHoursFlag,
+  type ServiceFilter,
+} from './facility-filters';
 import { distanceMeters } from './geo';
 import { acceptsAny, vacancyCount } from './vacancy';
 
@@ -14,11 +23,15 @@ export interface ListingOptions {
   wardIds: string[];
   facilityTypes: FacilityType[];
   onlyOpen: boolean;
+  query: string;
+  closeTime: CloseTimeFilter | null;
+  hoursFlags: OpenHoursFlag[];
+  services: ServiceFilter[];
   sort: SortKey;
 }
 
 export function listFacilities(facilities: Facility[], filters: ListingOptions, home: Home | null) {
-  const { ages, wardIds, facilityTypes, onlyOpen, sort } = filters;
+  const { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort } = filters;
   const wardSet = new Set(wardIds);
   const typeSet = new Set(facilityTypes);
   const distances = new Map(facilities.map((f) => [f.id, home ? distanceMeters(home, f) : null]));
@@ -26,7 +39,15 @@ export function listFacilities(facilities: Facility[], filters: ListingOptions, 
   const distanceFor = (f: Facility) => distances.get(f.id) ?? null;
   const vacancyFor = (f: Facility) => vacancies.get(f.id) ?? vacancyCount(f, ages);
   const filtered = facilities.filter(
-    (f) => wardSet.has(f.ward) && typeSet.has(f.facilityType) && acceptsAny(f, ages) && (!onlyOpen || vacancyFor(f) > 0),
+    (f) =>
+      wardSet.has(f.ward) &&
+      typeSet.has(f.facilityType) &&
+      acceptsAny(f, ages) &&
+      (!onlyOpen || vacancyFor(f) > 0) &&
+      matchesQuery(f, query) &&
+      matchesCloseTime(f, closeTime) &&
+      matchesHoursFlags(f, hoursFlags) &&
+      matchesServices(f, services),
   );
   const comparators: Record<SortKey, (a: Facility, b: Facility) => number> = {
     distance: (a, b) => {

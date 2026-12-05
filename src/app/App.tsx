@@ -47,7 +47,8 @@ export default function App({ data }: { data: Dataset }) {
   const { wardNames } = summary;
   const { home, setHome, clearHome } = useHome();
   const filters = useFilters({ wardIds: data.wards.map((w) => w.id), sort: home ? 'distance' : 'vacancy' });
-  const { ages, wardIds, facilityTypes, onlyOpen, sort, setSort, followDefaultSort } = filters;
+  const { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, setSort, followDefaultSort } =
+    filters;
   const [mobileTab, setMobileTab] = useState<'list' | 'map'>('list');
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 860px)').matches);
@@ -92,8 +93,13 @@ export default function App({ data }: { data: Dataset }) {
   }, [mapActivated, MapView]);
 
   const { visible, distanceOf, vacancyOf } = useMemo(
-    () => listFacilities(data.facilities, { ages, wardIds, facilityTypes, onlyOpen, sort }, home),
-    [data.facilities, ages, wardIds, facilityTypes, onlyOpen, sort, home],
+    () =>
+      listFacilities(
+        data.facilities,
+        { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort },
+        home,
+      ),
+    [data.facilities, ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, home],
   );
 
   const { selectedId, setSelectedId } = useSelectedFacility(

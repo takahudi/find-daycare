@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import type { Ward } from '../../schema';
 import { formatWardSummary } from './ward-summary';
+import { usePopoverDismiss } from './usePopoverDismiss';
 import styles from './Filters.module.css';
 
 interface Props {
@@ -15,30 +16,8 @@ interface Props {
 }
 
 export function WardFilter({ wards, wardIds, open, onToggleOpen, onClose, onToggle, onSelectAll, onClearAll }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { containerRef, triggerRef } = usePopoverDismiss(open, onClose);
   const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDocumentClick = (event: MouseEvent) => {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
-        onClose();
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener('click', onDocumentClick);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('click', onDocumentClick);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, onClose]);
 
   const allSelected = wardIds.length === wards.length;
   const noneSelected = wardIds.length === 0;
