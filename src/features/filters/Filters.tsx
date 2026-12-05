@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Ward } from '../../schema';
 import { AGE_LABELS, AGES } from '../../lib/vacancy';
+import type { Shortlist } from '../shortlist/useShortlist';
 import type { useFilters } from './useFilters';
 import { DetailFilter } from './DetailFilter';
 import { FacilityTypeFilter } from './FacilityTypeFilter';
@@ -10,9 +11,10 @@ import styles from './Filters.module.css';
 interface Props {
   wards: Ward[];
   state: ReturnType<typeof useFilters>;
+  shortlist: Shortlist;
 }
 
-export function Filters({ wards, state }: Props) {
+export function Filters({ wards, state, shortlist }: Props) {
   const {
     ages,
     wardIds,
@@ -98,6 +100,7 @@ export function Filters({ wards, state }: Props) {
           <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />
           空きありのみ
         </label>
+        <ShortlistChip shortlist={shortlist} />
       </div>
       <div className={styles.group} role="group" aria-labelledby="filter-age">
         <span id="filter-age" className={styles.label}>
@@ -116,5 +119,23 @@ export function Filters({ wards, state }: Props) {
         ))}
       </div>
     </section>
+  );
+}
+
+function ShortlistChip({ shortlist: { mode, setActive, exitShared } }: { shortlist: Shortlist }) {
+  const checked = mode.kind === 'shared' || mode.active;
+  const disabled = mode.kind === 'local' && mode.ids.length === 0;
+  return (
+    <label
+      className={`${styles.chip} ${styles.toggleChip}${checked ? ` ${styles.on}` : ''}${disabled ? ` ${styles.disabled}` : ''}`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => (mode.kind === 'shared' ? exitShared() : setActive(e.target.checked))}
+      />
+      {mode.kind === 'shared' ? `共有候補 (${mode.ids.length})` : `★ 候補のみ (${mode.ids.length})`}
+    </label>
   );
 }

@@ -27,6 +27,8 @@ interface Props {
   pinnedRef?: RefObject<HTMLElement | null>;
   onSelect: (id: string) => void;
   onShowOnMap: (id: string) => void;
+  isShortlisted: (id: string) => boolean;
+  onToggleShortlist: (id: string) => void;
   onJumpToPinned?: (id: string) => void;
   onDismissPinned?: () => void;
 }
@@ -46,6 +48,8 @@ export function FacilityList({
   pinnedRef,
   onSelect,
   onShowOnMap,
+  isShortlisted,
+  onToggleShortlist,
   onJumpToPinned,
   onDismissPinned,
 }: Props) {
@@ -107,8 +111,10 @@ export function FacilityList({
             rank={showRank ? pinnedIndex + 1 : null}
             distance={distanceOf(pinnedFacility)}
             selected={pinnedFacility.id === selectedId}
+            shortlisted={isShortlisted(pinnedFacility.id)}
             onSelect={onSelect}
             onShowOnMap={onShowOnMap}
+            onToggleShortlist={onToggleShortlist}
           />
         </section>
       )}
@@ -128,8 +134,10 @@ export function FacilityList({
                     rank={showRank ? i + 1 : null}
                     distance={distanceOf(f)}
                     selected={f.id === selectedId}
+                    shortlisted={isShortlisted(f.id)}
                     onSelect={onSelect}
                     onShowOnMap={onShowOnMap}
+                    onToggleShortlist={onToggleShortlist}
                   />
                 );
               })}
@@ -146,8 +154,10 @@ export function FacilityList({
                       rank={showRank ? start + offset + 1 : null}
                       distance={distanceOf(f)}
                       selected={f.id === selectedId}
+                      shortlisted={isShortlisted(f.id)}
                       onSelect={onSelect}
                       onShowOnMap={onShowOnMap}
+                      onToggleShortlist={onToggleShortlist}
                     />
                   );
                 })}

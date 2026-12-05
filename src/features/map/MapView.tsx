@@ -8,6 +8,7 @@ import { formatDistance } from '../../lib/geo';
 import { AGE_LABELS } from '../../lib/vacancy';
 import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../lib/facility-labels';
 import { VacancyExpiryBadge } from '../dataset/VacancyExpiry';
+import { ShortlistToggle } from '../shortlist/ShortlistToggle';
 import { MapController } from './MapController';
 import { HomeControl } from './HomeControl';
 import { FacilityPopup } from './FacilityPopup';
@@ -43,8 +44,10 @@ interface Props {
   selectedId: string | null;
   mapShown: boolean;
   legendRef: RefObject<HTMLDivElement | null>;
+  isShortlisted: (id: string) => boolean;
   onSelect: (id: string) => void;
   onDeselect: () => void;
+  onToggleShortlist: (id: string) => void;
 }
 
 export function MapView({
@@ -57,8 +60,10 @@ export function MapView({
   selectedId,
   mapShown,
   legendRef,
+  isShortlisted,
   onSelect,
   onDeselect,
+  onToggleShortlist,
 }: Props) {
   const { theme } = useTheme();
   const hintId = useId();
@@ -160,6 +165,12 @@ export function MapView({
                 })}
               </div>
               {vacancyExpiredOf(selected) && <VacancyExpiryBadge />}
+              <ShortlistToggle
+                name={selected.name}
+                shortlisted={isShortlisted(selected.id)}
+                showText
+                onToggle={() => onToggleShortlist(selected.id)}
+              />
             </div>
           </FacilityPopup>
         )}

@@ -1,0 +1,17 @@
+.manual {
+  display: grid;
+  flex-basis: 100%;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.manualInput {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.82rem;
+}
