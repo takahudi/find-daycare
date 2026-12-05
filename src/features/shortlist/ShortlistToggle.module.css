@@ -30,8 +30,9 @@
 }
 
 .star {
-  font-size: 1.25rem;
-  line-height: 1;
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .on {
@@ -50,5 +51,6 @@
 }
 
 .withText .star {
-  font-size: 1rem;
+  width: 15px;
+  height: 15px;
 }
