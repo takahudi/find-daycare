@@ -119,7 +119,7 @@ describe('申込みガイド', () => {
     expect(body).toContain('<a class="cta" href="/">');
   });
 
-  it('本文では「保育園」を h1 とサイト名にしか使わない（GLOSSARY）', () => {
+  it('本文では「保育園」を h1 とサイト名にしか使わない', () => {
     const rest = body
       .replace(/<h1[^>]*>.*?<\/h1>/, '')
       .replace('<p class="ward-site"><a href="/">大阪市の保育園 <span>空き状況マップ</span></a></p>', '');

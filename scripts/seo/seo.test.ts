@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
@@ -145,5 +147,32 @@ describe('sitemap.xml', () => {
   </url>
 </urlset>
 `);
+  });
+});
+
+describe('静的ページの軽量構成', () => {
+  it('ward-page エントリは React・地図・施設データを読み込まない', () => {
+    const entry = fileURLToPath(new URL('../../src/ward-page/main.ts', import.meta.url));
+    const visited = new Set<string>();
+    const forbidden: string[] = [];
+    const queue = [entry];
+    const importSpecifiers = /\b(?:import|export)\s+(?:[^'"]*\s+from\s+)?['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
+    while (queue.length > 0) {
+      const current = queue.pop()!;
+      if (visited.has(current)) continue;
+      visited.add(current);
+      const source = readFileSync(current, 'utf8');
+      for (const match of source.matchAll(importSpecifiers)) {
+        const spec = match[1] ?? match[2];
+        if (/^(react|react-dom|maplibre-gl|react-map-gl|nuqs)(\/|$)/.test(spec) || spec.includes('facilities.json')) {
+          forbidden.push(`${path.basename(current)} -> ${spec}`);
+          continue;
+        }
+        if (spec.startsWith('.') && /\.[cm]?ts$/.test(spec)) {
+          queue.push(path.resolve(path.dirname(current), spec));
+        }
+      }
+    }
+    expect(forbidden).toEqual([]);
   });
 });
