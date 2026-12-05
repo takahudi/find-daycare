@@ -11,7 +11,7 @@
   border-bottom: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 560px) auto;
-  grid-template-areas: 'heading home theme';
+  grid-template-areas: 'heading home actions';
   gap: 8px 16px;
   align-items: center;
 }
@@ -26,9 +26,51 @@
   min-width: 0;
 }
 
-.topbarTheme {
-  grid-area: theme;
+.topbarActions {
+  grid-area: actions;
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guideLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px 0 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.guideLink:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.guideLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.guideIcon {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
 .layout {
@@ -69,11 +111,21 @@
   .topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'heading theme'
+      'heading actions'
       'home home';
     padding: 10px 14px;
     gap: 8px 10px;
     align-items: start;
+  }
+
+  .guideLink {
+    height: 36px;
+    padding: 0 12px 0 10px;
+  }
+
+  /* 見出しの幅を残すため「ガイド」だけを表示する。リンク名は aria-label の「申込みガイド」のまま。 */
+  .guideLinkLong {
+    display: none;
   }
 
   .mobileTabs {

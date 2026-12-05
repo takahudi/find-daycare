@@ -6,6 +6,7 @@ import { GUIDE_FAQS, GUIDE_LASTMOD, GUIDE_SECTIONS, OFFICIAL_LINKS } from './gui
 import { guidePageMeta, renderGuidePageBody, renderGuidePageHead } from './guide-page.ts';
 import { ogImageMeta } from './og-image.ts';
 import { escapeHtml } from './site.ts';
+import { ADJUSTMENT_GROUPS, ADJUSTMENT_TOGGLES } from '../../src/lib/scoring.ts';
 
 const data = v.parse(DatasetSchema, JSON.parse(readFileSync('src/data/facilities.json', 'utf8')));
 const ogImage = ogImageMeta(data);
@@ -87,6 +88,29 @@ describe('申込みガイド', () => {
     expect(hrefs(sectionHtml('sources')).filter((h) => h.startsWith('https://'))).toHaveLength(
       Object.keys(OFFICIAL_LINKS).length,
     );
+  });
+
+  it('利用調整の節に、既定の条件で計算済みの点数シミュレーターを基本点数の表より前に置く', () => {
+    const scoring = sectionHtml('scoring');
+    const form = scoring.match(/<form class="score-calc"[\s\S]*?<\/form>/)?.[0];
+    expect(form).toBeDefined();
+    expect(scoring.indexOf('<form')).toBeLessThan(scoring.indexOf('<table'));
+    expect(form).toContain('data-score-calculator aria-labelledby="score-calc-heading"');
+    expect(form).toContain('<strong data-score="total">200点</strong>');
+    expect(form).toContain('保護者1 100点＋保護者2 100点');
+    for (const name of ['household', 'parent1-status', 'parent1-hours', 'parent2-status', 'parent2-hours', 'transfer']) {
+      expect(form!.match(new RegExp(`name="${name}" value="[^"]+" checked`, 'g')), name).toHaveLength(1);
+    }
+    for (const group of ADJUSTMENT_GROUPS) {
+      expect(form).toContain(`<legend>${escapeHtml(group.label)}</legend>`);
+      expect(form).toContain(`name="${group.id}" value="none" checked`);
+    }
+    for (const toggle of ADJUSTMENT_TOGGLES) {
+      expect(form).toContain(`name="${toggle.id}" value="on" />`);
+      expect(form).toContain(escapeHtml(toggle.label));
+    }
+    expect(form).toContain(`href="${OFFICIAL_LINKS.scoringPdfR9.url}"`);
+    expect(form).not.toMatch(/<script|\son[a-z]+=/);
   });
 
   it('全区のページと地図アプリへリンクする', () => {

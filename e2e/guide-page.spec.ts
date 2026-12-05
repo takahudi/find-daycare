@@ -22,8 +22,8 @@ function collectCspViolations(page: Page): string[] {
   return violations;
 }
 
-async function expectAccessible(page: Page) {
-  const results = await mapAxe(page);
+async function expectAccessible(page: Page, selectors: string[] = []) {
+  const results = await mapAxe(page, selectors);
   expect(results.flatMap((result) => result.violations)).toEqual([]);
   expect(mapContrastSummary(results)).toEqual([]);
 }
@@ -92,3 +92,82 @@ test('ガイドから区ページへ、トップのアプリのフッターか�
   await expect(page).toHaveURL(/\/guide\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('大阪市の保育園 申込み・保活ガイド');
 });
+
+test('点数シミュレーターで条件を選ぶと合計点数と内訳が変わり、リセットで既定に戻る', async ({ page }) => {
+  const cspViolations = collectCspViolations(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/guide/');
+  const calc = page.getByRole('form', { name: '点数シミュレーター' });
+  const total = calc.locator('[data-score="total"]');
+  const baseDetail = calc.locator('[data-score="base-detail"]');
+  const parent1 = calc.getByRole('group', { name: '保護者1（ひとり親世帯等は本人）の状況' });
+  const parent2 = calc.getByRole('group', { name: '保護者2の状況' });
+  await expect(total).toHaveText('200点');
+  await expect(baseDetail).toHaveText('保護者1 100点＋保護者2 100点');
+
+  await parent2.getByRole('radio', { name: /^就労内定/ }).check();
+  await expect(parent2.getByRole('radio', { name: /^月120時間以上/ })).toHaveAccessibleName(/80点$/);
+  await parent2.getByRole('radio', { name: /^月120時間以上/ }).check();
+  await expect(total).toHaveText('180点');
+
+  await calc.getByRole('radio', { name: 'ひとり親世帯等' }).check();
+  await expect(parent2).toBeHidden();
+  await expect(calc.getByText('ひとり親世帯等は＋100点が自動で加算されます。')).toBeVisible();
+  await expect(parent1.getByRole('radio', { name: /^月64時間以上/ })).toHaveAccessibleName(/100点$/);
+  await parent1.getByRole('radio', { name: /^月48時間以上/ }).check();
+  await expect(total).toHaveText('190点');
+  await expect(baseDetail).toHaveText('本人 90点＋ひとり親世帯等 100点');
+
+  await calc
+    .getByRole('group', { name: '利用中のきょうだいと同じ施設を希望' })
+    .getByRole('radio', { name: /^1人が利用中/ })
+    .check();
+  await expect(total).toHaveText('197点');
+  await calc.getByRole('checkbox', { name: /^20歳以上65歳未満の同居親族に預けられる/ }).check();
+  await expect(total).toHaveText('190点');
+  await expect(calc.locator('[data-score="adjustment"]')).toHaveText('+0点');
+  await expect(calc.getByRole('list', { name: '選んでいる調整指数' }).getByRole('listitem')).toHaveText([
+    'きょうだいと同じ施設（1人が利用中） +7点',
+    '同居親族に預けられる -7点',
+  ]);
+
+  await calc.getByRole('radio', { name: /^転所希望/ }).check();
+  await expect(total).toHaveText('95点');
+  await expect(baseDetail).toHaveText('（本人 90点＋ひとり親世帯等 100点）×0.5（転所希望）');
+
+  // 選択中の見た目もコントラスト基準を満たすか確かめる（結果欄が上に貼り付かない位置で検査する）。
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expectAccessible(page);
+
+  await calc.getByRole('button', { name: '条件をリセット' }).click();
+  await expect(total).toHaveText('200点');
+  await expect(parent2).toBeVisible();
+  await expect(calc.getByRole('radio', { name: 'ふたり親' })).toBeChecked();
+  await expect(calc.getByRole('list', { name: '選んでいる調整指数' }).getByRole('listitem')).toHaveText(['なし']);
+  expect(cspViolations).toEqual([]);
+});
+
+for (const [device, viewport] of [
+  ['PC', { width: 1280, height: 800 }],
+  ['モバイル', { width: 390, height: 844 }],
+] as const) {
+  test(`${device}で地図アプリのヘッダーからテーマ切替の左隣のリンクでガイドへ移れる`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const banner = page.getByRole('banner');
+    const link = banner.getByRole('link', { name: '申込みガイド' });
+    const [linkBox, toggleBox] = await Promise.all([
+      link.boundingBox(),
+      banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true }).boundingBox(),
+    ]);
+    expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(toggleBox!.x);
+    expect(Math.abs(linkBox!.y + linkBox!.height / 2 - (toggleBox!.y + toggleBox!.height / 2))).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expectAccessible(page, ['header:has(h1)']);
+
+    await link.click();
+    await expect(page).toHaveURL(/\/guide\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('大阪市の保育園 申込み・保活ガイド');
+  });
+}
