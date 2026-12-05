@@ -11,10 +11,10 @@ import {
 } from './map.ts';
 import data from '../src/data/facilities.json' with { type: 'json' };
 
-const DARK_BG = 'rgb(20, 21, 24)';
-const DARK_SURFACE = 'rgb(29, 31, 36)';
-const DARK_INK = 'rgb(236, 238, 242)';
-const LIGHT_BG = 'rgb(246, 244, 239)';
+const DARK_BG = 'rgb(23, 19, 21)';
+const DARK_SURFACE = 'rgb(33, 28, 31)';
+const DARK_INK = 'rgb(242, 236, 239)';
+const LIGHT_BG = 'rgb(247, 245, 246)';
 const LIGHT_SURFACE = 'rgb(255, 255, 255)';
 
 const violationsByPage = new WeakMap<Page, string[]>();
