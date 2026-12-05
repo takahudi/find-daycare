@@ -83,7 +83,7 @@ export const FacilitySchema = v.pipe(
     lng: LongitudeSchema,
     /** 0〜5歳クラスの空き人数。null はその年齢の受入れなし、0 は空きなし */
     vacancies: v.array(v.nullable(CountSchema)),
-    /** 複数年齢で共有する空き枠（例: 1・2歳あわせて1人）。vacancies の該当年齢にも同じ数が入っている */
+    /** 複数年齢で共有する空き人数（例: 1・2歳あわせて1人）。vacancies の該当年齢にも同じ数が入っている */
     sharedVacancy: v.nullable(v.object({ ages: v.array(v.number()), count: CountSchema })),
     capacity: v.nullable(CapacitySchema),
     hours: v.nullable(v.object({ weekday: TextSchema, saturday: v.nullable(TextSchema), holiday: v.nullable(TextSchema) })),

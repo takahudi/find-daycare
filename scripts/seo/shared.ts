@@ -9,7 +9,6 @@ export const GUIDE_PATH = '/guide/';
 
 export const facilityPath = (facility: Pick<Facility, 'id'>) => `/facility/${encodeURIComponent(facility.id)}/`;
 
-/** 地図アプリを、その区や施設に絞った状態（ADR 0004 の URL 形式）で開く */
 export const appUrl = (ward: Pick<Ward, 'id'>, facility?: Pick<Facility, 'id'>) =>
   `/?ward=${encodeURIComponent(ward.id)}${facility ? `&facility=${encodeURIComponent(facility.id)}` : ''}`;
 

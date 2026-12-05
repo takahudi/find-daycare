@@ -3,7 +3,6 @@ import { vacancyCount } from '../../src/lib/vacancy.ts';
 import type { OgImageMeta } from './og-image.ts';
 
 export const SITE_ORIGIN = 'https://osaka.hoiku-map.com';
-/** 検索結果とブラウザのタブに出すサイト名。検索の入口なので GLOSSARY の例外として「保育園」と書く */
 export const SITE_NAME = '大阪市の保育園 空き状況マップ';
 
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
