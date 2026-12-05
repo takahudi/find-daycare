@@ -90,6 +90,15 @@
   cursor: pointer;
 }
 
+.disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.disabled input {
+  cursor: default;
+}
+
 .popoverAnchor {
   position: relative;
 }

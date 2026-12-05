@@ -15,6 +15,8 @@ import { Filters } from '../features/filters/Filters';
 import { useHome, type HomeChoice } from '../features/home/useHome';
 import { HomeForm } from '../features/home/HomeForm';
 import { MapLegend } from '../features/map/MapLegend';
+import { ShortlistBar } from '../features/shortlist/ShortlistBar';
+import { useShortlist } from '../features/shortlist/useShortlist';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { ThemeToggle } from './ThemeToggle';
 import { useMobileBarHeight } from './useMobileBarHeight';
@@ -49,6 +51,9 @@ export default function App({ data }: { data: Dataset }) {
   const filters = useFilters({ wardIds: data.wards.map((w) => w.id), sort: home ? 'distance' : 'vacancy' });
   const { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, setSort, followDefaultSort } =
     filters;
+  const facilityIds = data.facilities.map((facility) => facility.id);
+  const shortlist = useShortlist(facilityIds);
+  const { displayIds } = shortlist;
   const [mobileTab, setMobileTab] = useState<'list' | 'map'>('list');
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 860px)').matches);
@@ -96,16 +101,13 @@ export default function App({ data }: { data: Dataset }) {
     () =>
       listFacilities(
         data.facilities,
-        { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort },
+        { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, onlyIds: displayIds },
         home,
       ),
-    [data.facilities, ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, home],
+    [data.facilities, ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, displayIds, home],
   );
 
-  const { selectedId, setSelectedId } = useSelectedFacility(
-    data.facilities.map((facility) => facility.id),
-    visible,
-  );
+  const { selectedId, setSelectedId } = useSelectedFacility(facilityIds, visible);
   const activePinnedId = isMobile && pinnedId !== null && pinnedId === selectedId ? pinnedId : null;
   const activePinnedIdRef = useRef(activePinnedId);
   const isMobileRef = useRef(isMobile);
@@ -219,7 +221,7 @@ export default function App({ data }: { data: Dataset }) {
         </div>
       </header>
 
-      <Filters wards={data.wards} state={filters} />
+      <Filters wards={data.wards} state={filters} shortlist={shortlist} />
 
       <nav ref={mobileTabsRef} className={styles.mobileTabs} aria-label="表示切替">
         <button
@@ -243,6 +245,17 @@ export default function App({ data }: { data: Dataset }) {
       <main className={styles.layout}>
         <div className={styles.listPane}>
           <section ref={listRef} className={styles.list} aria-label="施設一覧" data-focus-ages={focusAges}>
+            <ShortlistBar
+              shortlist={shortlist}
+              facilities={visible}
+              ages={ages}
+              distanceOf={distanceOf}
+              vacancyExpiredOf={vacancyExpiredOf}
+              onSelect={(id) => {
+                select(id, 'list');
+                scrollToFacility(id);
+              }}
+            />
             <FacilityList
               facilities={visible}
               distanceOf={distanceOf}
@@ -261,6 +274,8 @@ export default function App({ data }: { data: Dataset }) {
                 select(id, 'list');
                 switchMobileView('map');
               }}
+              isShortlisted={shortlist.isShortlisted}
+              onToggleShortlist={shortlist.toggle}
               onJumpToPinned={jumpToPinned}
               onDismissPinned={() => setPinnedId(null)}
             />
@@ -281,8 +296,10 @@ export default function App({ data }: { data: Dataset }) {
               selectedId={selectedId}
               mapShown={mobileView === 'map'}
               legendRef={legendRef}
+              isShortlisted={shortlist.isShortlisted}
               onSelect={(id) => select(id, 'map')}
               onDeselect={deselect}
+              onToggleShortlist={shortlist.toggle}
             />
           )}
           <MapLegend ref={legendRef} hasHome={!!home} />

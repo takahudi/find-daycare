@@ -33,6 +33,13 @@
   gap: 2px;
 }
 
+.cardTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .cardBadges {
   display: flex;
   flex-wrap: wrap;

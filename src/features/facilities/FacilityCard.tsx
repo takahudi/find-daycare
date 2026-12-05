@@ -4,6 +4,7 @@ import { formatDistance, walkMinutes } from '../../lib/geo';
 import { AGE_LABELS, vacancyCount } from '../../lib/vacancy';
 import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../lib/facility-labels';
 import { VacancyExpiryBadge } from '../dataset/VacancyExpiry';
+import { ShortlistToggle } from '../shortlist/ShortlistToggle';
 import { FACILITY_ID_ATTRIBUTE } from './scroll-to-facility';
 import styles from './FacilityCard.module.css';
 
@@ -26,8 +27,10 @@ interface Props {
   rank: number | null;
   distance: number | null;
   selected: boolean;
+  shortlisted: boolean;
   onSelect: (id: string) => void;
   onShowOnMap: (id: string) => void;
+  onToggleShortlist: (id: string) => void;
 }
 
 export const FacilityCard = memo(function FacilityCard({
@@ -36,8 +39,10 @@ export const FacilityCard = memo(function FacilityCard({
   rank,
   distance,
   selected,
+  shortlisted,
   onSelect,
   onShowOnMap,
+  onToggleShortlist,
 }: Props) {
   const nameId = useId();
   const total = vacancyCount(f, []);
@@ -55,16 +60,19 @@ export const FacilityCard = memo(function FacilityCard({
       onClick={() => onSelect(f.id)}
     >
       <header className={styles.cardHead}>
-        {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style を消したリストも Safari の読み上げでリストとして扱う。 */}
-        <ul className={styles.cardBadges} role="list" aria-label="分類">
-          <li className={`${styles.badge} ${styles.badgeWard}`}>{f.wardName}</li>
-          <li className={`${styles.badge} ${badgeByFacilityType[f.facilityType]}`}>{typeLabel}</li>
-          {f.licensing === 'unlicensed' && (
-            <li className={`${styles.badge} ${styles.badgeUnlicensed}`}>{LICENSING_LABELS[f.licensing]}</li>
-          )}
-          {f.ownership && <li className={`${styles.badge} ${styles.badgePlain}`}>{f.ownership}</li>}
-          {showDetailType && <li className={`${styles.badge} ${styles.badgePlain}`}>{f.detailType}</li>}
-        </ul>
+        <div className={styles.cardTopRow}>
+          {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style を消したリストも Safari の読み上げでリストとして扱う。 */}
+          <ul className={styles.cardBadges} role="list" aria-label="分類">
+            <li className={`${styles.badge} ${styles.badgeWard}`}>{f.wardName}</li>
+            <li className={`${styles.badge} ${badgeByFacilityType[f.facilityType]}`}>{typeLabel}</li>
+            {f.licensing === 'unlicensed' && (
+              <li className={`${styles.badge} ${styles.badgeUnlicensed}`}>{LICENSING_LABELS[f.licensing]}</li>
+            )}
+            {f.ownership && <li className={`${styles.badge} ${styles.badgePlain}`}>{f.ownership}</li>}
+            {showDetailType && <li className={`${styles.badge} ${styles.badgePlain}`}>{f.detailType}</li>}
+          </ul>
+          <ShortlistToggle name={f.name} shortlisted={shortlisted} onToggle={() => onToggleShortlist(f.id)} />
+        </div>
         <h2 id={nameId} className={styles.cardTitle}>
           {rank !== null && <span className={styles.cardRank}>{rank}</span>}
           <button

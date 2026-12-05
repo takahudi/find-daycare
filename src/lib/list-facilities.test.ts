@@ -147,6 +147,14 @@ describe('listFacilities', () => {
     expect(pick({ services: ['extended'] })).toEqual(['other', 'late', 'early']);
     expect(pick({ services: ['extended', 'temporary'] })).toEqual([]);
   });
+  it('候補を指定すると他の絞り込みによらず候補だけを並び順どおりに返す', () => {
+    const shortlisted = list({ onlyIds: ['a', 'c', 'missing'], wardIds: [], facilityTypes: [], onlyOpen: true, query: 'え' });
+    expect(ids(shortlisted)).toEqual(['c', 'a']);
+    expect(ids(list({ onlyIds: ['a', 'c', 'd'], sort: 'distance' }, home))).toEqual(['a', 'c', 'd']);
+    expect(list({ onlyIds: ['c'], ages: [0] }).vacancyOf(facilities[1])).toBe(3);
+    expect(ids(list({ onlyIds: [] }))).toEqual([]);
+    expect(ids(list({ onlyIds: null }))).toEqual(['c', 'b', 'd', 'a']);
+  });
   it('区や施設種別の選択が空なら空の一覧を返す', () => {
     expect(ids(list({ wardIds: [] }))).toEqual([]);
     expect(ids(list({ facilityTypes: [] }))).toEqual([]);
