@@ -12,14 +12,17 @@ interface Props {
   wards: Ward[];
   state: ReturnType<typeof useFilters>;
   shortlist: Shortlist;
+  /** 前月の記録がある施設があるときだけ「新規空きのみ」を出す */
+  hasVacancyHistory: boolean;
 }
 
-export function Filters({ wards, state, shortlist }: Props) {
+export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
   const {
     ages,
     wardIds,
     facilityTypes,
     onlyOpen,
+    onlyNewlyOpen,
     toggleWard,
     selectAllWards,
     clearWards,
@@ -28,6 +31,7 @@ export function Filters({ wards, state, shortlist }: Props) {
     selectAllFacilityTypes,
     clearFacilityTypes,
     setOnlyOpen,
+    setOnlyNewlyOpen,
     query,
     closeTime,
     hoursFlags,
@@ -100,6 +104,12 @@ export function Filters({ wards, state, shortlist }: Props) {
           <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />
           空きありのみ
         </label>
+        {hasVacancyHistory && (
+          <label className={`${styles.chip} ${styles.toggleChip}${onlyNewlyOpen ? ` ${styles.on}` : ''}`}>
+            <input type="checkbox" checked={onlyNewlyOpen} onChange={(e) => setOnlyNewlyOpen(e.target.checked)} />
+            新規空きのみ
+          </label>
+        )}
         <ShortlistChip shortlist={shortlist} />
       </div>
       <div className={styles.group} role="group" aria-labelledby="filter-age">

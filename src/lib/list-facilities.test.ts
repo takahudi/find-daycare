@@ -104,6 +104,24 @@ describe('listFacilities', () => {
     expect(ids(list({ ages: [0], onlyOpen: true }))).toEqual(['c', 'd']);
     expect(ids(list({ ages: [1, 2], onlyOpen: true }))).toEqual(['b', 'd']);
   });
+  it('新規空きのみでは前月0人から空きが出た施設を、選んだクラス年齢で絞り込む', () => {
+    const history = (vacancies: (number | null)[]) => [{ month: '2026-12', vacancies, sharedVacancy: null }];
+    const withHistory = [
+      // 0歳だけ新たに空いた
+      facility('n', { vacancies: [2, 0, 0, 0, 0, 0], vacancyHistory: history([0, 0, 0, 0, 0, 0]) }),
+      // 0歳が新たに空いたが1歳は前月から空きがある
+      facility('m', { vacancies: [1, 1, 0, 0, 0, 0], vacancyHistory: history([0, 1, 0, 0, 0, 0]) }),
+      // 前月から空きあり
+      facility('o', { vacancies: [3, 0, 0, 0, 0, 0], vacancyHistory: history([1, 0, 0, 0, 0, 0]) }),
+      // 推移なし
+      facility('p', { vacancies: [1, 0, 0, 0, 0, 0] }),
+    ];
+    const newlyOpen = (ages: number[]) =>
+      listFacilities(withHistory, { ...defaults, ages, onlyNewlyOpen: true }, null).visible.map((f) => f.id);
+    expect(newlyOpen([])).toEqual(['n']);
+    expect(newlyOpen([0])).toEqual(['n', 'm']);
+    expect(newlyOpen([1])).toEqual([]);
+  });
   it('クラス年齢未選択の空きのみでは全クラスの空きを使う', () => {
     expect(ids(list({ onlyOpen: true }))).toEqual(['c', 'b', 'd']);
   });

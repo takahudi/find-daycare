@@ -6,8 +6,10 @@ import { useTheme, type Theme } from '../../app/theme';
 import type { Facility, Home } from '../../schema';
 import { formatDistance } from '../../lib/geo';
 import { AGE_LABELS } from '../../lib/vacancy';
+import { vacancyChange } from '../../lib/vacancy-history';
 import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../lib/facility-labels';
 import { VacancyExpiryBadge } from '../dataset/VacancyExpiry';
+import { VacancyChangeBadge } from '../facilities/VacancyChangeBadge';
 import { ShortlistToggle } from '../shortlist/ShortlistToggle';
 import { MapController } from './MapController';
 import { HomeControl } from './HomeControl';
@@ -40,6 +42,7 @@ interface Props {
   vacancyOf: (f: Facility) => number;
   vacancyExpiredOf: (f: Facility) => boolean;
   distanceOf: (f: Facility) => number | null;
+  ages: number[];
   home: Home | null;
   selectedId: string | null;
   mapShown: boolean;
@@ -56,6 +59,7 @@ export function MapView({
   vacancyOf,
   vacancyExpiredOf,
   distanceOf,
+  ages,
   home,
   selectedId,
   mapShown,
@@ -164,6 +168,7 @@ export function MapView({
                   );
                 })}
               </div>
+              <VacancyChangeBadge className={styles.popupChange} change={vacancyChange(selected, ages)} ages={ages} />
               {vacancyExpiredOf(selected) && <VacancyExpiryBadge />}
               <ShortlistToggle
                 name={selected.name}

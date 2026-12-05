@@ -68,6 +68,8 @@ function vacancyFixture(dates: Record<string, string> = {}, fallback = '2026-11-
     ward.vacancyFor = Number(ward.admissionDate.slice(5, 7)) + '月1日入所用';
     ward.vacancyAsOf = '令和8年10月1日現在';
   }
+  // 入所月を過去へ動かすと推移の月が入所月以降になりスキーマで拒否されるため、推移は外す
+  for (const facility of fixture.facilities) facility.vacancyHistory = [];
   return fixture;
 }
 

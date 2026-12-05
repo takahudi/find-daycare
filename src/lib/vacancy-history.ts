@@ -1,5 +1,5 @@
-import type { Facility } from '../schema';
-import { vacancyCount } from './vacancy';
+import type { Facility } from '../schema.ts';
+import { vacancyCount } from './vacancy.ts';
 
 type WithHistory = Pick<Facility, 'vacancies' | 'sharedVacancy' | 'vacancyHistory'>;
 

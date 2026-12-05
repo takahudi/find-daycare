@@ -37,6 +37,10 @@
   color: var(--full);
 }
 
+.popupChange {
+  margin-top: 6px;
+}
+
 .map :global(.maplibregl-popup-content) {
   background: var(--surface);
   color: var(--ink);

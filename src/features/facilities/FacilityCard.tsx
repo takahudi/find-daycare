@@ -2,10 +2,12 @@ import { memo, useId } from 'react';
 import type { Facility, FacilityType } from '../../schema';
 import { formatDistance, walkMinutes } from '../../lib/geo';
 import { AGE_LABELS, vacancyCount } from '../../lib/vacancy';
+import { formatMonthFull, formatMonthShort, vacancyChange, vacancyTrend } from '../../lib/vacancy-history';
 import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../lib/facility-labels';
 import { VacancyExpiryBadge } from '../dataset/VacancyExpiry';
 import { ShortlistToggle } from '../shortlist/ShortlistToggle';
 import { FACILITY_ID_ATTRIBUTE } from './scroll-to-facility';
+import { VacancyChangeBadge } from './VacancyChangeBadge';
 import styles from './FacilityCard.module.css';
 
 const badgeByFacilityType: Record<FacilityType, string> = {
@@ -24,6 +26,10 @@ const cellByVacancyState: Record<'open' | 'full' | 'na', string> = {
 interface Props {
   facility: Facility;
   vacancyExpired: boolean;
+  /** 前月比と推移を数える年齢クラス（未選択なら全年齢） */
+  ages: readonly number[];
+  /** 区の入所月（YYYY-MM） */
+  currentMonth: string;
   rank: number | null;
   distance: number | null;
   selected: boolean;
@@ -36,6 +42,8 @@ interface Props {
 export const FacilityCard = memo(function FacilityCard({
   facility: f,
   vacancyExpired,
+  ages,
+  currentMonth,
   rank,
   distance,
   selected,
@@ -49,6 +57,8 @@ export const FacilityCard = memo(function FacilityCard({
   const shared = f.sharedVacancy;
   const typeLabel = FACILITY_TYPE_LABELS[f.facilityType].label;
   const showDetailType = f.detailType && f.detailType !== typeLabel;
+  const trend = vacancyTrend(f, ages, currentMonth);
+  const trendAges = ages.length > 0 ? `（${ages.map((a) => AGE_LABELS[a]).join('・')}）` : '';
 
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- カード背景のクリックは補助操作とし、キーボードでは施設名のボタンから同じ選択を行う。
@@ -130,7 +140,18 @@ export const FacilityCard = memo(function FacilityCard({
           ) : (
             <span className={styles.summaryFull}>現在空きなし</span>
           )}
+          <VacancyChangeBadge className={styles.changeBadge} change={vacancyChange(f, ages)} ages={ages} />
           {vacancyExpired && <VacancyExpiryBadge />}
+          {trend.length > 0 && (
+            <span className={styles.vacancyTrend}>
+              <span className="visually-hidden">
+                空き人数の推移{trendAges}: {trend.map((p) => `${formatMonthFull(p.month)} ${p.count}人`).join('、')}
+              </span>
+              <span aria-hidden="true">
+                推移{trendAges} {trend.map((p) => `${formatMonthShort(p.month)} ${p.count}人`).join(' → ')}
+              </span>
+            </span>
+          )}
         </p>
       </div>
 

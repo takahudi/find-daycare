@@ -353,7 +353,9 @@ test('低い画面のモバイルでもタブ位置まで手動スクロール�
   const home = { lat: 34.675, lng: 135.535 };
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: home.lat, longitude: home.lng });
-  await page.setViewportSize({ width: 375, height: 550 });
+  // 絞り込みが2段に折り返す幅で、凡例より上に地図の最小表示高さ（120px）が残る低い画面
+  const viewportHeight = 590;
+  await page.setViewportSize({ width: 375, height: viewportHeight });
   await page.goto('/');
   await page.getByRole('banner').getByRole('button', { name: '現在地', exact: true }).click();
   await waitForLocation(page);
@@ -363,7 +365,7 @@ test('低い画面のモバイルでもタブ位置まで手動スクロール�
   await expect.poll(() => homePinShown(page)).toBe(true);
 
   const tabsBefore = (await viewToggle(page).boundingBox())!;
-  const visibleBefore = 550 - (tabsBefore.y + tabsBefore.height);
+  const visibleBefore = viewportHeight - (tabsBefore.y + tabsBefore.height);
   expect(visibleBefore).toBeLessThan(350);
 
   const expectHomeCentered = async () => {
@@ -391,7 +393,7 @@ test('低い画面のモバイルでもタブ位置まで手動スクロール�
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
   const tabsCollapsed = (await viewToggle(page).boundingBox())!;
   expect(Math.abs(tabsCollapsed.y)).toBeLessThan(2);
-  expect(550 - tabsCollapsed.height).toBeGreaterThan(visibleBefore + 100);
+  expect(viewportHeight - tabsCollapsed.height).toBeGreaterThan(visibleBefore + 100);
   await expect(page.getByRole('button', { name: '先頭に戻る', exact: true })).toBeVisible();
   await expectHomeCentered();
 });

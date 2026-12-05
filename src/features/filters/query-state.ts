@@ -4,6 +4,11 @@ import { FACILITY_TYPES } from '../../lib/facility-labels';
 import { SORT_KEYS } from '../../lib/list-facilities';
 import { AGES } from '../../lib/vacancy';
 
+const parseAsFlag = createParser<boolean>({
+  parse: (query) => (query === '1' ? true : null),
+  serialize: (value) => (value ? '1' : '0'),
+});
+
 function parseAsOrderedSelection<T extends string | number>(values: readonly T[]) {
   return createParser({
     parse: (query) => {
@@ -22,10 +27,8 @@ export function createFilterParsers(wardIds: string[]) {
     ward: parseAsOrderedSelection(wardIds).withDefault(wardIds),
     age: parseAsOrderedSelection<number>(AGES).withDefault([]),
     type: parseAsOrderedSelection(FACILITY_TYPES).withDefault([...FACILITY_TYPES]),
-    open: createParser<boolean>({
-      parse: (query) => (query === '1' ? true : null),
-      serialize: (value) => (value ? '1' : '0'),
-    }).withDefault(false),
+    open: parseAsFlag.withDefault(false),
+    new: parseAsFlag.withDefault(false),
     sort: parseAsStringLiteral(SORT_KEYS),
     q: parseAsString.withDefault(''),
     close: parseAsStringLiteral(CLOSE_TIME_FILTERS),
