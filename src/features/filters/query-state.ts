@@ -1,4 +1,5 @@
-import { createParser, parseAsStringLiteral } from 'nuqs';
+import { createParser, parseAsString, parseAsStringLiteral } from 'nuqs';
+import { CLOSE_TIME_FILTERS, OPEN_HOURS_FLAGS, SERVICE_FILTERS } from '../../lib/facility-filters';
 import { FACILITY_TYPES } from '../../lib/facility-labels';
 import { SORT_KEYS } from '../../lib/list-facilities';
 import { AGES } from '../../lib/vacancy';
@@ -26,5 +27,9 @@ export function createFilterParsers(wardIds: string[]) {
       serialize: (value) => (value ? '1' : '0'),
     }).withDefault(false),
     sort: parseAsStringLiteral(SORT_KEYS),
+    q: parseAsString.withDefault(''),
+    close: parseAsStringLiteral(CLOSE_TIME_FILTERS),
+    hours: parseAsOrderedSelection(OPEN_HOURS_FLAGS).withDefault([]),
+    service: parseAsOrderedSelection(SERVICE_FILTERS).withDefault([]),
   };
 }
