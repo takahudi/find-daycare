@@ -263,6 +263,7 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
       websiteLabel: site?.url ? site.label : null,
       infoPdfUrl: d ? `${KIGYO_DETAIL_PDF}#page=${d.page}` : null,
       infoPdfLabel: d ? '市の認可外保育施設一覧(PDF)' : null,
+      vacancyHistory: [],
     });
   }
   // 表に時点の記載がなく施設ごとの調査日だけがある区（阿倍野区）は、調査日を時点として出す

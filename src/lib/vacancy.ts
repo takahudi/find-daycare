@@ -7,7 +7,7 @@ export const AGE_LABELS = AGES.map((a) => `${a}歳`);
 export const acceptsAny = (f: Facility, ages: number[]) => ages.length === 0 || ages.some((a) => f.vacancies[a] !== null);
 
 /** 選んだ年齢クラスの空き人数の合計（未選択なら全年齢の合計）。年齢をまたぐ共有枠は1回だけ数える */
-export function vacancyCount(f: Facility, ages: number[]): number {
+export function vacancyCount(f: Pick<Facility, 'vacancies' | 'sharedVacancy'>, ages: readonly number[]): number {
   const target: readonly number[] = ages.length ? ages : AGES;
   const shared = f.sharedVacancy;
   const own = target.reduce((sum, a) => sum + (shared?.ages.includes(a) ? 0 : (f.vacancies[a] ?? 0)), 0);

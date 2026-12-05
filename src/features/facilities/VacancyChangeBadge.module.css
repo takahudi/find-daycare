@@ -1,0 +1,30 @@
+.badge {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ages {
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.newlyOpen {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.increased {
+  background: var(--open-bg);
+  color: var(--open);
+}
+
+.decreased {
+  background: var(--full-bg);
+  color: var(--muted);
+}

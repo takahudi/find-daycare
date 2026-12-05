@@ -36,6 +36,7 @@ const facility = (overrides: Partial<Facility> = {}): Facility => ({
   websiteLabel: null,
   infoPdfUrl: null,
   infoPdfLabel: null,
+  vacancyHistory: [],
   ...overrides,
 });
 const withWeekday = (weekday: string) => facility({ hours: { weekday, saturday: null, holiday: null } });

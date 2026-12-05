@@ -61,6 +61,51 @@ export const GsiHitSchema = v.object({
   geometry: v.object({ coordinates: v.tuple([LongitudeSchema, LatitudeSchema]) }),
 });
 
+const SharedVacancySchema = v.object({ ages: v.array(v.number()), count: CountSchema });
+
+interface VacancyState {
+  vacancies: (number | null)[];
+  sharedVacancy: v.InferOutput<typeof SharedVacancySchema> | null;
+}
+
+/** 年齢別の空き人数と共有枠の整合性の問題を返す（施設の現在値と過去月の両方で使う） */
+function vacancyStateIssues({ vacancies, sharedVacancy: shared }: VacancyState): string[] {
+  const issues: string[] = [];
+  if (vacancies.length !== 6) issues.push('空き人数は0〜5歳の6件が必要です');
+  if (shared) {
+    if (
+      shared.ages.length < 2 ||
+      new Set(shared.ages).size !== shared.ages.length ||
+      shared.ages.some((a) => !Number.isInteger(a) || a < 0 || a > 5)
+    ) {
+      issues.push('共有枠の年齢は0〜5歳の異なる2件以上が必要です');
+    }
+    if (shared.ages.some((a) => vacancies[a] !== shared.count)) issues.push('共有枠の人数が該当年齢の空き人数と一致しません');
+  }
+  return issues;
+}
+
+const vacancyStateFields = {
+  vacancies: v.array(v.nullable(CountSchema)),
+  sharedVacancy: v.nullable(SharedVacancySchema),
+};
+
+function checkVacancyState<T extends VacancyState>() {
+  return v.rawCheck<T>(({ dataset, addIssue }) => {
+    if (dataset.typed) for (const message of vacancyStateIssues(dataset.value)) addIssue({ message });
+  });
+}
+
+/** 1か月分の年齢別空き人数（月ごとの記録ファイルの1施設分） */
+export const VacancyStateSchema = v.pipe(v.object(vacancyStateFields), checkVacancyState());
+
+export const VacancyMonthSchema = v.pipe(
+  v.string('月は文字列が必要です'),
+  v.regex(/^\d{4}-(0[1-9]|1[0-2])$/, '月はYYYY-MM形式が必要です'),
+);
+
+const VacancyHistoryEntrySchema = v.pipe(v.object({ month: VacancyMonthSchema, ...vacancyStateFields }), checkVacancyState());
+
 export const FacilitySchema = v.pipe(
   v.object({
     id: TextSchema,
@@ -84,7 +129,7 @@ export const FacilitySchema = v.pipe(
     /** 0〜5歳クラスの空き人数。null はその年齢の受入れなし、0 は空きなし */
     vacancies: v.array(v.nullable(CountSchema)),
     /** 複数年齢で共有する空き人数（例: 1・2歳あわせて1人）。vacancies の該当年齢にも同じ数が入っている */
-    sharedVacancy: v.nullable(v.object({ ages: v.array(v.number()), count: CountSchema })),
+    sharedVacancy: v.nullable(SharedVacancySchema),
     capacity: v.nullable(CapacitySchema),
     hours: v.nullable(v.object({ weekday: TextSchema, saturday: v.nullable(TextSchema), holiday: v.nullable(TextSchema) })),
     services: v.array(TextSchema),
@@ -94,25 +139,16 @@ export const FacilitySchema = v.pipe(
     websiteLabel: v.nullable(TextSchema),
     infoPdfUrl: v.nullable(HttpUrlSchema),
     infoPdfLabel: v.nullable(TextSchema),
+    /** 前月以前の空き人数。古い月から順に並ぶ */
+    vacancyHistory: v.optional(v.array(VacancyHistoryEntrySchema), []),
   }),
   v.rawCheck(({ dataset, addIssue }) => {
     if (!dataset.typed) return;
     const f = dataset.value;
     const issue = (message: string) => addIssue({ message: facilityIssue(f, message) });
-    if (f.vacancies.length !== 6) issue('空き人数は0〜5歳の6件が必要です');
+    vacancyStateIssues(f).forEach(issue);
     if (!inOsakaCity(f)) issue('座標が大阪市内の範囲外です');
     if (f.licensing !== LICENSING_BY_FACILITY_TYPE[f.facilityType]) issue('施設種別に対応する認可区分と一致しません');
-    const shared = f.sharedVacancy;
-    if (shared) {
-      if (
-        shared.ages.length < 2 ||
-        new Set(shared.ages).size !== shared.ages.length ||
-        shared.ages.some((a) => !Number.isInteger(a) || a < 0 || a > 5)
-      ) {
-        issue('共有枠の年齢は0〜5歳の異なる2件以上が必要です');
-      }
-      if (shared.ages.some((a) => f.vacancies[a] !== shared.count)) issue('共有枠の人数が該当年齢の空き人数と一致しません');
-    }
   }),
 );
 
@@ -163,6 +199,7 @@ export const DatasetSchema = v.pipe(
     if (!dataset.typed) return;
     const data = dataset.value;
     const wards = new Map<string, string>();
+    const admissionMonths = new Map(data.wards.map((w) => [w.id, w.admissionDate.slice(0, 7)]));
     for (const w of data.wards) {
       if (wards.has(w.id)) addIssue({ message: `${w.name} (${w.id}): 区IDが重複しています` });
       wards.set(w.id, w.name);
@@ -179,6 +216,13 @@ export const DatasetSchema = v.pipe(
       ids.add(f.id);
       if (!wards.has(f.ward)) issue('区がwardsに存在しません');
       else if (wards.get(f.ward) !== f.wardName) issue('区名がwardsと一致しません');
+      const currentMonth = admissionMonths.get(f.ward);
+      f.vacancyHistory.forEach((entry, i) => {
+        const previous = f.vacancyHistory[i - 1];
+        if (previous && previous.month >= entry.month)
+          issue(`空き人数の推移は古い月から重複なく並べる必要があります（${entry.month}）`);
+        if (currentMonth && entry.month >= currentMonth) issue(`空き人数の推移に入所月以降の月があります（${entry.month}）`);
+      });
     }
   }),
 );
@@ -186,6 +230,7 @@ export const DatasetSchema = v.pipe(
 export const HomeSchema = v.object({ lat: LatitudeSchema, lng: LongitudeSchema, label: TextSchema });
 
 export type Facility = v.InferOutput<typeof FacilitySchema>;
+export type VacancyHistoryEntry = v.InferOutput<typeof VacancyHistoryEntrySchema>;
 export type Source = v.InferOutput<typeof SourceSchema>;
 export type Ward = v.InferOutput<typeof WardSchema>;
 export type Dataset = v.InferOutput<typeof DatasetSchema>;

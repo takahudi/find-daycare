@@ -10,6 +10,7 @@ import {
 } from './facility-filters';
 import { distanceMeters } from './geo';
 import { acceptsAny, vacancyCount } from './vacancy';
+import { isNewlyOpen } from './vacancy-history';
 
 export const SORT_KEYS = ['distance', 'vacancy', 'name'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
@@ -23,6 +24,8 @@ export interface ListingOptions {
   wardIds: string[];
   facilityTypes: FacilityType[];
   onlyOpen: boolean;
+  /** 前月は空きがなく今月は空きがある施設だけにする（選んだ年齢クラスで判定） */
+  onlyNewlyOpen?: boolean;
   query: string;
   closeTime: CloseTimeFilter | null;
   hoursFlags: OpenHoursFlag[];
@@ -33,7 +36,8 @@ export interface ListingOptions {
 }
 
 export function listFacilities(facilities: Facility[], filters: ListingOptions, home: Home | null) {
-  const { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, onlyIds } = filters;
+  const { ages, wardIds, facilityTypes, onlyOpen, onlyNewlyOpen, query, closeTime, hoursFlags, services, sort, onlyIds } =
+    filters;
   const wardSet = new Set(wardIds);
   const typeSet = new Set(facilityTypes);
   const distances = new Map(facilities.map((f) => [f.id, home ? distanceMeters(home, f) : null]));
@@ -48,6 +52,7 @@ export function listFacilities(facilities: Facility[], filters: ListingOptions, 
         typeSet.has(f.facilityType) &&
         acceptsAny(f, ages) &&
         (!onlyOpen || vacancyFor(f) > 0) &&
+        (!onlyNewlyOpen || isNewlyOpen(f, ages)) &&
         matchesQuery(f, query) &&
         matchesCloseTime(f, closeTime) &&
         matchesHoursFlags(f, hoursFlags) &&

@@ -17,6 +17,8 @@ interface Props {
   distanceOf: (facility: Facility) => number | null;
   vacancyOf: (facility: Facility) => number;
   vacancyExpiredOf: (facility: Facility) => boolean;
+  /** 施設の区の入所月（YYYY-MM） */
+  currentMonthOf: (facility: Facility) => string;
   ages: number[];
   hasHome: boolean;
   sort: SortKey;
@@ -38,6 +40,7 @@ export function FacilityList({
   distanceOf,
   vacancyOf,
   vacancyExpiredOf,
+  currentMonthOf,
   ages,
   hasHome,
   sort,
@@ -108,6 +111,8 @@ export function FacilityList({
           <FacilityCard
             facility={pinnedFacility}
             vacancyExpired={vacancyExpiredOf(pinnedFacility)}
+            ages={ages}
+            currentMonth={currentMonthOf(pinnedFacility)}
             rank={showRank ? pinnedIndex + 1 : null}
             distance={distanceOf(pinnedFacility)}
             selected={pinnedFacility.id === selectedId}
@@ -131,6 +136,8 @@ export function FacilityList({
                     key={f.id}
                     facility={f}
                     vacancyExpired={vacancyExpiredOf(f)}
+                    ages={ages}
+                    currentMonth={currentMonthOf(f)}
                     rank={showRank ? i + 1 : null}
                     distance={distanceOf(f)}
                     selected={f.id === selectedId}
@@ -151,6 +158,8 @@ export function FacilityList({
                       key={f.id}
                       facility={f}
                       vacancyExpired={vacancyExpiredOf(f)}
+                      ages={ages}
+                      currentMonth={currentMonthOf(f)}
                       rank={showRank ? start + offset + 1 : null}
                       distance={distanceOf(f)}
                       selected={f.id === selectedId}

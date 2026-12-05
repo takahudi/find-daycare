@@ -1,14 +1,16 @@
-import type { Dataset, Facility, Ward } from '../../src/schema.ts';
+import type { Dataset, Facility, VacancyHistoryEntry, Ward } from '../../src/schema.ts';
 import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
 import { distanceMeters, formatDistance, walkMinutes } from '../../src/lib/geo.ts';
 import { AGES, vacancyCount } from '../../src/lib/vacancy.ts';
 import { vacancyExpiryMessage } from '../../src/lib/vacancy-expiry.ts';
+import { formatMonthFull, formatVacancyChangeBadge, vacancyChange } from '../../src/lib/vacancy-history.ts';
 import {
   LEGEND,
   admissionLabel,
   appUrl,
   facilityPath,
   formatHours,
+  hiddenText,
   renderBadges,
   renderSourcesFooter,
   vacancyCells,
@@ -117,6 +119,51 @@ function renderCapacityByAge(byAge: readonly number[]): string {
           </div>`;
 }
 
+function historyCells({ vacancies, sharedVacancy: shared }: Pick<VacancyHistoryEntry, 'vacancies' | 'sharedVacancy'>): string {
+  const cells: string[] = [];
+  for (const age of AGES) {
+    const group = shared?.ages.includes(age) ? shared.ages : [age];
+    if (group[0] !== age) continue;
+    const v = vacancies[age];
+    if (v === null) {
+      cells.push(`<td class="history-na"><span aria-hidden="true">—</span>${hiddenText('受入れ対象外')}</td>`);
+    } else if (group.length > 1) {
+      cells.push(
+        `<td colspan="${group.length}"${v > 0 ? ' class="history-open"' : ''}>${v}<span class="history-shared" aria-hidden="true">共有</span>${hiddenText(`人（${group.join('・')}歳で共有）`)}</td>`,
+      );
+    } else {
+      cells.push(`<td${v > 0 ? ' class="history-open"' : ''}>${v}</td>`);
+    }
+  }
+  return cells.join('');
+}
+
+/** 前月以前の記録と今回の空き人数を、古い月から1行ずつ並べた表 */
+function renderVacancyHistory(facility: Facility, ward: Ward): string {
+  if (facility.vacancyHistory.length === 0) return '';
+  const currentMonth = ward.admissionDate.slice(0, 7);
+  const rows = [
+    ...facility.vacancyHistory,
+    { month: currentMonth, vacancies: facility.vacancies, sharedVacancy: facility.sharedVacancy },
+  ];
+  return `<div class="detail-subsection">
+            <h3 id="history-heading">空き人数の推移</h3>
+            <div class="history-scroll">
+              <table class="history-table" aria-labelledby="history-heading">
+                <thead class="history-head"><tr><th scope="col">月</th>${AGES.map((a) => `<th scope="col">${a}歳</th>`).join('')}<th scope="col">合計</th></tr></thead>
+                <tbody>
+                  ${rows
+                    .map(
+                      (row) =>
+                        `<tr${row.month === currentMonth ? ' class="history-current"' : ''}><th scope="row" class="history-month">${formatMonthFull(row.month)}</th>${historyCells(row)}<td class="history-total">${vacancyCount(row, [])}</td></tr>`,
+                    )
+                    .join('\n                  ')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+}
+
 function renderNearbySection(ward: Ward, nearby: readonly NearbyFacility[]): string {
   if (nearby.length === 0) return '';
   const items = nearby.map(({ facility: f, distance }) => {
@@ -186,6 +233,8 @@ export function renderFacilityPageBody(
   ].filter(Boolean);
 
   const nearby = nearbyOpenFacilities(facility, openFacilities ?? data.facilities);
+  const change = vacancyChange(facility, []);
+  const changeLabel = formatVacancyChangeBadge(change);
 
   return `<div class="ward-page">
       <header class="ward-topbar">
@@ -210,6 +259,7 @@ export function renderFacilityPageBody(
                 : `<li class="chip chip-strong">${escapeHtml(ward.vacancyFor)}<span>${escapeHtml(ward.vacancyAsOf)}</span></li>`
             }
             <li class="chip${total > 0 ? ' chip-open' : ''}">${total > 0 ? `空きあり 計${total}人` : '現在空きなし'}</li>
+            ${changeLabel ? `<li class="chip chip-${change.kind}">${changeLabel}</li>` : ''}
             ${facility.capacity ? `<li class="chip">定員 ${facility.capacity.total}人</li>` : ''}
           </ul>
           ${
@@ -234,6 +284,7 @@ export function renderFacilityPageBody(
               <tbody><tr>${vacancyCells(facility)}</tr></tbody>
             </table>
             ${LEGEND}
+            ${renderVacancyHistory(facility, ward)}
           </div>
         </section>
 

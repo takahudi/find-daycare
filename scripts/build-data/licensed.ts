@@ -141,6 +141,7 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
       websiteLabel: site?.url ? site.label : !site && detail?.url ? '施設URL（市の施設基本情報より）' : null,
       infoPdfUrl: infoUrl ?? null,
       infoPdfLabel: infoUrl ? '市の施設基本情報(PDF)' : null,
+      vacancyHistory: [],
     });
   }
 
