@@ -71,10 +71,7 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
 
   return (
     <section className={styles.filters} aria-label="絞り込み">
-      <div className={styles.group} role="group" aria-labelledby="filter-age">
-        <span id="filter-age" className={styles.label}>
-          年齢
-        </span>
+      <div className={styles.group} role="group" aria-label="年齢">
         {AGES.map((a) => (
           <button
             key={a}
@@ -107,6 +104,7 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
             aria-controls={drawerId}
             onClick={() => setDrawerOpen(!drawerOpen)}
           >
+            <FilterIcon />
             絞り込み
             {activeFilters.length > 0 && (
               <span className={styles.countBadge}>
@@ -223,6 +221,24 @@ function CheckIcon() {
       aria-hidden="true"
     >
       <path d="M2.5 6.5l2.5 2.5 4.5-5.5" />
+    </svg>
+  );
+}
+
+function FilterIcon() {
+  return (
+    <svg
+      className={styles.checkIcon}
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M2 4h12M4.5 8h7M7 12h2" />
     </svg>
   );
 }

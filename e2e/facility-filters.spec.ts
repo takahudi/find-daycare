@@ -121,6 +121,15 @@ test('mobile: 区・種別・条件などは「絞り込み」に畳まれ、適
   for (const control of collapsed) await expect(control).toBeHidden();
   const ageGroup = filters(page).getByRole('group', { name: '年齢', exact: true });
   await expect(ageGroup).toBeVisible();
+  const ageBox = (await ageGroup.boundingBox())!;
+  const ageButtons = await Promise.all((await ageGroup.getByRole('button').all()).map(async (b) => (await b.boundingBox())!));
+  expect(ageButtons).toHaveLength(6);
+  for (const box of ageButtons) {
+    expect(Math.abs(box.y - ageButtons[0].y), '0歳〜5歳が1行に並ぶ').toBeLessThan(2);
+    expect(Math.abs(box.width - ageButtons[0].width), '0歳〜5歳が等幅').toBeLessThan(1);
+  }
+  expect(Math.abs(ageButtons[0].x - ageBox.x), '0歳が左端に揃う').toBeLessThan(1);
+  expect(Math.abs(ageButtons[5].x + ageButtons[5].width - (ageBox.x + ageBox.width)), '5歳が右端に揃う').toBeLessThan(1);
   const rowTops = await Promise.all(
     quickRow.map(
       async (control) => (await control.locator('xpath=ancestor-or-self::*[self::label or self::button][1]').boundingBox())!.y,
