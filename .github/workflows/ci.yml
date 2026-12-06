@@ -79,7 +79,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  e2e:
+  e2e-shard:
     needs: [build]
     strategy:
       fail-fast: false
@@ -113,6 +113,22 @@ jobs:
           name: playwright-report-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 14
+
+  e2e:
+    if: ${{ !cancelled() }}
+    needs: [e2e-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check E2E shard results
+        env:
+          SHARD_RESULT: ${{ needs.e2e-shard.result }}
+        run: |
+          if [[ "$SHARD_RESULT" != "success" ]]; then
+            echo "::error::e2e-shard finished with result: $SHARD_RESULT" >&2
+            exit 1
+          fi
 
   deploy-preview:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot'
