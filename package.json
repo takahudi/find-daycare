@@ -34,7 +34,8 @@
     "map:local": "node scripts/map-tiles/local.ts",
     "map:fixture": "node scripts/map-tiles/seed-e2e.ts",
     "map:glyphs": "node scripts/map-assets/scan-glyphs.ts",
-    "map:assets": "node scripts/map-assets/sync.ts"
+    "map:assets": "node scripts/map-assets/sync.ts",
+    "icons:build": "node scripts/build-icons.ts"
   },
   "dependencies": {
     "@protomaps/basemaps": "5.7.2",
