@@ -159,7 +159,7 @@ for (const [device, viewport] of [
     const link = banner.getByRole('link', { name: '申込みガイド' });
     const [linkBox, toggleBox, infoBox] = await Promise.all([
       link.boundingBox(),
-      banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true }).boundingBox(),
+      banner.getByRole('button', { name: 'テーマを切り替え', exact: true }).boundingBox(),
       banner.getByRole('button', { name: /空き情報と出典の詳細/ }).boundingBox(),
     ]);
     if (device === 'PC') {

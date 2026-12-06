@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { THEME_STORAGE_KEY, parseTheme, type Theme } from './theme-preference.ts';
+import { THEME_STORAGE_KEY, parseTheme, type Theme, type ThemePreference } from './theme-preference.ts';
 
-export { THEME_STORAGE_KEY, parseTheme, type Theme };
+export { THEME_STORAGE_KEY, parseTheme, type Theme, type ThemePreference };
 
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 const storedListeners = new Set<() => void>();
@@ -15,9 +15,13 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
-export function writeStoredTheme(theme: Theme): void {
+export function writeStoredTheme(theme: Theme | null): void {
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    if (theme === null) {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } else {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }
     fallbackStoredTheme = null;
   } catch {
     // ストレージが使えない環境ではメモリ上の切り替えだけを維持する。
@@ -67,17 +71,20 @@ function subscribeStoredTheme(onChange: () => void): () => void {
   };
 }
 
-export function useTheme(): { theme: Theme; toggleTheme: () => void } {
+export function useTheme(): {
+  theme: Theme;
+  preference: ThemePreference;
+  setThemePreference: (preference: ThemePreference) => void;
+} {
   const stored = useSyncExternalStore(subscribeStoredTheme, readStoredTheme);
   const system = useSyncExternalStore(subscribeSystemTheme, readSystemTheme);
-  const theme = resolveTheme(stored, system);
 
-  const toggleTheme = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+  const setThemePreference = (preference: ThemePreference) => {
+    const next = preference === 'system' ? null : preference;
     writeStoredTheme(next);
     applyThemePreference(next);
     for (const listener of storedListeners) listener();
   };
 
-  return { theme, toggleTheme };
+  return { theme: resolveTheme(stored, system), preference: stored ?? 'system', setThemePreference };
 }

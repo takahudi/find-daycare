@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { FacilityType } from '../../schema';
 import { FACILITY_TYPES, FACILITY_TYPE_LABELS } from '../../lib/facility-labels';
 import { formatFacilityTypeSummary } from './facility-type-summary';
-import { usePopoverDismiss } from './usePopoverDismiss';
+import { usePopoverDismiss } from '../../app/usePopoverDismiss';
 import styles from './Filters.module.css';
 
 const chipByFacilityType: Record<FacilityType, string> = {
