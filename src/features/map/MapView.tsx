@@ -168,14 +168,18 @@ export function MapView({
                   );
                 })}
               </div>
-              <VacancyChangeBadge className={styles.popupChange} change={vacancyChange(selected, ages)} ages={ages} />
-              {vacancyExpiredOf(selected) && <VacancyExpiryBadge />}
-              <ShortlistToggle
-                name={selected.name}
-                shortlisted={isShortlisted(selected.id)}
-                showText
-                onToggle={() => onToggleShortlist(selected.id)}
-              />
+              <div className={styles.popupBadges}>
+                <VacancyChangeBadge change={vacancyChange(selected, ages)} ages={ages} />
+                {vacancyExpiredOf(selected) && <VacancyExpiryBadge />}
+              </div>
+              <div>
+                <ShortlistToggle
+                  name={selected.name}
+                  shortlisted={isShortlisted(selected.id)}
+                  showText
+                  onToggle={() => onToggleShortlist(selected.id)}
+                />
+              </div>
             </div>
           </FacilityPopup>
         )}

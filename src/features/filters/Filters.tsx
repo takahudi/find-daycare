@@ -93,7 +93,6 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
               checked={onlyOpen}
               onChange={(e) => setOnlyOpen(e.target.checked)}
             />
-            {onlyOpen && <CheckIcon />}
             空きありのみ
           </label>
           <ShortlistChip shortlist={shortlist} />
@@ -196,7 +195,6 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
                 checked={onlyNewlyOpen}
                 onChange={(e) => setOnlyNewlyOpen(e.target.checked)}
               />
-              {onlyNewlyOpen && <CheckIcon />}
               新規空きのみ
             </label>
           )}
@@ -206,29 +204,10 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
   );
 }
 
-function CheckIcon() {
-  return (
-    <svg
-      className={styles.checkIcon}
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2.5 6.5l2.5 2.5 4.5-5.5" />
-    </svg>
-  );
-}
-
 function FilterIcon() {
   return (
     <svg
-      className={styles.checkIcon}
+      className={styles.filterIcon}
       width="12"
       height="12"
       viewBox="0 0 16 16"
