@@ -51,6 +51,7 @@
 
 .badge {
   padding: 1px 8px;
+  border: 1px solid transparent;
   border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
@@ -58,25 +59,33 @@
 }
 
 .badgeNursery {
-  background: var(--nursery);
+  border-color: color-mix(in srgb, var(--nursery-ink) 32%, transparent);
+  background: var(--nursery-bg);
+  color: var(--nursery-ink);
 }
 
 .badgeKodomoen {
-  background: var(--kodomoen);
+  border-color: color-mix(in srgb, var(--kodomoen-ink) 32%, transparent);
+  background: var(--kodomoen-bg);
+  color: var(--kodomoen-ink);
 }
 
 .badgeCommunity {
-  background: var(--community);
+  border-color: color-mix(in srgb, var(--community-ink) 32%, transparent);
+  background: var(--community-bg);
+  color: var(--community-ink);
 }
 
 .badgeWard {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border-color: var(--line);
   color: var(--ink);
 }
 
 .badgeKigyo {
-  background: var(--kigyo);
+  border-color: color-mix(in srgb, var(--kigyo-ink) 32%, transparent);
+  background: var(--kigyo-bg);
+  color: var(--kigyo-ink);
 }
 
 .badgeUnlicensed {
