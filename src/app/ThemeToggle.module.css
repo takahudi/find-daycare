@@ -42,13 +42,15 @@
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css、DatasetHeading.module.css と共通。 */
 @media (width <= 860px) {
   .button {
-    width: 36px;
-    height: 36px;
+    grid-area: theme;
+    justify-self: end;
+    width: 32px;
+    height: 32px;
   }
 
   .icon {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
   }
 }
 

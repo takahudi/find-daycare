@@ -241,8 +241,18 @@ select {
 
   .loading-topbar {
     grid-template-columns: 1fr;
-    padding: 10px 14px;
-    gap: 8px;
+    padding: 8px 14px 9px;
+    gap: 7px;
+  }
+
+  .loading-topbar h1 {
+    font-size: clamp(0.95rem, 4.5vw, 1.1rem);
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+
+  .loading-topbar h1 span {
+    color: var(--accent-ink);
   }
 
   .loading-list {

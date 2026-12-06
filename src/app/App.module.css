@@ -111,16 +111,46 @@
   .topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'heading actions'
+      'title theme'
+      'asof guide'
+      'details details'
+      'expiry expiry'
       'home home';
-    padding: 10px 14px;
-    gap: 8px 10px;
-    align-items: start;
+    padding: 8px 14px 9px;
+    gap: 0 8px;
+    align-items: center;
+  }
+
+  .topbarHeading,
+  .topbarActions {
+    display: contents;
+  }
+
+  .topbarHome {
+    margin-top: 7px;
   }
 
   .guideLink {
-    height: 36px;
-    padding: 0 12px 0 10px;
+    grid-area: guide;
+    justify-self: end;
+    height: auto;
+    margin-top: 5px;
+    padding: 3px 2px;
+    gap: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent-ink);
+    font-size: 0.8rem;
+  }
+
+  .guideLink:hover {
+    background: var(--accent-bg);
+  }
+
+  .guideIcon {
+    width: 15px;
+    height: 15px;
   }
 
   /* 見出しの幅を残すため「ガイド」だけを表示する。リンク名は aria-label の「申込みガイド」のまま。 */

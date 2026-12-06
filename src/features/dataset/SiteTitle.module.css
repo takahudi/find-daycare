@@ -8,3 +8,18 @@
   display: inline-block;
   color: var(--accent);
 }
+
+/* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css、DatasetHeading.module.css と共通。 */
+@media (width <= 860px) {
+  .heading {
+    grid-area: title;
+    font-size: clamp(0.95rem, 4.5vw, 1.1rem);
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+
+  /* 18.66px 未満の太字は通常文字扱いになるため、WCAG AA 4.5:1 を満たす accent-ink を使う。 */
+  .heading span {
+    color: var(--accent-ink);
+  }
+}
