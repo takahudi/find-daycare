@@ -43,10 +43,17 @@ export function DatasetHeading({
   }, [detailsOpen]);
 
   return (
-    <div>
+    <div className={styles.root}>
       <SiteTitle area={title} title={wardTitle} />
       <div ref={containerRef} className={styles.meta}>
-        <p className={styles.asOf}>
+        <button
+          ref={triggerRef}
+          type="button"
+          className={styles.asOfButton}
+          aria-expanded={detailsOpen}
+          aria-controls={detailsId}
+          onClick={() => setDetailsOpen((current) => !current)}
+        >
           <span className={styles.asOfText}>
             <span className={styles.asOfFull}>
               空き情報：<strong>{asOfLabels[0]}</strong>
@@ -57,30 +64,22 @@ export function DatasetHeading({
               {compactAsOfLabels.length > 1 && ' ほか'}
             </span>
           </span>
-          <button
-            ref={triggerRef}
-            type="button"
-            className={styles.infoButton}
-            aria-label="空き情報と出典の詳細"
-            aria-expanded={detailsOpen}
-            aria-controls={detailsId}
-            onClick={() => setDetailsOpen((current) => !current)}
+          <span className="visually-hidden">（空き情報と出典の詳細）</span>
+          <svg
+            className={styles.infoIcon}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <svg
-              className={styles.infoIcon}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="7" r="1.25" fill="currentColor" stroke="none" />
-              <path d="M12 11v6.5" />
-            </svg>
-          </button>
-        </p>
+            <circle cx="12" cy="12" r="9.5" />
+            <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none" />
+            <path d="M12 11.5v5" />
+          </svg>
+        </button>
         {detailsOpen && (
           <div id={detailsId} className={styles.detailsPanel}>
             {asOfLabels.length === 1 ? (

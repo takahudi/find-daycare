@@ -149,20 +149,28 @@ test('点数シミュレーターで条件を選ぶと合計点数と内訳が�
 
 for (const [device, viewport] of [
   ['PC', { width: 1280, height: 800 }],
-  ['モバイル', { width: 390, height: 844 }],
+  ['モバイル', { width: 375, height: 667 }],
 ] as const) {
-  test(`${device}で地図アプリのヘッダーからテーマ切替の左隣のリンクでガイドへ移れる`, async ({ page }) => {
+  test(`${device}で地図アプリのヘッダーからガイドへ移れる`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     const banner = page.getByRole('banner');
     const link = banner.getByRole('link', { name: '申込みガイド' });
-    const [linkBox, toggleBox] = await Promise.all([
+    const [linkBox, toggleBox, infoBox] = await Promise.all([
       link.boundingBox(),
       banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true }).boundingBox(),
+      banner.getByRole('button', { name: /空き情報と出典の詳細/ }).boundingBox(),
     ]);
-    expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(toggleBox!.x);
-    expect(Math.abs(linkBox!.y + linkBox!.height / 2 - (toggleBox!.y + toggleBox!.height / 2))).toBeLessThanOrEqual(2);
+    if (device === 'PC') {
+      expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(toggleBox!.x);
+      expect(Math.abs(linkBox!.y + linkBox!.height / 2 - (toggleBox!.y + toggleBox!.height / 2))).toBeLessThanOrEqual(2);
+    } else {
+      // モバイル（iPhone SE 幅 375px）では時点ピルの右隣にガイドが並び、時点ピルは1行に収まる。
+      expect(infoBox!.x + infoBox!.width).toBeLessThanOrEqual(linkBox!.x);
+      expect(Math.abs(linkBox!.y + linkBox!.height / 2 - (infoBox!.y + infoBox!.height / 2))).toBeLessThanOrEqual(2);
+      expect(infoBox!.height).toBeLessThanOrEqual(32);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expectAccessible(page, ['header:has(h1)']);
 

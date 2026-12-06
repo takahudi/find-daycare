@@ -1,15 +1,31 @@
+.root {
+  min-width: 0;
+}
+
 .meta {
   position: relative;
 }
 
-.asOf {
+.asOfButton {
   margin: 2px 0 0;
+  padding: 2px 6px 2px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 100%;
   font-size: 0.82rem;
   color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .asOfText {
@@ -23,32 +39,21 @@
   display: none;
 }
 
-.infoButton {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
 .infoIcon {
-  width: 14px;
-  height: 14px;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   display: block;
 }
 
-.infoButton:hover,
-.infoButton[aria-expanded='true'] {
-  border-color: var(--accent);
-  background: var(--accent-bg);
+.asOfButton:hover,
+.asOfButton[aria-expanded='true'] {
   color: var(--accent-ink);
+}
+
+.asOfButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .detailsPanel {
@@ -78,12 +83,29 @@
   color: var(--ink);
 }
 
-/* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css で揃える。 */
+/* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css と共通。 */
 @media (width <= 860px) {
-  .asOfText {
-    overflow: visible;
-    text-overflow: clip;
-    white-space: normal;
+  .root,
+  .meta {
+    display: contents;
+  }
+
+  .asOfButton {
+    grid-area: asof;
+    justify-self: start;
+    margin-top: 5px;
+    padding: 3px 9px 3px 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .asOfButton:hover,
+  .asOfButton[aria-expanded='true'] {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent-ink);
   }
 
   .asOfFull {
@@ -94,7 +116,13 @@
     display: inline;
   }
 
+  .infoIcon {
+    width: 15px;
+    height: 15px;
+  }
+
   .detailsPanel {
+    grid-area: details;
     position: static;
     width: auto;
     margin-top: 6px;

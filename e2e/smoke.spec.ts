@@ -55,7 +55,7 @@ test('トップページを開き、空き情報と出典の詳細を開閉で�
   await expect(page.getByText('空き情報：', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('空き状況マップ');
 
-  const infoButton = page.getByRole('banner').getByRole('button', { name: '空き情報と出典の詳細', exact: true });
+  const infoButton = page.getByRole('banner').getByRole('button', { name: /空き情報と出典の詳細/ });
   await expect(infoButton).toHaveAttribute('aria-expanded', 'false');
   await infoButton.click();
   await expect(infoButton).toHaveAttribute('aria-expanded', 'true');
@@ -599,7 +599,10 @@ const accessibilityStates: {
       await page.getByRole('searchbox', { name: '自宅の住所' }).fill(address);
       await page.getByRole('banner').getByRole('button', { name: '近い順に並べる' }).click();
       await expect(page.getByRole('status')).toHaveText([/東成区中道四丁目/]);
-      await page.getByRole('banner').getByRole('button', { name: '空き情報と出典の詳細', exact: true }).click();
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: /空き情報と出典の詳細/ })
+        .click();
       await expect(page.getByRole('banner').getByText('出典：大阪市・各区役所', { exact: true })).toBeVisible();
     },
     scope: representativeCardScope,
