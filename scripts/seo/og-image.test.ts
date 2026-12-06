@@ -64,7 +64,7 @@ function badgeExtent(png: Uint8Array) {
     return hits.length ? { left: Math.min(...hits), right: Math.max(...hits) } : null;
   };
   return {
-    pill: xs((x, y) => hex(x, y) !== '#f7f5f6'),
+    pill: xs((x, y) => hex(x, y) !== '#faf7f5'),
     text: xs((x, y) => [1, 3, 5].every((i) => parseInt(hex(x, y).slice(i, i + 2), 16) < 0x50)),
   };
 }
@@ -145,9 +145,9 @@ describe('renderOgPng', () => {
     expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     const { width, height, hex } = decodePng(png);
     expect([width, height]).toEqual([1200, 630]);
-    expect(hex(8, 300)).toBe('#a63d68');
-    expect(hex(300, 150)).toBe('#f7f5f6');
-    expect(hex(300, 600)).toBe('#f7f5f6');
+    expect(hex(8, 300)).toBe('#c84b31');
+    expect(hex(300, 150)).toBe('#faf7f5');
+    expect(hex(300, 600)).toBe('#faf7f5');
     // 空きありの数値（3列目）は緑で描く
     const greens = Array.from({ length: 300 * 60 }, (_, i) => hex(850 + (i % 300), 540 + Math.floor(i / 300)));
     expect(greens).toContain('#257b56');

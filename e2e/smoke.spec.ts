@@ -268,7 +268,7 @@ test('施設種別の選択肢を保ち、企業主導型と認可外を別の�
   await expect(cards).toHaveCount(data.facilities.length);
   for (const [type, label, color] of [
     ['nursery', '保育所', 'rgb(51, 108, 188)'],
-    ['kodomoen', '認定こども園', 'rgb(176, 75, 36)'],
+    ['kodomoen', '認定こども園', 'rgb(156, 70, 120)'],
     ['community', '地域型保育事業', 'rgb(118, 92, 179)'],
     ['kigyo', '企業主導型', 'rgb(151, 100, 26)'],
   ]) {
