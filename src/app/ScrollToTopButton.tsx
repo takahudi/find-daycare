@@ -5,7 +5,7 @@ import styles from './ScrollToTopButton.module.css';
 const WINDOW_SCROLL_THRESHOLD = 100;
 const LIST_SCROLL_THRESHOLD = 200;
 
-type ButtonMode = 'hidden' | 'expand-map' | 'scroll-top';
+type ButtonMode = 'hidden' | 'expand-map' | 'collapse-map' | 'scroll-top';
 
 interface Props {
   listRef: RefObject<HTMLElement | null>;
@@ -14,9 +14,8 @@ interface Props {
 }
 
 function readMode(list: HTMLElement | null, mapPane: HTMLElement | null, canExpandMap: boolean): ButtonMode {
-  if (window.scrollY >= WINDOW_SCROLL_THRESHOLD || (list !== null && list.scrollTop >= LIST_SCROLL_THRESHOLD)) {
-    return 'scroll-top';
-  }
+  if (window.scrollY >= WINDOW_SCROLL_THRESHOLD) return canExpandMap ? 'collapse-map' : 'scroll-top';
+  if (list !== null && list.scrollTop >= LIST_SCROLL_THRESHOLD) return 'scroll-top';
   if (canExpandMap && mapPane !== null && mapPane.getBoundingClientRect().top > 1) return 'expand-map';
   return 'hidden';
 }
@@ -63,14 +62,14 @@ export function ScrollToTopButton({ listRef, mapPaneRef, canExpandMap }: Props) 
     setMode(readMode(listRef.current, mapPane, canExpandMap));
   };
 
-  const label = mode === 'scroll-top' ? '先頭に戻る' : '地図を広げる';
+  const label = mode === 'expand-map' ? '地図を広げる' : '先頭に戻る';
   return (
     <button
       type="button"
       className={styles.button}
       aria-label={label}
       title={label}
-      onClick={mode === 'scroll-top' ? scrollToTop : expandMap}
+      onClick={mode === 'expand-map' ? expandMap : scrollToTop}
     >
       <svg
         className={styles.icon}
@@ -82,17 +81,24 @@ export function ScrollToTopButton({ listRef, mapPaneRef, canExpandMap }: Props) 
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        {mode === 'scroll-top' ? (
-          <>
-            <path d="M12 19V5" />
-            <path d="m5 12 7-7 7 7" />
-          </>
-        ) : (
+        {mode === 'expand-map' ? (
           <>
             <path d="M15 3h6v6" />
             <path d="m21 3-7 7" />
             <path d="M9 21H3v-6" />
             <path d="m3 21 7-7" />
+          </>
+        ) : mode === 'collapse-map' ? (
+          <>
+            <path d="M4 14h6v6" />
+            <path d="m3 21 7-7" />
+            <path d="M20 10h-6V4" />
+            <path d="m14 10 7-7" />
+          </>
+        ) : (
+          <>
+            <path d="M12 19V5" />
+            <path d="m5 12 7-7 7 7" />
           </>
         )}
       </svg>

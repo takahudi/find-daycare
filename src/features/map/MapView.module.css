@@ -37,8 +37,15 @@
   color: var(--full);
 }
 
-.popupChange {
+.popupBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-top: 6px;
+}
+
+.popupBadges:empty {
+  display: none;
 }
 
 .map :global(.maplibregl-popup-content) {
