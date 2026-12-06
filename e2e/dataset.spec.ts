@@ -13,9 +13,9 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
 });
 
-for (const [name, viewport] of [
-  ['デスクトップ', { width: 1280, height: 800 }],
-  ['モバイル', { width: 390, height: 844 }],
+for (const [name, viewport, headingAccent] of [
+  ['デスクトップ', { width: 1280, height: 800 }, 'rgb(200, 75, 49)'],
+  ['モバイル', { width: 390, height: 844 }, 'rgb(163, 55, 33)'],
 ] as const) {
   test(`${name}で静的HTMLに施設データの読み込み中を表示し、取得後にカードを表示する`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -33,7 +33,7 @@ for (const [name, viewport] of [
       await expect(page.getByRole('article')).toHaveCount(0);
       await expect(page.getByRole('heading', { level: 1, name: '大阪市の保育園 空き状況マップ' })).toBeVisible();
       await expect(page.getByRole('status')).toHaveText('施設データを読み込んでいます…');
-      await expect(page.getByRole('heading', { level: 1 }).locator('span')).toHaveCSS('color', 'rgb(200, 75, 49)');
+      await expect(page.getByRole('heading', { level: 1 }).locator('span')).toHaveCSS('color', headingAccent);
       await expectAccessible(page);
     } finally {
       release();
@@ -49,7 +49,7 @@ for (const [name, viewport] of [
     await page.route(datasetRoute, (route) => route.fulfill({ status: 500, json: {} }));
     await page.goto('/');
     await expect(page.getByRole('alert')).toContainText('施設データを読み込めませんでした。');
-    await expect(page.getByRole('heading', { level: 1 }).locator('span')).toHaveCSS('color', 'rgb(200, 75, 49)');
+    await expect(page.getByRole('heading', { level: 1 }).locator('span')).toHaveCSS('color', headingAccent);
     await expect(page.getByRole('alert')).toContainText('施設データの取得に失敗しました（HTTP 500）。');
     await expect(page.getByRole('button', { name: '再読み込み', exact: true })).toBeVisible();
     await expect(page.getByRole('alert').getByRole('paragraph')).toHaveCount(2);
