@@ -13,16 +13,22 @@
 }
 
 .bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  display: grid;
+  gap: 8px;
   margin-bottom: 12px;
   padding: 10px 14px;
   border: 1.5px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
 
 .title {
@@ -32,12 +38,62 @@
   color: var(--accent-ink);
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.confirmPrompt {
+  margin-right: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.textAction {
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.textAction:hover {
+  color: var(--accent-ink);
+  text-decoration-color: currentcolor;
+}
+
+.textAction:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.dangerHover:hover,
+.danger {
+  color: var(--error);
+  text-decoration-color: currentcolor;
+}
+
+.danger {
+  font-weight: 700;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
 }
 
 .action {
@@ -69,4 +125,12 @@
   border-color: var(--accent-fill);
   background: var(--accent-fill);
   color: var(--on-fill);
+}
+
+/* 860px は app/App.module.css と共通。 */
+@media (width <= 860px) {
+  .actions .action {
+    flex: 1 1 0;
+    min-height: 34px;
+  }
 }
