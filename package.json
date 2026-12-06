@@ -19,7 +19,7 @@
     "types:worker": "wrangler types --config wrangler.jsonc",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "pnpm format:check && pnpm lint && pnpm lint:css && pnpm knip && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm types:worker && oxfmt --check && oxlint && stylelint \"src/**/*.css\" && knip && tsc -b && vitest run && vite build",
     "preview": "vite preview",
     "prepare": "node scripts/install-git-hooks.ts",
     "data:fetch": "node scripts/fetch-sources.ts",
