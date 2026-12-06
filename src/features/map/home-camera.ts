@@ -23,16 +23,16 @@ function nearestFacilities(targetHome: Home, targetFacilities: Facility[]): Faci
   return nearest.map((entry) => entry.facility);
 }
 
-function homePadding(container: HTMLElement, legend: HTMLElement | null, mapPaddingBottom: number) {
+function homePadding(container: HTMLElement, bottomObstacle: HTMLElement | null, mapPaddingBottom: number) {
   const mapRect = container.getBoundingClientRect();
   const visibleBottom = mapRect.bottom - mapPaddingBottom;
   const width = mapRect.width;
   const height = Math.max(0, mapRect.height - mapPaddingBottom);
-  const legendRect = legend?.getBoundingClientRect();
-  const legendInset = legendRect && legendRect.height > 0 ? Math.max(0, visibleBottom - legendRect.top) : 0;
+  const obstacleRect = bottomObstacle?.getBoundingClientRect();
+  const obstacleInset = obstacleRect && obstacleRect.height > 0 ? Math.max(0, visibleBottom - obstacleRect.top) : 0;
   const top = Math.min(HOME_PADDING_MARGIN, Math.floor(height / 8));
   const side = Math.min(16, Math.floor(width / 8));
-  const bottom = Math.min(legendInset + HOME_PADDING_MARGIN, Math.floor(height / 3));
+  const bottom = Math.min(obstacleInset + HOME_PADDING_MARGIN, Math.floor(height / 3));
   return { top, bottom, left: side, right: side };
 }
 
@@ -40,12 +40,12 @@ export function centerOnHome(
   map: MapRef,
   targetHome: Home,
   targetFacilities: Facility[],
-  legend: HTMLElement | null,
+  bottomObstacle: HTMLElement | null,
   duration: number,
 ) {
   const mapPaddingBottom = syncViewportPadding(map, { force: true });
   const nearest = nearestFacilities(targetHome, targetFacilities);
-  const padding = homePadding(map.getContainer(), legend, mapPaddingBottom);
+  const padding = homePadding(map.getContainer(), bottomObstacle, mapPaddingBottom);
   if (nearest.length === 0) {
     map.flyTo({
       center: [targetHome.lng, targetHome.lat],

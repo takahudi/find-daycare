@@ -46,7 +46,7 @@ interface Props {
   home: Home | null;
   selectedId: string | null;
   mapShown: boolean;
-  legendRef: RefObject<HTMLDivElement | null>;
+  bottomObstacleRef: RefObject<HTMLElement | null>;
   isShortlisted: (id: string) => boolean;
   onSelect: (id: string) => void;
   onDeselect: () => void;
@@ -63,7 +63,7 @@ export function MapView({
   home,
   selectedId,
   mapShown,
-  legendRef,
+  bottomObstacleRef,
   isShortlisted,
   onSelect,
   onDeselect,
@@ -126,10 +126,10 @@ export function MapView({
           popupRef={popupRef}
           popupOpen={popupOpen}
           mapShown={mapShown}
-          legendRef={legendRef}
+          bottomObstacleRef={bottomObstacleRef}
         />
         <NavigationControl position="top-left" showCompass={false} />
-        {home && <HomeControl home={home} facilities={facilities} legendRef={legendRef} />}
+        {home && <HomeControl home={home} facilities={facilities} bottomObstacleRef={bottomObstacleRef} />}
         <AttributionControl compact={false} />
         <PinOverlay
           hintId={hintId}

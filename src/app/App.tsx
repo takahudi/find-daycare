@@ -83,7 +83,12 @@ export default function App({ data }: { data: Dataset }) {
     }
   };
   const listRef = useRef<HTMLElement>(null);
-  const legendRef = useRef<HTMLDivElement>(null);
+  const mapPaneRef = useRef<HTMLElement>(null);
+  // 自宅を中央に置くときに避ける下端の要素。デスクトップは左下の凡例、モバイルは下部の表示切替。
+  const bottomObstacleRef = useRef<HTMLElement>(null);
+  const setBottomObstacle = (element: HTMLElement | null) => {
+    bottomObstacleRef.current = element;
+  };
   const pinnedRef = useRef<HTMLElement>(null);
   const [MapView, setMapView] = useState<MapViewComponent | null>(() => (mapActivated ? loadedMapView : null));
   useEffect(() => {
@@ -258,7 +263,7 @@ export default function App({ data }: { data: Dataset }) {
 
       <Filters wards={data.wards} state={filters} shortlist={shortlist} hasVacancyHistory={hasVacancyHistory} />
 
-      <nav className={styles.mobileTabs} aria-label="表示切替">
+      <nav ref={isMobile ? setBottomObstacle : undefined} className={styles.mobileTabs} aria-label="表示切替">
         <button
           type="button"
           className={styles.mobileTab}
@@ -348,10 +353,10 @@ export default function App({ data }: { data: Dataset }) {
             />
             <Sources data={data} summary={summary} />
           </section>
-          <ScrollToTopButton listRef={listRef} />
+          <ScrollToTopButton listRef={listRef} mapPaneRef={mapPaneRef} canExpandMap={isMobile && mobileView === 'map'} />
         </div>
 
-        <section className={styles.mapPane} aria-label="地図">
+        <section ref={mapPaneRef} className={styles.mapPane} aria-label="地図">
           {MapView && (
             <MapView
               facilities={visible}
@@ -363,14 +368,14 @@ export default function App({ data }: { data: Dataset }) {
               home={home}
               selectedId={selectedId}
               mapShown={mobileView === 'map'}
-              legendRef={legendRef}
+              bottomObstacleRef={bottomObstacleRef}
               isShortlisted={shortlist.isShortlisted}
               onSelect={(id) => select(id, 'map')}
               onDeselect={deselect}
               onToggleShortlist={shortlist.toggle}
             />
           )}
-          <MapLegend ref={legendRef} hasHome={!!home} />
+          <MapLegend ref={isMobile ? undefined : setBottomObstacle} hasHome={!!home} isMobile={isMobile} />
         </section>
       </main>
     </div>

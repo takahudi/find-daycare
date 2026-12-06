@@ -18,7 +18,7 @@ export function MapController({
   popupRef,
   popupOpen,
   mapShown,
-  legendRef,
+  bottomObstacleRef,
 }: {
   facilities: Facility[];
   home: Home | null;
@@ -27,7 +27,7 @@ export function MapController({
   popupRef: RefObject<Popup | null>;
   popupOpen: boolean;
   mapShown: boolean;
-  legendRef: RefObject<HTMLDivElement | null>;
+  bottomObstacleRef: RefObject<HTMLElement | null>;
 }) {
   const { current: map } = useMap();
   const selected = facilities.find((facility) => facility.id === selectedId);
@@ -62,9 +62,9 @@ export function MapController({
   const focusHome = useCallback(
     (targetHome: Home, targetFacilities: Facility[], duration: number) => {
       if (!map) return;
-      centerOnHome(map, targetHome, targetFacilities, legendRef.current, duration);
+      centerOnHome(map, targetHome, targetFacilities, bottomObstacleRef.current, duration);
     },
-    [map, legendRef],
+    [map, bottomObstacleRef],
   );
   const fitPopup = useCallback(() => {
     if (!map || !popupRef.current) return;
