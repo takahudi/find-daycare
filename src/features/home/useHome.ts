@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as v from 'valibot';
 import { HomeSchema, type Home } from '../../schema';
 import { geocode } from '../../lib/geo';
+import { findExactStation, stationToHome, type StationPreset } from './stations';
 
 const HOME_KEY = 'find-daycare:home';
 
@@ -15,7 +16,7 @@ function loadHome(): Home | null {
   }
 }
 
-export type HomeChoice = 'search' | 'location';
+export type HomeChoice = 'search' | 'location' | 'preset';
 
 export function useHome() {
   const [home, setHome] = useState<Home | null>(loadHome);
@@ -33,8 +34,22 @@ export function useHomeSearch(wardNames: string[], setHome: (home: Home | null) 
   const [error, setError] = useState<string | null>(null);
   const searchAbort = useRef<AbortController | null>(null);
 
+  function selectStation(station: StationPreset, onHomeChosen: (source: HomeChoice) => void): void {
+    searchAbort.current?.abort();
+    searchAbort.current = null;
+    setSearching(false);
+    setError(null);
+    setHome(stationToHome(station));
+    onHomeChosen('preset');
+  }
+
   function search(onHomeChosen: (source: HomeChoice) => void): void {
     if (!address.trim()) return;
+    const station = findExactStation(address);
+    if (station) {
+      selectStation(station, onHomeChosen);
+      return;
+    }
     searchAbort.current?.abort();
     const controller = new AbortController();
     searchAbort.current = controller;
@@ -69,5 +84,5 @@ export function useHomeSearch(wardNames: string[], setHome: (home: Home | null) 
     );
   }
 
-  return { address, setAddress, searching, error, search, locateMe };
+  return { address, setAddress, searching, error, search, selectStation, locateMe };
 }
