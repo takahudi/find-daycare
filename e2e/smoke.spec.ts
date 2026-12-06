@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { viewToggle, openVisibleUnlicensedPopup, expectPinShapes, mapAxe, mapContrastSummary } from './map.ts';
 import data from '../src/data/facilities.json' with { type: 'json' };
 import { expandFilters } from './filters.ts';
+import { facilityTypeBadges } from '../src/lib/facility-labels.ts';
+import { FacilityTypeSchema } from '../src/schema.ts';
+import { parse } from 'valibot';
 
 function parseCsp(header: string) {
   const directives = new Map<string, Set<string>>();
@@ -266,18 +269,16 @@ test('施設種別の選択肢を保ち、企業主導型と認可外を別の�
   await expect(chips).toHaveText(['保育所', '認定こども園', '地域型保育（0〜2歳）', '企業主導型']);
   const cards = page.getByRole('region', { name: '施設一覧' }).getByRole('article');
   await expect(cards).toHaveCount(data.facilities.length);
-  for (const [type, label, color] of [
-    ['nursery', '保育所', 'rgb(51, 108, 188)'],
-    ['kodomoen', '認定こども園', 'rgb(156, 70, 120)'],
-    ['community', '地域型保育事業', 'rgb(118, 92, 179)'],
-    ['kigyo', '企業主導型', 'rgb(151, 100, 26)'],
-  ]) {
-    const facility = representativeFacility(label, (f) => f.facilityType === type);
+  for (const [type, color] of [
+    ['nursery', 'rgb(51, 108, 188)'],
+    ['kodomoen', 'rgb(156, 70, 120)'],
+    ['community', 'rgb(118, 92, 179)'],
+    ['kigyo', 'rgb(151, 100, 26)'],
+  ] as const) {
+    const facility = representativeFacility(type, (f) => f.facilityType === type);
+    const { primaryLabel } = facilityTypeBadges(type, facility.detailType);
     await expect(
-      facilityCard(page, facility)
-        .getByRole('list', { name: '分類' })
-        .getByRole('listitem')
-        .filter({ hasText: new RegExp(`^${label}$`) }),
+      facilityCard(page, facility).getByRole('list', { name: '分類' }).getByText(primaryLabel, { exact: true }),
     ).toHaveCSS('background-color', color);
   }
   for (const label of ['保育所', '認定こども園', '地域型保育（0〜2歳）']) {
@@ -382,22 +383,16 @@ function accessibilityRepresentatives() {
   );
   const ineligible = pick('受入れ対象外セル', (f) => f.vacancies.some((v) => v === null));
   const full = pick('空きなしセル', (f) => f.vacancies.some((v) => v === 0));
-  const typeLabels: Record<string, string> = {
-    nursery: '保育所',
-    kodomoen: '認定こども園',
-    community: '地域型保育事業',
-    kigyo: '企業主導型',
-  };
   const facilities = [
     ...new Set([
-      ...Object.keys(typeLabels).map((type) => pick(`施設種別 ${type}`, (f) => f.facilityType === type)),
+      ...['nursery', 'kodomoen', 'community', 'kigyo'].map((type) => pick(`施設種別 ${type}`, (f) => f.facilityType === type)),
       ...['licensed', 'unlicensed'].map((licensing) => pick(`認可区分 ${licensing}`, (f) => f.licensing === licensing)),
       shared,
       open,
       ineligible,
       full,
       pick('所有区分・詳細種別のバッジ', (f) =>
-        Boolean(f.ownership || (f.detailType && f.detailType !== typeLabels[f.facilityType])),
+        Boolean(f.ownership || facilityTypeBadges(parse(FacilityTypeSchema, f.facilityType), f.detailType).detailLabel),
       ),
       pick('備考', (f) => Boolean(f.note)),
       pick('サービスのタグ', (f) => f.services.length > 0),
@@ -457,6 +452,52 @@ test('地図ピンが空き人数と空きなしの見た目を持つ', async ({
   expect(pins.find((pin) => pin.key === full.id)!.face).toMatchObject({ vacancy: 0, shape: 'circle' });
 });
 
+test('種別名を含む詳細区分は、種別のバッジを重ねずに1つだけ表示する', async ({ page }) => {
+  const facility = representativeFacility('幼保連携型認定こども園', (f) => f.detailType === '幼保連携型認定こども園');
+  const badges = facilityCard(page, facility).getByRole('list', { name: '分類' }).getByRole('listitem');
+  await expect(badges.filter({ hasText: /^幼保連携型認定こども園$/ })).toHaveCount(1);
+  await expect(badges.filter({ hasText: /^認定こども園$/ })).toHaveCount(0);
+});
+
+test('施設カードは要点だけを表示し、詳細ボタンで住所・電話・外部リンクを開閉できる', async ({ page }) => {
+  const facility = representativeFacility(
+    '開園時間・定員・公式サイトあり',
+    (f) => f.hours !== null && f.capacity !== null && f.website !== null,
+  );
+  const card = facilityCard(page, facility);
+  const toggle = card.getByRole('button', { name: /^詳細を/ });
+  const phone = card.getByRole('link', { name: facility.phone, exact: true });
+  const googleMaps = card.getByRole('link', { name: 'Googleマップ ↗', exact: true });
+
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.getByRole('button', { name: '地図で見る' })).toBeVisible();
+  await expect(card).toContainText(`開園平日 ${facility.hours!.weekday}`);
+  await expect(toggle).toHaveText('詳細を見る');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(card.getByText(facility.address)).toHaveCount(0);
+  await expect(phone).toHaveCount(0);
+  await expect(googleMaps).toHaveCount(0);
+
+  await toggle.click();
+  await expect(toggle).toHaveText('詳細を閉じる');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(card).not.toHaveAttribute('aria-current', 'true');
+  await expect(card.getByText(facility.address)).toBeVisible();
+  await expect(card).toContainText(`定員${facility.capacity!.total}人`);
+  await expect(phone).toHaveAttribute('href', `tel:${facility.phone}`);
+  await expect(card.getByRole('link', { name: '公式サイト ↗', exact: true })).toHaveAttribute('href', facility.website!);
+  await expect(googleMaps).toBeVisible();
+  const controls = await toggle.getAttribute('aria-controls');
+  expect(controls).toBeTruthy();
+  await expect(card.locator(`[id="${controls}"]`)).toBeVisible();
+
+  await toggle.click();
+  await expect(toggle).toHaveText('詳細を見る');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).not.toHaveAttribute('aria-controls');
+  await expect(googleMaps).toHaveCount(0);
+});
+
 type AccessibilityRepresentatives = ReturnType<typeof accessibilityRepresentatives>;
 
 const representativeCardScope = (page: Page, reps: AccessibilityRepresentatives) => representativeScope(page, reps.facilities);
@@ -509,6 +550,23 @@ const accessibilityStates: {
         .getByRole('button', { name: /^種別 / })
         .click();
       await expect(page.getByRole('group', { name: '種別', exact: true })).toBeVisible();
+    },
+    scope: representativeCardScope,
+  },
+  {
+    name: 'モバイルで施設カードの詳細を展開した表示',
+    viewport: { width: 390, height: 844 },
+    fullPage: false,
+    setup: async (page, { facilities }) => {
+      await filterToRepresentativeWards(page, facilities);
+      for (const facility of facilities) {
+        const toggle = facilityCard(page, facility).getByRole('button', { name: '詳細を見る', exact: true });
+        await toggle.click();
+        await expect(facilityCard(page, facility).getByRole('button', { name: '詳細を閉じる', exact: true })).toHaveAttribute(
+          'aria-expanded',
+          'true',
+        );
+      }
     },
     scope: representativeCardScope,
   },

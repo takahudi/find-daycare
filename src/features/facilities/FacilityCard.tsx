@@ -1,9 +1,9 @@
-import { memo, useId } from 'react';
+import { memo, useId, useState } from 'react';
 import type { Facility, FacilityType } from '../../schema';
 import { formatDistance, walkMinutes } from '../../lib/geo';
 import { AGE_LABELS, vacancyCount } from '../../lib/vacancy';
 import { formatMonthFull, formatMonthShort, vacancyChange, vacancyTrend } from '../../lib/vacancy-history';
-import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../lib/facility-labels';
+import { facilityTypeBadges, LICENSING_LABELS } from '../../lib/facility-labels';
 import { VacancyExpiryBadge } from '../dataset/VacancyExpiry';
 import { ShortlistToggle } from '../shortlist/ShortlistToggle';
 import { FACILITY_ID_ATTRIBUTE } from './scroll-to-facility';
@@ -53,10 +53,11 @@ export const FacilityCard = memo(function FacilityCard({
   onToggleShortlist,
 }: Props) {
   const nameId = useId();
+  const detailsId = useId();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const total = vacancyCount(f, []);
   const shared = f.sharedVacancy;
-  const typeLabel = FACILITY_TYPE_LABELS[f.facilityType].label;
-  const showDetailType = f.detailType && f.detailType !== typeLabel;
+  const { primaryLabel, detailLabel } = facilityTypeBadges(f.facilityType, f.detailType);
   const trend = vacancyTrend(f, ages, currentMonth);
   const trendAges = ages.length > 0 ? `（${ages.map((a) => AGE_LABELS[a]).join('・')}）` : '';
 
@@ -74,12 +75,12 @@ export const FacilityCard = memo(function FacilityCard({
           {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style を消したリストも Safari の読み上げでリストとして扱う。 */}
           <ul className={styles.cardBadges} role="list" aria-label="分類">
             <li className={`${styles.badge} ${styles.badgeWard}`}>{f.wardName}</li>
-            <li className={`${styles.badge} ${badgeByFacilityType[f.facilityType]}`}>{typeLabel}</li>
+            <li className={`${styles.badge} ${badgeByFacilityType[f.facilityType]}`}>{primaryLabel}</li>
             {f.licensing === 'unlicensed' && (
               <li className={`${styles.badge} ${styles.badgeUnlicensed}`}>{LICENSING_LABELS[f.licensing]}</li>
             )}
             {f.ownership && <li className={`${styles.badge} ${styles.badgePlain}`}>{f.ownership}</li>}
-            {showDetailType && <li className={`${styles.badge} ${styles.badgePlain}`}>{f.detailType}</li>}
+            {detailLabel && <li className={`${styles.badge} ${styles.badgePlain}`}>{detailLabel}</li>}
           </ul>
           <ShortlistToggle name={f.name} shortlisted={shortlisted} onToggle={() => onToggleShortlist(f.id)} />
         </div>
@@ -155,50 +156,14 @@ export const FacilityCard = memo(function FacilityCard({
         </p>
       </div>
 
-      <dl className={styles.cardFacts}>
-        {f.capacity && (
-          <>
-            <dt>定員</dt>
-            <dd>{f.capacity.total}人</dd>
-          </>
-        )}
-        {f.hours && (
-          <>
-            <dt>開園</dt>
-            <dd>
-              平日 {f.hours.weekday}
-              {f.hours.saturday && <> ／ 土 {f.hours.saturday}</>}
-              {f.hours.holiday && <> ／ 日祝 {f.hours.holiday}</>}
-            </dd>
-          </>
-        )}
-        <dt>住所</dt>
-        <dd>
-          {f.postalCode && <>〒{f.postalCode} </>}
-          {f.address}
-        </dd>
-        <dt>電話</dt>
-        <dd>
-          <a href={`tel:${f.phone}`} onClick={(e) => e.stopPropagation()}>
-            {f.phone}
-          </a>
-        </dd>
-        {f.operator && (
-          <>
-            <dt>運営</dt>
-            <dd>{f.operator}</dd>
-          </>
-        )}
-      </dl>
-
-      {f.services.length > 0 && (
-        <ul className={styles.cardTags}>
-          {f.services.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
+      {f.hours && (
+        <p className={styles.cardHours}>
+          <span className={styles.cardHoursLabel}>開園</span>
+          平日 {f.hours.weekday}
+          {f.hours.saturday && <> ／ 土 {f.hours.saturday}</>}
+          {f.hours.holiday && <> ／ 日祝 {f.hours.holiday}</>}
+        </p>
       )}
-      {f.note && <p className={styles.cardNote}>{f.note}</p>}
 
       <footer className={styles.cardLinks}>
         <button
@@ -211,31 +176,86 @@ export const FacilityCard = memo(function FacilityCard({
         >
           📍 地図で見る
         </button>
-        {f.website && (
-          <a
-            href={f.website}
-            target="_blank"
-            rel="noreferrer"
-            title={f.websiteLabel ?? undefined}
-            onClick={(e) => e.stopPropagation()}
-          >
-            公式サイト ↗
-          </a>
-        )}
-        {f.infoPdfUrl && (
-          <a href={f.infoPdfUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-            {f.infoPdfLabel} ↗
-          </a>
-        )}
-        <a
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${f.name} ${f.address}`)}`}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
+        <button
+          type="button"
+          className={styles.cardDetailsBtn}
+          aria-expanded={detailsOpen}
+          aria-controls={detailsOpen ? detailsId : undefined}
+          onClick={(e) => {
+            e.stopPropagation();
+            setDetailsOpen((open) => !open);
+          }}
         >
-          Googleマップ ↗
-        </a>
+          {detailsOpen ? '詳細を閉じる' : '詳細を見る'}
+          <span className={styles.cardDetailsChevron} aria-hidden="true" />
+        </button>
       </footer>
+
+      {detailsOpen && (
+        <div id={detailsId} className={styles.cardDetails}>
+          <dl className={styles.cardFacts}>
+            {f.capacity && (
+              <>
+                <dt>定員</dt>
+                <dd>{f.capacity.total}人</dd>
+              </>
+            )}
+            <dt>住所</dt>
+            <dd>
+              {f.postalCode && <>〒{f.postalCode} </>}
+              {f.address}
+            </dd>
+            <dt>電話</dt>
+            <dd>
+              <a href={`tel:${f.phone}`} onClick={(e) => e.stopPropagation()}>
+                {f.phone}
+              </a>
+            </dd>
+            {f.operator && (
+              <>
+                <dt>運営</dt>
+                <dd>{f.operator}</dd>
+              </>
+            )}
+          </dl>
+
+          {f.services.length > 0 && (
+            <ul className={styles.cardTags}>
+              {f.services.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          )}
+          {f.note && <p className={styles.cardNote}>{f.note}</p>}
+
+          <div className={styles.cardExternalLinks}>
+            {f.website && (
+              <a
+                href={f.website}
+                target="_blank"
+                rel="noreferrer"
+                title={f.websiteLabel ?? undefined}
+                onClick={(e) => e.stopPropagation()}
+              >
+                公式サイト ↗
+              </a>
+            )}
+            {f.infoPdfUrl && (
+              <a href={f.infoPdfUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                {f.infoPdfLabel} ↗
+              </a>
+            )}
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${f.name} ${f.address}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Googleマップ ↗
+            </a>
+          </div>
+        </div>
+      )}
     </article>
   );
 });

@@ -221,6 +221,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cardHours {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.cardHoursLabel {
+  margin-right: 10px;
+  color: var(--muted);
+}
+
+.cardDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .cardFacts {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -278,15 +294,24 @@
   font-size: 0.8rem;
 }
 
-.cardLinks a,
-.cardMapBtn {
+.cardExternalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.8rem;
+}
+
+.cardExternalLinks a,
+.cardMapBtn,
+.cardDetailsBtn {
   display: inline-flex;
   align-items: center;
   min-width: 24px;
   min-height: 24px;
 }
 
-.cardMapBtn {
+.cardMapBtn,
+.cardDetailsBtn {
   padding: 0;
   border: 0;
   background: none;
@@ -294,4 +319,32 @@
   font-size: inherit;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cardDetailsBtn {
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cardDetailsChevron {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.cardDetailsBtn[aria-expanded='true'] .cardDetailsChevron {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+@media (width <= 860px) {
+  .card {
+    gap: 8px;
+    padding: 12px 14px;
+  }
 }
