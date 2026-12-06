@@ -17,6 +17,10 @@
   color: var(--open);
 }
 
+.count .countZero {
+  color: var(--muted);
+}
+
 .sort {
   display: inline-flex;
   align-items: center;

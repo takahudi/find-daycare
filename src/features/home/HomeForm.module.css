@@ -115,6 +115,50 @@
   white-space: normal;
 }
 
+.compactBar {
+  display: none;
+}
+
+.expandTrigger {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.expandText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compactBar button.ghost {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cancel {
+  margin-left: auto;
+}
+
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css で揃える。 */
 @media (width <= 860px) {
   .search {
@@ -162,5 +206,16 @@
 
   .homeActions {
     font-size: 0.82rem;
+  }
+
+  .compactBar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .search.searchCollapsedMobile {
+    display: none;
   }
 }

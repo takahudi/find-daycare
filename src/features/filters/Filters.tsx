@@ -101,12 +101,24 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
           onClearAll={clearDetailFilters}
         />
         <label className={`${styles.chip} ${styles.toggleChip}${onlyOpen ? ` ${styles.on}` : ''}`}>
-          <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />
+          <input
+            type="checkbox"
+            className={styles.toggleInput}
+            checked={onlyOpen}
+            onChange={(e) => setOnlyOpen(e.target.checked)}
+          />
+          {onlyOpen && <CheckIcon />}
           空きありのみ
         </label>
         {hasVacancyHistory && (
           <label className={`${styles.chip} ${styles.toggleChip}${onlyNewlyOpen ? ` ${styles.on}` : ''}`}>
-            <input type="checkbox" checked={onlyNewlyOpen} onChange={(e) => setOnlyNewlyOpen(e.target.checked)} />
+            <input
+              type="checkbox"
+              className={styles.toggleInput}
+              checked={onlyNewlyOpen}
+              onChange={(e) => setOnlyNewlyOpen(e.target.checked)}
+            />
+            {onlyNewlyOpen && <CheckIcon />}
             新規空きのみ
           </label>
         )}
@@ -132,6 +144,25 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
   );
 }
 
+function CheckIcon() {
+  return (
+    <svg
+      className={styles.checkIcon}
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2.5 6.5l2.5 2.5 4.5-5.5" />
+    </svg>
+  );
+}
+
 function ShortlistChip({ shortlist: { mode, setActive, exitShared } }: { shortlist: Shortlist }) {
   const checked = mode.kind === 'shared' || mode.active;
   const disabled = mode.kind === 'local' && mode.ids.length === 0;
@@ -141,6 +172,7 @@ function ShortlistChip({ shortlist: { mode, setActive, exitShared } }: { shortli
     >
       <input
         type="checkbox"
+        className={styles.toggleInput}
         checked={checked}
         disabled={disabled}
         onChange={(e) => (mode.kind === 'shared' ? exitShared() : setActive(e.target.checked))}

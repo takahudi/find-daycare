@@ -14,7 +14,7 @@ export function DatasetHeading({
   summary: DatasetSummary;
   expiredWards: Ward[];
 }) {
-  const { wardNames, title, asOfLabels, kigyoAsOfText } = summary;
+  const { wardNames, title, asOfLabels, compactAsOfLabels, kigyoAsOfText } = summary;
   const wardTitle = `対象: ${wardNames.join('・')}`;
   const [detailsOpen, setDetailsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,8 +48,14 @@ export function DatasetHeading({
       <div ref={containerRef} className={styles.meta}>
         <p className={styles.asOf}>
           <span className={styles.asOfText}>
-            空き情報：<strong>{asOfLabels[0]}</strong>
-            {asOfLabels.length > 1 && ' ほか'}
+            <span className={styles.asOfFull}>
+              空き情報：<strong>{asOfLabels[0]}</strong>
+              {asOfLabels.length > 1 && ' ほか'}
+            </span>
+            <span className={styles.asOfCompact}>
+              <strong>{compactAsOfLabels[0]}</strong>
+              {compactAsOfLabels.length > 1 && ' ほか'}
+            </span>
           </span>
           <button
             ref={triggerRef}

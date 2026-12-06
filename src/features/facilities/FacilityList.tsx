@@ -69,7 +69,7 @@ export function FacilityList({
     <>
       <div className={styles.listHeader}>
         <p className={styles.count}>
-          {facilities.length}件中 <strong>{openCount}件</strong>
+          {facilities.length}件中 <strong className={openCount === 0 ? styles.countZero : undefined}>{openCount}件</strong>
           に空きあり{ages.length > 0 && `（${ages.map((a) => AGE_LABELS[a]).join('・')}クラス）`}
         </p>
         <label className={styles.sort}>
