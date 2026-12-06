@@ -5,18 +5,28 @@ import styles from './ScrollToTopButton.module.css';
 const WINDOW_SCROLL_THRESHOLD = 100;
 const LIST_SCROLL_THRESHOLD = 200;
 
+type ButtonMode = 'hidden' | 'expand-map' | 'scroll-top';
+
 interface Props {
   listRef: RefObject<HTMLElement | null>;
+  mapPaneRef: RefObject<HTMLElement | null>;
+  canExpandMap: boolean;
 }
 
-export function ScrollToTopButton({ listRef }: Props) {
-  const [visible, setVisible] = useState(false);
+function readMode(list: HTMLElement | null, mapPane: HTMLElement | null, canExpandMap: boolean): ButtonMode {
+  if (window.scrollY >= WINDOW_SCROLL_THRESHOLD || (list !== null && list.scrollTop >= LIST_SCROLL_THRESHOLD)) {
+    return 'scroll-top';
+  }
+  if (canExpandMap && mapPane !== null && mapPane.getBoundingClientRect().top > 1) return 'expand-map';
+  return 'hidden';
+}
+
+export function ScrollToTopButton({ listRef, mapPaneRef, canExpandMap }: Props) {
+  const [mode, setMode] = useState<ButtonMode>('hidden');
 
   useEffect(() => {
     const list = listRef.current;
-    const sync = () => {
-      setVisible(window.scrollY >= WINDOW_SCROLL_THRESHOLD || (list !== null && list.scrollTop >= LIST_SCROLL_THRESHOLD));
-    };
+    const sync = () => setMode(readMode(list, mapPaneRef.current, canExpandMap));
 
     sync();
     const observer = new ResizeObserver(sync);
@@ -30,22 +40,38 @@ export function ScrollToTopButton({ listRef }: Props) {
       window.removeEventListener('resize', sync);
       list?.removeEventListener('scroll', sync);
     };
-  }, [listRef]);
+  }, [listRef, mapPaneRef, canExpandMap]);
 
-  if (!visible) return null;
+  if (mode === 'hidden') return null;
 
+  // Chrome Android では content-visibility: auto を含む長い一覧に対する behavior: 'smooth' が
+  // 初回のみコンポジタ準備で大きく遅延することがあるため、どちらも即時スクロールで確実に応答させる。
   const scrollToTop = () => {
     cancelScrollToFacility();
-    // Chrome Android では content-visibility: auto を含む長い一覧に対する behavior: 'smooth' が
-    // 初回のみコンポジタ準備で大きく遅延することがあるため、即時スクロールで確実に応答させる。
     if (window.scrollY > 0) window.scrollTo(0, 0);
     const list = listRef.current;
     if (list && list.scrollTop > 0) list.scrollTo(0, 0);
-    setVisible(false);
+    setMode(readMode(list, mapPaneRef.current, canExpandMap));
   };
 
+  const expandMap = () => {
+    const mapPane = mapPaneRef.current;
+    const targetY = mapPane
+      ? Math.max(0, Math.round(mapPane.getBoundingClientRect().top + window.scrollY))
+      : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo(0, targetY);
+    setMode(readMode(listRef.current, mapPane, canExpandMap));
+  };
+
+  const label = mode === 'scroll-top' ? '先頭に戻る' : '地図を広げる';
   return (
-    <button type="button" className={styles.button} aria-label="先頭に戻る" title="先頭に戻る" onClick={scrollToTop}>
+    <button
+      type="button"
+      className={styles.button}
+      aria-label={label}
+      title={label}
+      onClick={mode === 'scroll-top' ? scrollToTop : expandMap}
+    >
       <svg
         className={styles.icon}
         viewBox="0 0 24 24"
@@ -56,8 +82,19 @@ export function ScrollToTopButton({ listRef }: Props) {
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <path d="M12 19V5" />
-        <path d="m5 12 7-7 7 7" />
+        {mode === 'scroll-top' ? (
+          <>
+            <path d="M12 19V5" />
+            <path d="m5 12 7-7 7 7" />
+          </>
+        ) : (
+          <>
+            <path d="M15 3h6v6" />
+            <path d="m21 3-7 7" />
+            <path d="M9 21H3v-6" />
+            <path d="m3 21 7-7" />
+          </>
+        )}
       </svg>
     </button>
   );

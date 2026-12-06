@@ -26,11 +26,11 @@ class HomeControlSlot implements IControl {
 export function HomeControl({
   home,
   facilities,
-  legendRef,
+  bottomObstacleRef,
 }: {
   home: Home;
   facilities: Facility[];
-  legendRef: RefObject<HTMLDivElement | null>;
+  bottomObstacleRef: RefObject<HTMLElement | null>;
 }) {
   const { current: map } = useMap();
   const control = useControl(() => new HomeControlSlot(), { position: 'top-left' });
@@ -43,7 +43,7 @@ export function HomeControl({
       title="自宅に戻る"
       onClick={() => {
         if (!map) return;
-        centerOnHome(map, home, facilities, legendRef.current, 600);
+        centerOnHome(map, home, facilities, bottomObstacleRef.current, 600);
       }}
     >
       <svg
