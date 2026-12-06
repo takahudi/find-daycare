@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
 import { facilityPath, renderFacilityPageBody, renderFacilityPageHead } from './facility-page.ts';
 import { renderGuidePageBody, renderGuidePageHead } from './guide-page.ts';
+import { renderNotFoundPageBody, renderNotFoundPageHead } from './not-found-page.ts';
 import { ogImageMeta, renderOgPng, type OgImageMeta } from './og-image.ts';
 import { GUIDE_PATH } from './shared.ts';
 import { hasVacancy } from './site.ts';
@@ -56,6 +57,10 @@ function fillGuidePage(template: string, data: Dataset, ogImage: OgImageMeta): s
   );
 }
 
+function fillNotFoundPage(template: string, data: Dataset): string {
+  return replaceMarker(replaceMarker(template, HEAD_MARKER, renderNotFoundPageHead()), BODY_MARKER, renderNotFoundPageBody(data));
+}
+
 function decodePathname(raw: string): string {
   try {
     return decodeURIComponent(raw);
@@ -98,6 +103,18 @@ export function seoPages(): Plugin {
       dataPath = resolve(root, DATA_FILE);
     },
     configureServer(server) {
+      const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
+      /**
+       * 本番の Workers Assets が 404.html を返す URL を、開発サーバーでも見分ける。
+       * Vite 内部・Worker が受け持つ URL と、root・public のファイル（Assets の html_handling と同じく `.html`・`index.html` を補う）は通す。
+       */
+      const servedByDevServer = (pathname: string) =>
+        /^\/(@|__|cdn-cgi\/|node_modules\/|map\/tiles\/)/.test(pathname) ||
+        [root, server.config.publicDir].some((dir) =>
+          (pathname.endsWith('/') ? [`${pathname}index.html`] : [pathname, `${pathname}.html`, `${pathname}/index.html`]).some(
+            (candidate) => isFile(join(dir, candidate)),
+          ),
+        );
       server.middlewares.use((req, res, next) => {
         const pathname = (req.url ?? '').split('?')[0];
         if (pathname === '/sitemap.xml') {
@@ -177,6 +194,17 @@ export function seoPages(): Plugin {
             return;
           }
         }
+        if (!servedByDevServer(decoded)) {
+          res.statusCode = 404;
+          server
+            .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
+            .then((template) => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.end(fillNotFoundPage(template, data));
+            })
+            .catch(next);
+          return;
+        }
         return next();
       });
     },
@@ -230,6 +258,7 @@ export function seoPages(): Plugin {
             source: fillFacilityPage(template.source, data, facility, ward, ogImage, openFacilities),
           });
         }
+        this.emitFile({ type: 'asset', fileName: '404.html', source: fillNotFoundPage(template.source, data) });
         this.emitFile({ type: 'asset', fileName: ogImage.fileName, source: renderOgPng(ogImage.svg) });
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(sitemapEntries(data)) });
       },
