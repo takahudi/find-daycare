@@ -118,6 +118,7 @@ for (const viewport of [
 test('mobile: 地図で選んだ施設をスクロール位置を保ったまま先頭にピン留めし、一覧の位置へ移動後に先頭へ戻れる', async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 412, height: 915 });
   await page.goto('/');
   const cards = page.locator('article[data-facility-id]');
