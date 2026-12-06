@@ -254,7 +254,7 @@ it('キャッシュの読み書きが失敗してもR2から通常どおり配�
 it('ソース設定はタイルだけを先にWorkerへ渡し地図のR2だけを結び付ける', () => {
   const config = unstable_readConfig({ config: 'wrangler.jsonc' });
   expect(config.main).toBe(resolve('worker/index.ts'));
-  expect(config.assets).toEqual({ binding: 'ASSETS', run_worker_first: ['/map/tiles/*'], not_found_handling: 'none' });
+  expect(config.assets).toEqual({ binding: 'ASSETS', run_worker_first: ['/map/tiles/*'], not_found_handling: '404-page' });
   expect(config.r2_buckets).toEqual([{ binding: 'MAP_TILES', bucket_name: 'find-daycare-map' }]);
   expect(config.workers_dev).toBe(false);
   expect(config.preview_urls).toBe(true);

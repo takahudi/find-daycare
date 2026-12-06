@@ -226,6 +226,14 @@ body {
   margin: 10px 0 0;
 }
 
+.not-found-status {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 /* ---- 年齢別サマリー（6列タイル＋相対バー） ---- */
 .summary {
   width: calc(100% + 12px);
