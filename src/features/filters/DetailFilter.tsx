@@ -11,7 +11,7 @@ import {
   type ServiceFilter,
 } from '../../lib/facility-filters';
 import { detailFilterLabels, formatDetailSummary } from './active-filters';
-import { usePopoverDismiss } from './usePopoverDismiss';
+import { usePopoverDismiss } from '../../app/usePopoverDismiss';
 import styles from './Filters.module.css';
 
 interface Props {

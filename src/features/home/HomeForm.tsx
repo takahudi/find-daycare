@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import type { Home } from '../../schema';
-import { usePopoverDismiss } from '../filters/usePopoverDismiss';
+import { usePopoverDismiss } from '../../app/usePopoverDismiss';
 import { formatHomeLabel } from './home-label';
 import { StationPicker } from './StationPicker';
 import type { StationPreset } from './stations';

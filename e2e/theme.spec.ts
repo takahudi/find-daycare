@@ -43,41 +43,72 @@ test.afterEach(async ({ page }) => {
   expect(violationsByPage.get(page), '読み込みと操作の間に CSP 違反がない').toEqual([]);
 });
 
+function themeTrigger(page: Page) {
+  return page.getByRole('banner').getByRole('button', { name: 'テーマを切り替え', exact: true });
+}
+
+function themeMenu(page: Page) {
+  return page.getByRole('menu', { name: 'テーマ' });
+}
+
+async function chooseTheme(page: Page, label: 'ダーク' | 'ライト' | 'システム') {
+  await themeTrigger(page).click();
+  await themeMenu(page).getByRole('menuitemradio', { name: label }).click();
+  await expect(themeMenu(page)).toHaveCount(0);
+  await expect(themeTrigger(page)).toBeFocused();
+}
+
+async function expectChecked(page: Page, checked: 'ダーク' | 'ライト' | 'システム') {
+  const items = themeMenu(page).getByRole('menuitemradio');
+  await expect(items).toHaveText(['ダーク', 'ライト', 'システム']);
+  for (const label of ['ダーク', 'ライト', 'システム']) {
+    await expect(themeMenu(page).getByRole('menuitemradio', { name: label })).toHaveAttribute(
+      'aria-checked',
+      String(label === checked),
+    );
+  }
+}
+
 test('デフォルトはシステムの配色設定に従い、未切替ならOSの変更にも追従する', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
 
   const banner = page.getByRole('banner');
-  const toLight = banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true });
-  await expect(toLight).toBeVisible();
+  await expect(themeTrigger(page)).toBeVisible();
   await expect(page.locator(':root')).toHaveCSS('background-color', DARK_BG);
   await expect(banner).toHaveCSS('background-color', DARK_SURFACE);
   await expect(page.locator(':root')).not.toHaveAttribute('data-theme', /.+/);
 
+  await themeTrigger(page).click();
+  await expectChecked(page, 'システム');
+  await page.keyboard.press('Escape');
+
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator(':root')).toHaveCSS('background-color', LIGHT_BG);
   await expect(banner).toHaveCSS('background-color', LIGHT_SURFACE);
-  await expect(banner.getByRole('button', { name: 'ダークモードに切り替え', exact: true })).toBeVisible();
 });
 
 for (const [device, viewport] of [
   ['デスクトップ', { width: 1280, height: 800 }],
   ['モバイル', { width: 390, height: 844 }],
 ] as const) {
-  test(`${device}で右上端アイコンからダークモードを切り替え、再読み込み後も保持する`, async ({ page }) => {
+  test(`${device}で右上端のメニューからテーマを選び、再読み込み後も保持し、システムに戻せる`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ colorScheme: 'light' });
     await page.clock.setFixedTime(beforeAdmission);
     await page.goto('/');
 
     const banner = page.getByRole('banner');
+    const root = page.locator(':root');
+    const trigger = themeTrigger(page);
     await expect(banner.getByRole('note', { name: '入所日を過ぎた空き情報' })).toHaveCount(0);
-    const toggleToDark = banner.getByRole('button', { name: 'ダークモードに切り替え', exact: true });
-    await expect(toggleToDark).toBeVisible();
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     const [bannerBox, buttonBox, headingBox] = await Promise.all([
       banner.boundingBox(),
-      toggleToDark.boundingBox(),
+      trigger.boundingBox(),
       page.getByRole('heading', { level: 1 }).boundingBox(),
     ]);
     expect(bannerBox && buttonBox && headingBox).toBeTruthy();
@@ -88,22 +119,76 @@ for (const [device, viewport] of [
       expect(buttonBox!.y).toBeLessThan(headingBox!.y + headingBox!.height);
     }
 
-    await toggleToDark.click();
-    await expect(page.locator(':root')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator(':root')).toHaveCSS('background-color', DARK_BG);
+    // メニューはボタンの真下に右揃えで開き、画面からはみ出さない。
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const menu = themeMenu(page);
+    await expect(menu).toBeVisible();
+    await expectChecked(page, 'システム');
+    await expect(menu.getByRole('menuitemradio', { name: 'システム' })).toBeFocused();
+    const menuBox = (await menu.boundingBox())!;
+    expect(menuBox.y).toBeGreaterThan(buttonBox!.y + buttonBox!.height);
+    expect(Math.abs(menuBox.x + menuBox.width - (buttonBox!.x + buttonBox!.width))).toBeLessThanOrEqual(1);
+    expect(menuBox.x).toBeGreaterThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // 矢印キーと Home / End でメニュー内のフォーカスが移る。
+    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('menuitemradio', { name: 'ダーク' })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(menu.getByRole('menuitemradio', { name: 'システム' })).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(menu.getByRole('menuitemradio', { name: 'ダーク' })).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitemradio', { name: 'システム' })).toBeFocused();
+
+    // Escape で閉じてトリガーへフォーカスを戻す。
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    // 外側のクリックで閉じる。
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(menu).toHaveCount(0);
+
+    await chooseTheme(page, 'ダーク');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveCSS('background-color', DARK_BG);
     await expect(banner).toHaveCSS('background-color', DARK_SURFACE);
-    await expect(banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('find-daycare:theme'))).toBe('dark');
 
     await page.reload();
-    await expect(page.locator(':root')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator(':root')).toHaveCSS('background-color', DARK_BG);
-    await expect(banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true })).toBeVisible();
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveCSS('background-color', DARK_BG);
+    await trigger.click();
+    await expectChecked(page, 'ダーク');
+    expect((await mapAxe(page, ['[role="menu"]'])).flatMap((result) => result.violations)).toEqual([]);
+    await page.keyboard.press('Escape');
 
-    await banner.getByRole('button', { name: 'ライトモードに切り替え', exact: true }).click();
-    await expect(page.locator(':root')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator(':root')).toHaveCSS('background-color', LIGHT_BG);
+    await chooseTheme(page, 'ライト');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(root).toHaveCSS('background-color', LIGHT_BG);
     expect(await page.evaluate(() => localStorage.getItem('find-daycare:theme'))).toBe('light');
+
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(root).toHaveCSS('background-color', LIGHT_BG);
+    await trigger.click();
+    await expectChecked(page, 'ライト');
+    expect((await mapAxe(page, ['[role="menu"]'])).flatMap((result) => result.violations)).toEqual([]);
+    await page.keyboard.press('Escape');
+
+    // システムに戻すと保存値を消し、OS の配色変更に再び追従する。
+    await chooseTheme(page, 'システム');
+    await expect(root).not.toHaveAttribute('data-theme', /.+/);
+    expect(await page.evaluate(() => localStorage.getItem('find-daycare:theme'))).toBeNull();
+    await expect(root).toHaveCSS('background-color', DARK_BG);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(root).toHaveCSS('background-color', LIGHT_BG);
   });
 }
 
@@ -127,7 +212,7 @@ test('ダークモードでは地図・凡例・ポップアップ・ピンも�
   await expect.poll(() => spritePaths.some((path) => path.includes('/sprites/v4/light'))).toBe(true);
 
   // ライトからダークへ動的に切り替え、ダーク用スプライト・凡例・ポップアップ・ピンが更新されることを確かめる。
-  await page.getByRole('banner').getByRole('button', { name: 'ダークモードに切り替え', exact: true }).click();
+  await chooseTheme(page, 'ダーク');
   await expect(page.locator(':root')).toHaveAttribute('data-theme', 'dark');
   await expect.poll(() => spritePaths.some((path) => path.includes('/sprites/v4/dark'))).toBe(true);
   await expect(ready).toHaveAttribute('aria-busy', 'false');

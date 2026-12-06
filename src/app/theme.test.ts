@@ -52,6 +52,7 @@ describe('テーマ状態の解決と保存', () => {
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
     });
 
     expect(readStoredTheme()).toBeNull();
@@ -61,6 +62,12 @@ describe('テーマ状態の解決と保存', () => {
     store.set(THEME_STORAGE_KEY, 'invalid');
     expect(readStoredTheme()).toBeNull();
 
+    // システムに戻すと保存値を消す。
+    writeStoredTheme('light');
+    writeStoredTheme(null);
+    expect(store.has(THEME_STORAGE_KEY)).toBe(false);
+    expect(readStoredTheme()).toBeNull();
+
     vi.stubGlobal('localStorage', {
       getItem: () => {
         throw new Error('blocked');
@@ -68,9 +75,17 @@ describe('テーマ状態の解決と保存', () => {
       setItem: () => {
         throw new Error('blocked');
       },
+      removeItem: () => {
+        throw new Error('blocked');
+      },
     });
     expect(readStoredTheme()).toBeNull();
     expect(() => writeStoredTheme('light')).not.toThrow();
+    expect(readStoredTheme()).toBe('light');
+    // ストレージが使えなくてもシステムに戻せばメモリ上の選択を消す。
+    expect(() => writeStoredTheme(null)).not.toThrow();
+    expect(readStoredTheme()).toBeNull();
+    writeStoredTheme('light');
     expect(readStoredTheme()).toBe('light');
 
     // 後続テストへメモリ上のフォールバックを残さない。

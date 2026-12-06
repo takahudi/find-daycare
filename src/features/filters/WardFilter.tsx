@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { Ward } from '../../schema';
 import { formatWardSummary } from './ward-summary';
-import { usePopoverDismiss } from './usePopoverDismiss';
+import { usePopoverDismiss } from '../../app/usePopoverDismiss';
 import styles from './Filters.module.css';
 
 interface Props {
