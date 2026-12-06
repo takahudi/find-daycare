@@ -1,6 +1,6 @@
 .notice {
   position: sticky;
-  top: var(--mobile-bar-height, 0);
+  top: 0;
   z-index: 2;
   margin: 0 0 10px;
   padding: 8px 12px;

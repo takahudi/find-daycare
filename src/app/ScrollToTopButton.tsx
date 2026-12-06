@@ -7,10 +7,9 @@ const LIST_SCROLL_THRESHOLD = 200;
 
 interface Props {
   listRef: RefObject<HTMLElement | null>;
-  mobileView: 'list' | 'map';
 }
 
-export function ScrollToTopButton({ listRef, mobileView }: Props) {
+export function ScrollToTopButton({ listRef }: Props) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -46,13 +45,7 @@ export function ScrollToTopButton({ listRef, mobileView }: Props) {
   };
 
   return (
-    <button
-      type="button"
-      className={`${styles.button} ${mobileView === 'map' ? styles.aboveMapControls : ''}`}
-      aria-label="先頭に戻る"
-      title="先頭に戻る"
-      onClick={scrollToTop}
-    >
+    <button type="button" className={styles.button} aria-label="先頭に戻る" title="先頭に戻る" onClick={scrollToTop}>
       <svg
         className={styles.icon}
         viewBox="0 0 24 24"

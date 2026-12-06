@@ -229,24 +229,42 @@ for (const viewport of [
   });
 }
 
-test('モバイルの地図モードではタブ位置を動かさず全幅表示で凡例を収め、自宅を描画範囲の中央に置く', async ({ page, context }) => {
+type Box = { x: number; y: number; width: number; height: number };
+
+function expectNoOverlap(a: Box, b: Box, message: string) {
+  const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  expect(overlaps, message).toBe(false);
+}
+
+async function expectViewToggleFloating(page: Page, viewport: { width: number; height: number }) {
+  const toggle = (await viewToggle(page).boundingBox())!;
+  expect(Math.abs(toggle.x + toggle.width / 2 - viewport.width / 2), '表示切替が画面下部中央に浮かぶ').toBeLessThan(1);
+  expect(Math.abs(toggle.y + toggle.height - (viewport.height - 24)), '表示切替が画面下部中央に浮かぶ').toBeLessThan(1);
+  return toggle;
+}
+
+test('モバイルの地図モードでは表示切替を画面下部中央に固定したまま全幅表示で凡例を収め、自宅を描画範囲の中央に置く', async ({
+  page,
+  context,
+}) => {
+  const viewport = { width: 412, height: 915 };
   const home = { lat: 34.675, lng: 135.535 };
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: home.lat, longitude: home.lng });
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize(viewport);
   await page.goto('/');
   await page.getByRole('banner').getByRole('button', { name: '現在地', exact: true }).click();
   await waitForLocation(page);
-  const tabsBefore = (await viewToggle(page).boundingBox())!;
+  const toggleBefore = await expectViewToggleFloating(page, viewport);
 
   await viewToggle(page).getByRole('button', { name: '地図', exact: true }).click();
   await expectPinProbe(page);
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => homePinShown(page)).toBe(true);
 
-  const tabsAfter = (await viewToggle(page).boundingBox())!;
-  expect(Math.abs(tabsAfter.y - tabsBefore.y)).toBeLessThan(1);
-  expect(Math.abs(tabsAfter.height - tabsBefore.height)).toBeLessThan(1);
+  const toggleAfter = await expectViewToggleFloating(page, viewport);
+  expect(Math.abs(toggleAfter.width - toggleBefore.width)).toBeLessThan(1);
+  expect(Math.abs(toggleAfter.height - toggleBefore.height)).toBeLessThan(1);
 
   const layout = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
@@ -259,7 +277,7 @@ test('モバイルの地図モードではタブ位置を動かさず全幅表�
   const map = (await page.locator('.maplibregl-map').boundingBox())!;
   expect(map.x).toBe(0);
   expect(map.width).toBe(412);
-  expect(Math.abs(map.height - (915 - tabsAfter.height))).toBeLessThan(2);
+  expect(Math.abs(map.height - viewport.height)).toBeLessThan(2);
 
   const expectLegendInsideViewport = async () => {
     const mapBox = (await page.locator('.maplibregl-map').boundingBox())!;
@@ -271,6 +289,9 @@ test('モバイルの地図モードではタブ位置を動かさず全幅表�
     expect(legend.y + legend.height).toBeLessThanOrEqual(915);
     expect(attribution.y + attribution.height).toBeLessThanOrEqual(915 + 1);
     expect(legend.y + legend.height).toBeLessThanOrEqual(attribution.y + 1);
+    const toggle = await expectViewToggleFloating(page, viewport);
+    expect(legend.y + legend.height, '凡例が表示切替より上にある').toBeLessThanOrEqual(toggle.y);
+    expectNoOverlap(toggle, attribution, '表示切替が地図の帰属表示と重ならない');
   };
   await expectLegendInsideViewport();
 
@@ -301,13 +322,20 @@ test('モバイルの地図モードではタブ位置を動かさず全幅表�
   const pinBeforeCollapse = (await renderedPins(page)).find((pin) => pin.layer === 'home-pin')!;
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight - window.innerHeight));
   await expect(scrollToTop).toBeVisible();
-  await expect.poll(async () => Math.abs((await viewToggle(page).boundingBox())!.y)).toBeLessThan(2);
+  await expect.poll(async () => Math.abs((await page.locator('.maplibregl-map').boundingBox())!.y)).toBeLessThan(2);
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
   await expectLegendInsideViewport();
   const legendWhileCollapsed = (await page.getByRole('group', { name: '地図の凡例' }).boundingBox())!;
   const scrollToTopBox = (await scrollToTop.boundingBox())!;
-  expect(scrollToTopBox.y + scrollToTopBox.height, '先頭に戻るボタンが凡例と重ならない').toBeLessThanOrEqual(
-    legendWhileCollapsed.y,
+  expect(legendWhileCollapsed.y + legendWhileCollapsed.height, '凡例が先頭に戻るボタンより上にある').toBeLessThanOrEqual(
+    scrollToTopBox.y,
+  );
+  const toggleWhileCollapsed = await expectViewToggleFloating(page, viewport);
+  expectNoOverlap(scrollToTopBox, toggleWhileCollapsed, '先頭に戻るボタンが表示切替と重ならない');
+  expectNoOverlap(
+    scrollToTopBox,
+    (await page.locator('.maplibregl-ctrl-attrib').boundingBox())!,
+    '先頭に戻るボタンが地図の帰属表示と重ならない',
   );
   await expectHomeCentered();
   const pinWhileCollapsed = (await renderedPins(page)).find((pin) => pin.layer === 'home-pin')!;
@@ -351,7 +379,10 @@ test('モバイルの地図モードではタブ位置を動かさず全幅表�
   await expectHomeCentered();
 });
 
-test('低い画面のモバイルでもタブ位置まで手動スクロールすると地図が広がり自宅が中央に追従する', async ({ page, context }) => {
+test('低い画面のモバイルでも地図が上端に届くまで手動スクロールすると地図が広がり自宅が中央に追従する', async ({
+  page,
+  context,
+}) => {
   const home = { lat: 34.675, lng: 135.535 };
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: home.lat, longitude: home.lng });
@@ -366,9 +397,9 @@ test('低い画面のモバイルでもタブ位置まで手動スクロール�
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => homePinShown(page)).toBe(true);
 
-  const tabsBefore = (await viewToggle(page).boundingBox())!;
-  const visibleBefore = viewportHeight - (tabsBefore.y + tabsBefore.height);
-  expect(visibleBefore).toBeLessThan(350);
+  const mapBefore = (await page.locator('.maplibregl-map').boundingBox())!;
+  const visibleBefore = viewportHeight - mapBefore.y;
+  expect(visibleBefore).toBeLessThan(400);
 
   const expectHomeCentered = async () => {
     await expect
@@ -390,12 +421,12 @@ test('低い画面のモバイルでもタブ位置まで手動スクロール�
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
   await expectHomeCentered();
 
-  // タブが上端に張り付く位置までスクロールすると、地図領域が広がり先頭に戻るボタンが表示される。
+  // 地図が上端に届く位置までスクロールすると、地図領域が広がり先頭に戻るボタンが表示される。
   await page.evaluate((y) => window.scrollTo(0, y), maxScroll);
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
-  const tabsCollapsed = (await viewToggle(page).boundingBox())!;
-  expect(Math.abs(tabsCollapsed.y)).toBeLessThan(2);
-  expect(viewportHeight - tabsCollapsed.height).toBeGreaterThan(visibleBefore + 100);
+  const mapCollapsed = (await page.locator('.maplibregl-map').boundingBox())!;
+  expect(Math.abs(mapCollapsed.y)).toBeLessThan(2);
+  expect(viewportHeight - mapCollapsed.y).toBeGreaterThan(visibleBefore + 100);
   await expect(page.getByRole('button', { name: '先頭に戻る', exact: true })).toBeVisible();
   await expectHomeCentered();
 });
