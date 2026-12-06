@@ -1,12 +1,13 @@
 // 区ページ（scripts/seo/ward-page.ts が静的に生成）の表示を整える。React は読み込まない。
 import { isVacancyExpired } from '../lib/vacancy-expiry.ts';
-import { THEME_STORAGE_KEY, parseTheme } from '../app/theme-preference.ts';
+import { THEME_STORAGE_KEY, parseTheme, syncThemeColor } from '../app/theme-preference.ts';
 import '../index.css';
 import './ward-page.css';
 
 try {
   const stored = parseTheme(localStorage.getItem(THEME_STORAGE_KEY));
   if (stored) document.documentElement.dataset.theme = stored;
+  syncThemeColor(stored);
 } catch {
   // ストレージが使えない環境では端末の設定に従う。
 }
