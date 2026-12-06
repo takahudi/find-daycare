@@ -19,6 +19,10 @@
   white-space: nowrap;
 }
 
+.asOfCompact {
+  display: none;
+}
+
 .infoButton {
   flex-shrink: 0;
   width: 24px;
@@ -76,6 +80,20 @@
 
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css で揃える。 */
 @media (width <= 860px) {
+  .asOfText {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .asOfFull {
+    display: none;
+  }
+
+  .asOfCompact {
+    display: inline;
+  }
+
   .detailsPanel {
     position: static;
     width: auto;

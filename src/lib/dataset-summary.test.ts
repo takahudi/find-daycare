@@ -44,6 +44,38 @@ describe('summarizeDataset', () => {
     ]);
   });
 
+  it('全区の時点と入所月が揃えば短いラベルも1つにまとめる', () => {
+    const shared = {
+      ...data,
+      wards: data.wards.map((ward) => ({ ...ward, vacancyAsOf: '10月1日現在', vacancyFor: '11月入所用' })),
+    };
+    expect(summarizeDataset(shared).compactAsOfLabels).toEqual(['11月入所用（10/1時点）']);
+  });
+
+  it('短いラベルは入所月を先に置き、時点か入所月が違えば区の順に残す', () => {
+    const wards = [
+      { ...data.wards[0], vacancyAsOf: '10月1日現在', vacancyFor: '11月入所用' },
+      { ...data.wards[1], vacancyAsOf: '10月2日現在', vacancyFor: '11月入所用' },
+      { ...data.wards[2], vacancyAsOf: '10月1日現在', vacancyFor: '12月入所用' },
+      { ...data.wards[3], vacancyAsOf: '10月1日現在', vacancyFor: '11月入所用' },
+    ];
+    expect(summarizeDataset({ ...data, wards }).compactAsOfLabels).toEqual([
+      '11月入所用（10/1時点）',
+      '11月入所用（10/2時点）',
+      '12月入所用（10/1時点）',
+    ]);
+  });
+
+  it('短いラベルは和暦の年を省いて月日だけを残す', () => {
+    const wards = data.wards.map((ward) => ({ ...ward, vacancyAsOf: '令和8年12月1日現在', vacancyFor: '1月1日入所用' }));
+    expect(summarizeDataset({ ...data, wards }).compactAsOfLabels).toEqual(['1月1日入所用（12/1時点）']);
+  });
+
+  it('短いラベルは月日が読めない時点の「現在」を「時点」に置き換える', () => {
+    const wards = data.wards.map((ward) => ({ ...ward, vacancyAsOf: '12月上旬現在', vacancyFor: '1月入所用' }));
+    expect(summarizeDataset({ ...data, wards }).compactAsOfLabels).toEqual(['1月入所用（12月上旬時点）']);
+  });
+
   it('企業主導型は多数の時点を基本にして例外の区名と時点を添える', () => {
     const labels = ['9月1日現在', '10月1日現在', '10月1日現在', '9月1日現在', '10月1日現在', '8月1日現在'];
     const wards = data.wards.slice(0, labels.length).map((ward, index) => ({ ...ward, kigyoVacancyAsOf: labels[index] }));
