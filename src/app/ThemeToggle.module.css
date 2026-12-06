@@ -1,3 +1,8 @@
+.anchor {
+  position: relative;
+  display: flex;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -39,11 +44,73 @@
   height: 19px;
 }
 
+/* 絞り込み（1200）より上、モバイル下部の切替（1300）より下。DatasetHeading の詳細と揃える。 */
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1250;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 152px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item[aria-checked='true'] {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.item[aria-checked='true'] {
+  font-weight: 700;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.itemIcon,
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.itemLabel {
+  flex: 1;
+}
+
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css、DatasetHeading.module.css と共通。 */
 @media (width <= 860px) {
-  .button {
+  .anchor {
     grid-area: theme;
     justify-self: end;
+  }
+
+  .button {
     width: 32px;
     height: 32px;
   }
@@ -58,5 +125,18 @@
   .button {
     border-color: ButtonBorder;
     color: ButtonText;
+  }
+
+  .menu {
+    border-color: CanvasText;
+  }
+
+  .item {
+    color: ButtonText;
+  }
+
+  .item[aria-checked='true'] {
+    background: Highlight;
+    color: HighlightText;
   }
 }

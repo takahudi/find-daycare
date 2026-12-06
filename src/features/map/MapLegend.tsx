@@ -1,7 +1,7 @@
 import { useId, useState, type Ref } from 'react';
 import { useTheme, type Theme } from '../../app/theme';
 import { LICENSING_LABELS } from '../../lib/facility-labels';
-import { usePopoverDismiss } from '../filters/usePopoverDismiss';
+import { usePopoverDismiss } from '../../app/usePopoverDismiss';
 import { facilityFace, HOME_FACE } from './pin-face';
 import { PinSwatch } from './PinSwatch';
 import styles from './MapLegend.module.css';
