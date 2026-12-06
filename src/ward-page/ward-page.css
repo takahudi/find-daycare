@@ -459,6 +459,7 @@ body {
 
 .badge {
   padding: 1px 8px;
+  border: 1px solid transparent;
   border-radius: 6px;
   color: var(--on-fill);
   font-size: 0.72rem;
@@ -466,23 +467,31 @@ body {
 }
 
 .badge-nursery {
-  background: var(--nursery);
+  border-color: color-mix(in srgb, var(--nursery-ink) 32%, transparent);
+  background: var(--nursery-bg);
+  color: var(--nursery-ink);
 }
 
 .badge-kodomoen {
-  background: var(--kodomoen);
+  border-color: color-mix(in srgb, var(--kodomoen-ink) 32%, transparent);
+  background: var(--kodomoen-bg);
+  color: var(--kodomoen-ink);
 }
 
 .badge-community {
-  background: var(--community);
+  border-color: color-mix(in srgb, var(--community-ink) 32%, transparent);
+  background: var(--community-bg);
+  color: var(--community-ink);
 }
 
 .badge-kigyo {
-  background: var(--kigyo);
+  border-color: color-mix(in srgb, var(--kigyo-ink) 32%, transparent);
+  background: var(--kigyo-bg);
+  color: var(--kigyo-ink);
 }
 
 .badge-ward {
-  border: 1px solid var(--line);
+  border-color: var(--line);
   background: var(--surface);
   color: var(--ink);
 }
