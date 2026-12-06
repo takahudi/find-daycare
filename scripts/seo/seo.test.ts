@@ -8,7 +8,7 @@ import { GUIDE_LASTMOD } from './guide-content.ts';
 import { ogImageMeta } from './og-image.ts';
 import { commonVacancyFor, commonVacancyLabel, escapeHtml, jsonLdScript, renderSocialMeta } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
-import { renderTopPageHead, renderTopPageRoot, topPageMeta } from './top-page.ts';
+import { renderTopPageHead, renderTopPageNoscript, renderTopPageRoot, topPageMeta } from './top-page.ts';
 
 const data = v.parse(DatasetSchema, JSON.parse(readFileSync('src/data/facilities.json', 'utf8')));
 
@@ -95,11 +95,27 @@ describe('トップページ', () => {
     expect(head.match(/<title>/g)).toHaveLength(1);
   });
 
+  it('読み込み中は状態の案内と4枚のスケルトンを出し、区リンクを出さない', () => {
+    const root = renderTopPageRoot();
+    expect(root).toContain('<p class="visually-hidden" role="status">施設データを読み込んでいます…</p>');
+    expect(root).toContain('<div class="loading-cards" aria-hidden="true">');
+    expect(root.match(/class="loading-card"/g)).toHaveLength(4);
+    expect(root).not.toContain('loading-overview');
+    expect(root).not.toContain('区別の保育園');
+    expect(root).not.toContain('<a ');
+  });
+
+  it('JavaScript が無効な場合に全24区へのリンクを出す', () => {
+    const noscript = renderTopPageNoscript(data);
+    expect(noscript.match(/<li><a /g)).toHaveLength(24);
+    for (const ward of data.wards) expect(noscript).toContain(`href="/${ward.id}/"`);
+  });
+
   it('区ごとの施設数と空きのある施設数を出す', () => {
     const [ward] = data.wards;
     const facilities = data.facilities.filter((f) => f.ward === ward.id).slice(0, 2);
     const [open, full] = facilities;
-    const root = renderTopPageRoot(
+    const root = renderTopPageNoscript(
       withWards(
         [ward],
         [
@@ -109,14 +125,14 @@ describe('トップページ', () => {
       ),
     );
     expect(root).toContain(`<li><a href="/${ward.id}/">${ward.name}</a> 2施設（空きあり 1施設）</li>`);
-    expect(root).toContain('<p role="status">施設データを読み込んでいます…</p>');
+    expect(root).toContain('施設の空き状況を表示するには JavaScript を有効にしてください。');
     expect(root).toContain('<a href="/guide/">');
   });
 
   it('区名や時点の文字列をエスケープする', () => {
     const [ward] = data.wards;
     const facility = data.facilities.find((f) => f.ward === ward.id)!;
-    const root = renderTopPageRoot(withWards([{ ...ward, name: '<b>区', vacancyAsOf: 'a&b' }], [facility]));
+    const root = renderTopPageNoscript(withWards([{ ...ward, name: '<b>区', vacancyAsOf: 'a&b' }], [facility]));
     expect(root).toContain('&lt;b&gt;区');
     expect(root).toContain('a&amp;b');
     expect(root).not.toContain('<b>');

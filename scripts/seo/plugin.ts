@@ -9,7 +9,7 @@ import { ogImageMeta, renderOgPng, type OgImageMeta } from './og-image.ts';
 import { GUIDE_PATH } from './shared.ts';
 import { hasVacancy } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
-import { renderTopPageHead, renderTopPageRoot } from './top-page.ts';
+import { renderTopPageHead, renderTopPageNoscript, renderTopPageRoot } from './top-page.ts';
 import { renderWardPageBody, renderWardPageHead, wardPath } from './ward-page.ts';
 
 const DATA_FILE = 'src/data/facilities.json';
@@ -17,6 +17,7 @@ const DATA_FILE = 'src/data/facilities.json';
 const WARD_TEMPLATE = 'ward-page.html';
 const HEAD_MARKER = '<!-- seo:head -->';
 const ROOT_MARKER = '<!-- seo:root -->';
+const NOSCRIPT_MARKER = '<!-- seo:noscript -->';
 const BODY_MARKER = '<!-- seo:body -->';
 
 function replaceMarker(html: string, marker: string, content: string): string {
@@ -187,7 +188,11 @@ export function seoPages(): Plugin {
       handler(html, ctx) {
         if (ctx.path !== '/index.html') return html;
         const data = loadData();
-        return replaceMarker(replaceMarker(html, HEAD_MARKER, renderTopPageHead(data)), ROOT_MARKER, renderTopPageRoot(data));
+        return replaceMarker(
+          replaceMarker(replaceMarker(html, HEAD_MARKER, renderTopPageHead(data)), ROOT_MARKER, renderTopPageRoot()),
+          NOSCRIPT_MARKER,
+          renderTopPageNoscript(data),
+        );
       },
     },
     generateBundle: {

@@ -195,11 +195,6 @@ select {
   letter-spacing: 0.02em;
 }
 
-/* features/dataset/SiteTitle.module.css の .heading span を写す。 */
-.loading-topbar h1 span {
-  color: var(--accent);
-}
-
 /* app/App.module.css の .list を写す。 */
 .loading-list {
   height: 100%;
@@ -207,9 +202,109 @@ select {
   padding: 14px 20px 32px;
 }
 
-/* 読み込み中に添える概要（scripts/seo/top-page.ts）。アプリの描画で置き換わるので控えめに表示する。 */
+.loading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+  opacity: 0;
+  animation: loading-fade-in 0.2s ease-out 0.18s forwards;
+}
+
+@keyframes loading-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.loading-title,
+.loading-subtitle,
+.loading-hours,
+.loading-badges span,
+.loading-vacancies span,
+.loading-footer span {
+  height: 14px;
+  border-radius: 6px;
+  background: var(--full-bg);
+}
+
+.loading-badges,
+.loading-footer {
+  display: flex;
+  gap: 8px;
+}
+
+.loading-badges span {
+  width: 64px;
+  height: 20px;
+}
+
+.loading-title {
+  width: 75%;
+  height: 24px;
+}
+
+.loading-subtitle {
+  width: 55%;
+  height: 12px;
+}
+
+.loading-vacancies {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.loading-vacancies span {
+  height: 48px;
+  border-radius: 8px;
+}
+
+.loading-hours {
+  width: 65%;
+}
+
+.loading-footer {
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.loading-footer span {
+  width: 80px;
+  height: 24px;
+}
+
+/* features/dataset/SiteTitle.module.css の .heading span を写す。 */
+.loading-topbar h1 span {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-cards {
+    animation-duration: 0.01ms;
+  }
+}
+
+noscript > p {
+  margin: 14px 20px;
+}
+
+/* JavaScript が無効な場合に表示する概要（scripts/seo/top-page.ts）。 */
 .loading-overview {
   max-width: 720px;
+  padding: 0 20px 32px;
   color: var(--muted);
   font-size: 0.875rem;
 }
@@ -239,6 +334,11 @@ select {
     height: auto;
   }
 
+  .loading-card {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
   .loading-topbar {
     grid-template-columns: 1fr;
     padding: 8px 14px 9px;
@@ -259,5 +359,12 @@ select {
     height: auto;
     overflow: visible;
     padding: 12px 14px 24px;
+  }
+}
+
+@media (width <= 680px) {
+  .loading-cards {
+    display: flex;
+    flex-direction: column;
   }
 }
