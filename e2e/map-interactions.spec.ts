@@ -12,6 +12,7 @@ import {
 } from './map.ts';
 import { viewToggle } from './map.ts';
 import { waitForLocation } from './location.ts';
+import { expandFilters } from './filters.ts';
 import { expect, test, type Page } from '@playwright/test';
 import data from '../src/data/facilities.json' with { type: 'json' };
 import { distanceMeters } from '../src/lib/geo.ts';
@@ -320,6 +321,7 @@ test('モバイルの地図モードではタブ位置を動かさず全幅表�
   await expectHomeCentered();
 
   // 地図モードで区の選択パネルを開いてもオーバーレイで表示され、地図の高さは変わらない。
+  await expandFilters(page);
   const wardTrigger = page.getByRole('region', { name: '絞り込み' }).getByRole('button', { name: /^区 / });
   await wardTrigger.click();
   await expect(page.getByRole('group', { name: '区', exact: true })).toBeVisible();

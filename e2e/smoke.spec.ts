@@ -2,6 +2,7 @@ import { expectFacilityPinCount, renderedPins } from './map.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { viewToggle, openVisibleUnlicensedPopup, expectPinShapes, mapAxe, mapContrastSummary } from './map.ts';
 import data from '../src/data/facilities.json' with { type: 'json' };
+import { expandFilters } from './filters.ts';
 
 function parseCsp(header: string) {
   const directives = new Map<string, Set<string>>();
@@ -102,6 +103,7 @@ test('区の選択は折りたたまれ、展開して選択クリアと全区�
   const filters = page.getByRole('region', { name: '絞り込み' });
   const trigger = filters.getByRole('button', { name: /^区 / });
   const cards = page.getByRole('region', { name: '施設一覧' }).getByRole('article');
+  await expandFilters(page);
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toHaveText('区 すべて');
@@ -334,6 +336,7 @@ test('モバイルの地図タブで企業主導型のポップアップに認�
   await page.setViewportSize({ width: 390, height: 844 });
   const filters = page.getByRole('region', { name: '絞り込み' });
   const typeTrigger = filters.getByRole('button', { name: /^種別 / });
+  await expandFilters(page);
   await typeTrigger.click();
   for (const label of ['保育所', '認定こども園', '地域型保育（0〜2歳）']) {
     await page.getByRole('group', { name: '種別', exact: true }).getByRole('button', { name: label, exact: true }).click();
@@ -425,6 +428,7 @@ async function representativeScope(page: Page, facilities: TestFacility[]) {
 async function filterToRepresentativeWards(page: Page, facilities: TestFacility[]) {
   const filters = page.getByRole('region', { name: '絞り込み' });
   const trigger = filters.getByRole('button', { name: /^区 / });
+  await expandFilters(page);
   await trigger.click();
   await filters.getByRole('button', { name: '選択をクリア', exact: true }).click();
   const wards = page.getByRole('group', { name: '区', exact: true });
@@ -548,6 +552,7 @@ const accessibilityStates: {
     fullPage: true,
     setup: async (page) => {
       const typeTrigger = page.getByRole('region', { name: '絞り込み' }).getByRole('button', { name: /^種別 / });
+      await expandFilters(page);
       await typeTrigger.click();
       for (const label of ['保育所', '認定こども園', '地域型保育（0〜2歳）']) {
         await page.getByRole('group', { name: '種別', exact: true }).getByRole('button', { name: label, exact: true }).click();
@@ -567,6 +572,7 @@ const accessibilityStates: {
     fullPage: false,
     setup: async (page) => {
       const typeTrigger = page.getByRole('region', { name: '絞り込み' }).getByRole('button', { name: /^種別 / });
+      await expandFilters(page);
       await typeTrigger.click();
       for (const label of ['保育所', '認定こども園', '地域型保育（0〜2歳）']) {
         await page.getByRole('group', { name: '種別', exact: true }).getByRole('button', { name: label, exact: true }).click();

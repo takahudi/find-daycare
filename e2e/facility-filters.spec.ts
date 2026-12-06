@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import data from '../src/data/facilities.json' with { type: 'json' };
+import { expandFilters, filterDrawerToggle } from './filters.ts';
 
 const cards = (page: Page) => page.getByRole('article');
 const filters = (page: Page) => page.getByRole('region', { name: '絞り込み' });
@@ -33,6 +34,7 @@ for (const [device, viewport] of [
     await page.goto('/');
     await expect(cards(page)).toHaveCount(data.facilities.length);
 
+    await expandFilters(page);
     await search(page).fill('ヒマワリ　天満');
     const named = data.facilities.filter((f) =>
       ['ひまわり', '天満'].every((token) => f.name.includes(token) || f.kana.includes(token)),
@@ -64,6 +66,7 @@ for (const [device, viewport] of [
 
     await page.reload();
     await expect(cards(page)).toHaveCount(matching.length);
+    await expandFilters(page);
     await expect(detailTrigger(page)).toHaveText('条件 3件');
     await detailTrigger(page).click();
     for (const [group, name, pressed] of [
@@ -93,4 +96,95 @@ test('日祝・休日保育は認可施設の休日保育と企業主導型の�
   expect(matching.some((f) => f.facilityType !== 'kigyo')).toBe(true);
   await expect(cards(page)).toHaveCount(matching.length);
   await expect(detailTrigger(page)).toHaveText('条件 日祝・休日保育');
+});
+
+test('mobile: 区・種別・条件などは「絞り込み」に畳まれ、適用中の条件をチップで示して1タップで解除できる', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(cards(page)).toHaveCount(data.facilities.length);
+
+  const toggle = filterDrawerToggle(page);
+  const quickRow = [
+    filters(page).getByRole('checkbox', { name: '空きありのみ' }),
+    filters(page).getByRole('checkbox', { name: /候補のみ/ }),
+    toggle,
+  ];
+  const collapsed = [
+    search(page),
+    filters(page).getByRole('button', { name: /^区 / }),
+    filters(page).getByRole('button', { name: /^種別 / }),
+    detailTrigger(page),
+    filters(page).getByRole('checkbox', { name: '新規空きのみ' }),
+  ];
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toHaveText('絞り込み');
+  for (const control of collapsed) await expect(control).toBeHidden();
+  await expect(filters(page).getByRole('group', { name: '年齢', exact: true })).toBeVisible();
+  const rowTops = await Promise.all(
+    quickRow.map(
+      async (control) => (await control.locator('xpath=ancestor-or-self::*[self::label or self::button][1]').boundingBox())!.y,
+    ),
+  );
+  for (const top of rowTops) expect(Math.abs(top - rowTops[0]), '空きありのみ・候補のみ・絞り込みが1行に収まる').toBeLessThan(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  for (const control of collapsed) await expect(control).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  // ドロワーを閉じると開いていた選択パネルも閉じる。
+  await filters(page)
+    .getByRole('button', { name: /^種別 / })
+    .click();
+  await expect(filters(page).getByRole('group', { name: '種別', exact: true })).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(filters(page).getByRole('group', { name: '種別', exact: true })).toHaveCount(0);
+  for (const control of collapsed) await expect(control).toBeHidden();
+
+  await page.goto('/?q=保育&type=nursery&close=20:00&new=1');
+  const active = filters(page).getByRole('list', { name: '適用中の絞り込み' });
+  await expect(toggle).toHaveText(/^絞り込み4/);
+  await expect(active.getByRole('button')).toHaveText(['検索: 保育×', '種別: 保育所×', '条件: 20:00以降×', '新規空きのみ×']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await active.getByRole('button', { name: '種別の絞り込みを解除' }).click();
+  await expect.poll(() => params(page)).toEqual({ q: '保育', close: '20:00', new: '1' });
+  await expect(toggle).toHaveText(/^絞り込み3/);
+  await active.getByRole('button', { name: '施設名の検索を解除' }).click();
+  await active.getByRole('button', { name: '条件の絞り込みを解除' }).click();
+  await active.getByRole('button', { name: '新規空きのみを解除' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(active).toHaveCount(0);
+  await expect(toggle).toHaveText('絞り込み');
+  await expect(cards(page)).toHaveCount(data.facilities.length);
+
+  // 開いている間は各コントロール自体が見えるので、チップの一覧は出さない。
+  await page.goto('/?type=nursery');
+  await expect(active.getByRole('button')).toHaveText(['種別: 保育所×']);
+  await toggle.click();
+  await expect(active).toHaveCount(0);
+  await expect(filters(page).getByRole('button', { name: /^種別 / })).toHaveText('種別 保育所');
+
+  // 長い検索語でもチップは省略表示になり、横スクロールを生まない。
+  await page.goto(`/?q=${'ほいくえん'.repeat(20)}`);
+  await expect(active.getByRole('button', { name: '施設名の検索を解除' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('desktop: 「絞り込み」ボタンと適用中チップは出さず、すべてのコントロールを並べる', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?type=nursery');
+  await expect(filterDrawerToggle(page)).toBeHidden();
+  await expect(filters(page).getByRole('list', { name: '適用中の絞り込み' })).toBeHidden();
+  for (const control of [
+    search(page),
+    filters(page).getByRole('button', { name: /^区 / }),
+    filters(page).getByRole('button', { name: /^種別 / }),
+    detailTrigger(page),
+    filters(page).getByRole('checkbox', { name: '空きありのみ' }),
+    filters(page).getByRole('checkbox', { name: '新規空きのみ' }),
+  ])
+    await expect(control).toBeVisible();
 });
