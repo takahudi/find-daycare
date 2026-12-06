@@ -119,13 +119,15 @@ test('mobile: 区・種別・条件などは「絞り込み」に畳まれ、適
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(toggle).toHaveText('絞り込み');
   for (const control of collapsed) await expect(control).toBeHidden();
-  await expect(filters(page).getByRole('group', { name: '年齢', exact: true })).toBeVisible();
+  const ageGroup = filters(page).getByRole('group', { name: '年齢', exact: true });
+  await expect(ageGroup).toBeVisible();
   const rowTops = await Promise.all(
     quickRow.map(
       async (control) => (await control.locator('xpath=ancestor-or-self::*[self::label or self::button][1]').boundingBox())!.y,
     ),
   );
   for (const top of rowTops) expect(Math.abs(top - rowTops[0]), '空きありのみ・候補のみ・絞り込みが1行に収まる').toBeLessThan(2);
+  expect((await ageGroup.boundingBox())!.y, '年齢行が絞り込み行より上にある').toBeLessThan(rowTops[0]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
   await toggle.click();

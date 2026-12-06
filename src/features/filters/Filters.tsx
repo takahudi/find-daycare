@@ -71,6 +71,22 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
 
   return (
     <section className={styles.filters} aria-label="絞り込み">
+      <div className={styles.group} role="group" aria-labelledby="filter-age">
+        <span id="filter-age" className={styles.label}>
+          年齢
+        </span>
+        {AGES.map((a) => (
+          <button
+            key={a}
+            type="button"
+            className={`${styles.chip}${ages.includes(a) ? ` ${styles.on}` : ''}`}
+            aria-pressed={ages.includes(a)}
+            onClick={() => toggleAge(a)}
+          >
+            {AGE_LABELS[a]}
+          </button>
+        ))}
+      </div>
       <div className={styles.primaryRow}>
         <div className={styles.quickRow}>
           <label className={`${styles.chip} ${styles.toggleChip} ${styles.trailingChip}${onlyOpen ? ` ${styles.on}` : ''}`}>
@@ -187,22 +203,6 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
             </label>
           )}
         </div>
-      </div>
-      <div className={styles.group} role="group" aria-labelledby="filter-age">
-        <span id="filter-age" className={styles.label}>
-          年齢
-        </span>
-        {AGES.map((a) => (
-          <button
-            key={a}
-            type="button"
-            className={`${styles.chip}${ages.includes(a) ? ` ${styles.on}` : ''}`}
-            aria-pressed={ages.includes(a)}
-            onClick={() => toggleAge(a)}
-          >
-            {AGE_LABELS[a]}
-          </button>
-        ))}
       </div>
     </section>
   );
