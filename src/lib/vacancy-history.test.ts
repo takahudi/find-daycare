@@ -4,7 +4,6 @@ import {
   formatMonthFull,
   formatMonthShort,
   formatVacancyChangeBadge,
-  isNewlyOpen,
   vacancyChange,
   vacancyTrend,
   type VacancyChange,
@@ -30,7 +29,6 @@ describe('前月比', () => {
   it('前月0人から空きが出た施設を新規空きとする', () => {
     const f = facility([0, 2, 0, 0, 0, 0], [entry('2026-12', [0, 0, 0, 0, 0, 0])]);
     expect(vacancyChange(f, [])).toEqual({ kind: 'newly-open', current: 2, previous: 0, delta: 2, previousMonth: '2026-12' });
-    expect(isNewlyOpen(f, [])).toBe(true);
   });
 
   it('直近の記録月と比べて増減を判定する', () => {
@@ -52,8 +50,6 @@ describe('前月比', () => {
     expect(vacancyChange(f, [0]).kind).toBe('newly-open');
     expect(vacancyChange(f, [1])).toMatchObject({ kind: 'decreased', delta: -3 });
     expect(vacancyChange(f, []).kind).toBe('decreased');
-    expect(isNewlyOpen(f, [0])).toBe(true);
-    expect(isNewlyOpen(f, [])).toBe(false);
   });
 
   it('年齢をまたぐ共有枠は前月・今月とも1回だけ数える', () => {

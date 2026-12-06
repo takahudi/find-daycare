@@ -28,7 +28,6 @@ export function createFilterParsers(wardIds: string[]) {
     age: parseAsOrderedSelection<number>(AGES).withDefault([]),
     type: parseAsOrderedSelection(FACILITY_TYPES).withDefault([...FACILITY_TYPES]),
     open: parseAsFlag.withDefault(false),
-    new: parseAsFlag.withDefault(false),
     sort: parseAsStringLiteral(SORT_KEYS),
     q: parseAsString.withDefault(''),
     close: parseAsStringLiteral(CLOSE_TIME_FILTERS),

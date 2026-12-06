@@ -135,7 +135,8 @@
 
 /* デスクトップでは各コントロールを .primaryRow に直接並べ、モバイルでだけ行とドロワーに分ける。 */
 .quickRow,
-.collapsible {
+.collapsible,
+.dropdownRow {
   display: contents;
 }
 
@@ -425,13 +426,61 @@
     flex-basis: 100%;
   }
 
+  .popoverAnchor {
+    position: static;
+  }
+
+  /* 区・種別・条件を等幅で横一列に並べる。区のない区別ページでは2列になる。 */
+  .dropdownRow {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .dropdownRow .popoverAnchor {
+    min-width: 0;
+  }
+
+  .dropdownRow .dropdownTrigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    gap: 0 6px;
+    padding: 5px 10px 6px;
+    border-radius: 10px;
+    text-align: left;
+  }
+
+  .dropdownRow .triggerPrefix {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+
+  .dropdownRow .triggerValue {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: hidden;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dropdownRow .caret {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
   .searchInput {
     width: 100%;
     font-size: 1rem;
-  }
-
-  .popoverAnchor {
-    position: static;
   }
 
   .popoverPanel,

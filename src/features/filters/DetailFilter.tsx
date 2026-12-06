@@ -70,7 +70,7 @@ export function DetailFilter({
         aria-controls={panelId}
         onClick={onToggleOpen}
       >
-        <span className={styles.triggerPrefix}>条件</span> <span>{summary}</span>
+        <span className={styles.triggerPrefix}>条件</span> <span className={styles.triggerValue}>{summary}</span>
         <span className={styles.caret} aria-hidden="true" />
       </button>
       <div

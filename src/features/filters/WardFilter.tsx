@@ -33,7 +33,7 @@ export function WardFilter({ wards, wardIds, open, onToggleOpen, onClose, onTogg
         aria-controls={panelId}
         onClick={onToggleOpen}
       >
-        <span className={styles.triggerPrefix}>区</span> <span>{summary}</span>
+        <span className={styles.triggerPrefix}>区</span> <span className={styles.triggerValue}>{summary}</span>
         <span className={styles.caret} aria-hidden="true" />
       </button>
       <div

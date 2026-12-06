@@ -23,7 +23,6 @@ export function useFilters(initial: { wardIds: string[]; sort: SortKey }) {
     wardIds: query.ward,
     facilityTypes: query.type,
     onlyOpen: query.open,
-    onlyNewlyOpen: query.new,
     query: query.q,
     closeTime: query.close,
     hoursFlags: query.hours,
@@ -39,7 +38,6 @@ export function useFilters(initial: { wardIds: string[]; sort: SortKey }) {
     selectAllFacilityTypes: () => void setQuery({ type: [...FACILITY_TYPES] }),
     clearFacilityTypes: () => void setQuery({ type: [] }),
     setOnlyOpen: (value: boolean) => void setQuery({ open: value }),
-    setOnlyNewlyOpen: (value: boolean) => void setQuery({ new: value }),
     setQueryText: (value: string) => void setQuery({ q: value.trim() ? value : null }),
     setCloseTime: (value: CloseTimeFilter) => void setQuery((current) => ({ close: current.close === value ? null : value })),
     toggleHoursFlag: (flag: OpenHoursFlag) =>

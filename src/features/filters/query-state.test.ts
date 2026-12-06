@@ -16,7 +16,6 @@ describe('絞り込みの URL', () => {
       age: [],
       type: ['nursery', 'kodomoen', 'community', 'kigyo'],
       open: false,
-      new: false,
       sort: null,
       q: '',
       close: null,
@@ -34,7 +33,6 @@ describe('絞り込みの URL', () => {
       age: [0, 3, 5],
       type: ['nursery', 'kigyo'],
       open: true,
-      new: true,
       sort: 'name',
       q: 'ひまわり',
       close: '19:30',
@@ -50,14 +48,13 @@ describe('絞り込みの URL', () => {
       }),
     ).toBe('?age=0,5&type=nursery,kigyo');
   });
-  it('全区・全種別・年齢未指定・空きのみと新規空きのみオフ・検索語や時間・特別保育の条件なしを省略する', () => {
+  it('全区・全種別・年齢未指定・空きのみオフ・検索語や時間・特別保育の条件なしを省略する', () => {
     expect(
       serialize({
         ward: ['kita', 'abeno'],
         age: [],
         type: ['nursery', 'kodomoen', 'community', 'kigyo'],
         open: false,
-        new: false,
         sort: null,
         q: '',
         close: null,

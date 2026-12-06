@@ -40,7 +40,7 @@ export function FacilityTypeFilter({ facilityTypes, open, onToggleOpen, onClose,
         aria-controls={panelId}
         onClick={onToggleOpen}
       >
-        <span className={styles.triggerPrefix}>種別</span> <span>{summary}</span>
+        <span className={styles.triggerPrefix}>種別</span> <span className={styles.triggerValue}>{summary}</span>
         <span className={styles.caret} aria-hidden="true" />
       </button>
       <div
