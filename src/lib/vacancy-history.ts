@@ -30,10 +30,6 @@ export function vacancyChange(facility: WithHistory, ages: readonly number[]): V
   return { kind: 'unchanged', current, previous, delta: 0, previousMonth };
 }
 
-/** 前月は空きがなく、今月は空きがある */
-export const isNewlyOpen = (facility: WithHistory, ages: readonly number[]) =>
-  vacancyChange(facility, ages).kind === 'newly-open';
-
 /** 記録月から今月までの空き人数を古い月から並べる。記録がなければ空 */
 export function vacancyTrend(facility: WithHistory, ages: readonly number[], currentMonth: string): VacancyTrendPoint[] {
   if (facility.vacancyHistory.length === 0) return [];

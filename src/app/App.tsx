@@ -48,23 +48,10 @@ export default function App({ data }: { data: Dataset }) {
   const { wardNames } = summary;
   const { home, setHome, clearHome } = useHome();
   const filters = useFilters({ wardIds: data.wards.map((w) => w.id), sort: home ? 'distance' : 'vacancy' });
-  const {
-    ages,
-    wardIds,
-    facilityTypes,
-    onlyOpen,
-    onlyNewlyOpen,
-    query,
-    closeTime,
-    hoursFlags,
-    services,
-    sort,
-    setSort,
-    followDefaultSort,
-  } = filters;
+  const { ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, setSort, followDefaultSort } =
+    filters;
   const admissionMonths = new Map(data.wards.map((ward) => [ward.id, ward.admissionDate.slice(0, 7)]));
   const currentMonthOf = (facility: Facility) => admissionMonths.get(facility.ward) ?? '';
-  const hasVacancyHistory = data.facilities.some((facility) => facility.vacancyHistory.length > 0);
   const facilityIds = data.facilities.map((facility) => facility.id);
   const shortlist = useShortlist(facilityIds);
   const { displayIds } = shortlist;
@@ -122,7 +109,6 @@ export default function App({ data }: { data: Dataset }) {
           wardIds,
           facilityTypes,
           onlyOpen,
-          onlyNewlyOpen,
           query,
           closeTime,
           hoursFlags,
@@ -132,21 +118,7 @@ export default function App({ data }: { data: Dataset }) {
         },
         home,
       ),
-    [
-      data.facilities,
-      ages,
-      wardIds,
-      facilityTypes,
-      onlyOpen,
-      onlyNewlyOpen,
-      query,
-      closeTime,
-      hoursFlags,
-      services,
-      sort,
-      displayIds,
-      home,
-    ],
+    [data.facilities, ages, wardIds, facilityTypes, onlyOpen, query, closeTime, hoursFlags, services, sort, displayIds, home],
   );
 
   const { selectedId, setSelectedId } = useSelectedFacility(facilityIds, visible);
@@ -261,7 +233,7 @@ export default function App({ data }: { data: Dataset }) {
         </div>
       </header>
 
-      <Filters wards={data.wards} state={filters} shortlist={shortlist} hasVacancyHistory={hasVacancyHistory} />
+      <Filters wards={data.wards} state={filters} shortlist={shortlist} />
 
       <nav ref={isMobile ? setBottomObstacle : undefined} className={styles.mobileTabs} aria-label="表示切替">
         <button

@@ -11,7 +11,7 @@ import {
 import { formatFacilityTypeSummary } from './facility-type-summary';
 import { formatWardSummary } from './ward-summary';
 
-export type ActiveFilterKind = 'query' | 'ward' | 'type' | 'detail' | 'newlyOpen';
+export type ActiveFilterKind = 'query' | 'ward' | 'type' | 'detail';
 
 export interface ActiveFilterItem {
   kind: ActiveFilterKind;
@@ -44,8 +44,6 @@ interface CollapsibleFilterState extends DetailSelection {
   wards: readonly Pick<Ward, 'id' | 'name'>[];
   wardIds: readonly string[];
   facilityTypes: readonly FacilityType[];
-  hasVacancyHistory: boolean;
-  onlyNewlyOpen: boolean;
 }
 
 /** モバイルで「絞り込み」に畳まれる条件のうち、既定値から外れているものを表示順に返す。 */
@@ -76,9 +74,6 @@ export function getActiveCollapsibleFilters(state: CollapsibleFilterState): Acti
       label: `条件: ${formatDetailSummary(detailLabels)}`,
       clearLabel: '条件の絞り込みを解除',
     });
-  }
-  if (state.hasVacancyHistory && state.onlyNewlyOpen) {
-    items.push({ kind: 'newlyOpen', label: '新規空きのみ', clearLabel: '新規空きのみを解除' });
   }
   return items;
 }

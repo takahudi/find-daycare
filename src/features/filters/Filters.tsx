@@ -13,17 +13,14 @@ interface Props {
   wards: Ward[];
   state: ReturnType<typeof useFilters>;
   shortlist: Shortlist;
-  /** 前月の記録がある施設があるときだけ「新規空きのみ」を出す */
-  hasVacancyHistory: boolean;
 }
 
-export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
+export function Filters({ wards, state, shortlist }: Props) {
   const {
     ages,
     wardIds,
     facilityTypes,
     onlyOpen,
-    onlyNewlyOpen,
     toggleWard,
     selectAllWards,
     clearWards,
@@ -32,7 +29,6 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
     selectAllFacilityTypes,
     clearFacilityTypes,
     setOnlyOpen,
-    setOnlyNewlyOpen,
     query,
     closeTime,
     hoursFlags,
@@ -58,15 +54,12 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
     closeTime,
     hoursFlags,
     services,
-    hasVacancyHistory,
-    onlyNewlyOpen,
   });
   const clearFilter: Record<ActiveFilterKind, () => void> = {
     query: () => setQueryText(''),
     ward: selectAllWards,
     type: selectAllFacilityTypes,
     detail: clearDetailFilters,
-    newlyOpen: () => setOnlyNewlyOpen(false),
   };
 
   return (
@@ -152,52 +145,41 @@ export function Filters({ wards, state, shortlist, hasVacancyHistory }: Props) {
               </button>
             )}
           </div>
-          {wards.length > 1 && (
-            <WardFilter
-              wards={wards}
-              wardIds={wardIds}
-              open={openPanel === 'ward'}
-              onToggleOpen={() => setOpenPanel((current) => (current === 'ward' ? null : 'ward'))}
-              onClose={() => setOpenPanel((current) => (current === 'ward' ? null : current))}
-              onToggle={toggleWard}
-              onSelectAll={selectAllWards}
-              onClearAll={clearWards}
-            />
-          )}
-          <FacilityTypeFilter
-            facilityTypes={facilityTypes}
-            open={openPanel === 'type'}
-            onToggleOpen={() => setOpenPanel((current) => (current === 'type' ? null : 'type'))}
-            onClose={() => setOpenPanel((current) => (current === 'type' ? null : current))}
-            onToggle={toggleFacilityType}
-            onSelectAll={selectAllFacilityTypes}
-            onClearAll={clearFacilityTypes}
-          />
-          <DetailFilter
-            closeTime={closeTime}
-            hoursFlags={hoursFlags}
-            services={services}
-            open={openPanel === 'detail'}
-            onToggleOpen={() => setOpenPanel((current) => (current === 'detail' ? null : 'detail'))}
-            onClose={() => setOpenPanel((current) => (current === 'detail' ? null : current))}
-            onSelectCloseTime={setCloseTime}
-            onToggleHoursFlag={toggleHoursFlag}
-            onToggleService={toggleService}
-            onClearAll={clearDetailFilters}
-          />
-          {hasVacancyHistory && (
-            <label
-              className={`${styles.chip} ${styles.toggleChip} ${styles.trailingChip}${onlyNewlyOpen ? ` ${styles.on}` : ''}`}
-            >
-              <input
-                type="checkbox"
-                className={styles.toggleInput}
-                checked={onlyNewlyOpen}
-                onChange={(e) => setOnlyNewlyOpen(e.target.checked)}
+          <div className={styles.dropdownRow}>
+            {wards.length > 1 && (
+              <WardFilter
+                wards={wards}
+                wardIds={wardIds}
+                open={openPanel === 'ward'}
+                onToggleOpen={() => setOpenPanel((current) => (current === 'ward' ? null : 'ward'))}
+                onClose={() => setOpenPanel((current) => (current === 'ward' ? null : current))}
+                onToggle={toggleWard}
+                onSelectAll={selectAllWards}
+                onClearAll={clearWards}
               />
-              新規空きのみ
-            </label>
-          )}
+            )}
+            <FacilityTypeFilter
+              facilityTypes={facilityTypes}
+              open={openPanel === 'type'}
+              onToggleOpen={() => setOpenPanel((current) => (current === 'type' ? null : 'type'))}
+              onClose={() => setOpenPanel((current) => (current === 'type' ? null : current))}
+              onToggle={toggleFacilityType}
+              onSelectAll={selectAllFacilityTypes}
+              onClearAll={clearFacilityTypes}
+            />
+            <DetailFilter
+              closeTime={closeTime}
+              hoursFlags={hoursFlags}
+              services={services}
+              open={openPanel === 'detail'}
+              onToggleOpen={() => setOpenPanel((current) => (current === 'detail' ? null : 'detail'))}
+              onClose={() => setOpenPanel((current) => (current === 'detail' ? null : current))}
+              onSelectCloseTime={setCloseTime}
+              onToggleHoursFlag={toggleHoursFlag}
+              onToggleService={toggleService}
+              onClearAll={clearDetailFilters}
+            />
+          </div>
         </div>
       </div>
     </section>

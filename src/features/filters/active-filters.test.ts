@@ -16,8 +16,6 @@ const defaults = {
   closeTime: null,
   hoursFlags: [],
   services: [],
-  hasVacancyHistory: true,
-  onlyNewlyOpen: false,
 };
 
 describe('モバイルで畳まれる適用中の絞り込み', () => {
@@ -37,14 +35,12 @@ describe('モバイルで畳まれる適用中の絞り込み', () => {
         wardIds: ['kita'],
         facilityTypes: ['nursery'],
         closeTime: '20:00',
-        onlyNewlyOpen: true,
       }),
     ).toEqual([
       { kind: 'query', label: '検索: さくら', clearLabel: '施設名の検索を解除' },
       { kind: 'ward', label: '区: 北区', clearLabel: '区の絞り込みを解除' },
       { kind: 'type', label: '種別: 保育所', clearLabel: '種別の絞り込みを解除' },
       { kind: 'detail', label: '条件: 20:00以降', clearLabel: '条件の絞り込みを解除' },
-      { kind: 'newlyOpen', label: '新規空きのみ', clearLabel: '新規空きのみを解除' },
     ]);
   });
 
@@ -60,9 +56,5 @@ describe('モバイルで畳まれる適用中の絞り込み', () => {
   it('詳細条件が複数なら件数で示す', () => {
     const [item] = getActiveCollapsibleFilters({ ...defaults, hoursFlags: ['saturday'], services: ['extended', 'sick'] });
     expect(item.label).toBe('条件: 3件');
-  });
-
-  it('前月の記録がなければ新規空きのみを適用中に含めない', () => {
-    expect(getActiveCollapsibleFilters({ ...defaults, hasVacancyHistory: false, onlyNewlyOpen: true })).toEqual([]);
   });
 });
