@@ -1,5 +1,5 @@
 import type { Facility, Source, Ward } from '../../src/schema.ts';
-import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
+import { facilityTypeBadges, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
 import { AGES } from '../../src/lib/vacancy.ts';
 import { escapeHtml } from './site.ts';
 
@@ -27,13 +27,13 @@ export function formatHours(hours: NonNullable<Facility['hours']>): string {
 }
 
 export function renderBadges(f: Facility, options?: { includeWard?: boolean }): string {
-  const typeLabel = FACILITY_TYPE_LABELS[f.facilityType].label;
+  const { primaryLabel, detailLabel } = facilityTypeBadges(f.facilityType, f.detailType);
   const badges = [
     options?.includeWard && `<li class="badge badge-ward">${escapeHtml(f.wardName)}</li>`,
-    `<li class="badge badge-${f.facilityType}">${escapeHtml(typeLabel)}</li>`,
+    `<li class="badge badge-${f.facilityType}">${escapeHtml(primaryLabel)}</li>`,
     f.licensing === 'unlicensed' && `<li class="badge badge-unlicensed">${LICENSING_LABELS[f.licensing]}</li>`,
     f.ownership && `<li class="badge badge-plain">${escapeHtml(f.ownership)}</li>`,
-    f.detailType && f.detailType !== typeLabel && `<li class="badge badge-plain">${escapeHtml(f.detailType)}</li>`,
+    detailLabel && `<li class="badge badge-plain">${escapeHtml(detailLabel)}</li>`,
   ].filter(Boolean);
   return `<ul class="badges" aria-label="分類">${badges.join('')}</ul>`;
 }

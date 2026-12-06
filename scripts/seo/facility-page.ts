@@ -1,5 +1,5 @@
 import type { Dataset, Facility, VacancyHistoryEntry, Ward } from '../../src/schema.ts';
-import { FACILITY_TYPE_LABELS, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
+import { FACILITY_TYPE_LABELS, facilityTypeBadges, LICENSING_LABELS } from '../../src/lib/facility-labels.ts';
 import { distanceMeters, formatDistance, walkMinutes } from '../../src/lib/geo.ts';
 import { AGES, vacancyCount } from '../../src/lib/vacancy.ts';
 import { vacancyExpiryMessage } from '../../src/lib/vacancy-expiry.ts';
@@ -66,7 +66,7 @@ export function facilityPageMeta(facility: Facility, ward: Ward) {
   const description =
     `大阪市${ward.name}の${typeLabel}「${facility.name}」の0〜5歳クラス別空き人数（${status}、${asOf}）。` +
     '定員・開園時間・住所・電話や近くの空きがある施設も掲載。';
-  return { total, typeLabel, title, description, url: SITE_ORIGIN + facilityPath(facility) };
+  return { total, title, description, url: SITE_ORIGIN + facilityPath(facility) };
 }
 
 export function renderFacilityPageHead(facility: Facility, ward: Ward, ogImage: OgImageMeta): string {
@@ -201,14 +201,14 @@ export function renderFacilityPageBody(
   ward: Ward,
   openFacilities?: readonly Facility[],
 ): string {
-  const { total, typeLabel } = facilityPageMeta(facility, ward);
+  const { total } = facilityPageMeta(facility, ward);
   const isKigyo = facility.facilityType === 'kigyo';
   const name = escapeHtml(facility.name);
   const wardName = escapeHtml(ward.name);
   // 企業主導型保育事業所には入所月がないため、区の入所日による期限切れ警告は出さない
   const expiry = isKigyo ? null : vacancyExpiryMessage([ward], 1);
-  const typeText =
-    facility.detailType && facility.detailType !== typeLabel ? `${typeLabel}（${facility.detailType}）` : typeLabel;
+  const { primaryLabel, detailLabel } = facilityTypeBadges(facility.facilityType, facility.detailType);
+  const typeText = detailLabel ? `${primaryLabel}（${detailLabel}）` : primaryLabel;
   const licensingText = facility.ownership
     ? `${LICENSING_LABELS[facility.licensing]}・${facility.ownership}`
     : LICENSING_LABELS[facility.licensing];
