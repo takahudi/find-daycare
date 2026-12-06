@@ -10,6 +10,7 @@ import {
   type OpenHoursFlag,
   type ServiceFilter,
 } from '../../lib/facility-filters';
+import { detailFilterLabels, formatDetailSummary } from './active-filters';
 import { usePopoverDismiss } from './usePopoverDismiss';
 import styles from './Filters.module.css';
 
@@ -43,13 +44,9 @@ export function DetailFilter({
   const hoursHeadingId = useId();
   const servicesHeadingId = useId();
 
-  const selectedLabels = [
-    ...(closeTime ? [CLOSE_TIME_FILTER_DEFINITIONS[closeTime].label] : []),
-    ...hoursFlags.map((flag) => OPEN_HOURS_FLAG_DEFINITIONS[flag].label),
-    ...services.map((service) => SERVICE_FILTER_DEFINITIONS[service].label),
-  ];
+  const selectedLabels = detailFilterLabels({ closeTime, hoursFlags, services });
   const count = selectedLabels.length;
-  const summary = count === 0 ? '指定なし' : count === 1 ? selectedLabels[0] : `${count}件`;
+  const summary = formatDetailSummary(selectedLabels);
 
   const chip = (selected: boolean, label: string, onClick: () => void) => (
     <button

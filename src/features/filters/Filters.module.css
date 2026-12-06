@@ -140,6 +140,65 @@
   transform: translateY(2px) rotate(-135deg);
 }
 
+/* デスクトップでは各コントロールを .primaryRow に直接並べ、モバイルでだけ行とドロワーに分ける。 */
+.quickRow,
+.collapsible {
+  display: contents;
+}
+
+.drawerToggle,
+.activeSummary {
+  display: none;
+}
+
+/* DOM はモバイルの表示順。デスクトップでは従来どおり検索・区・種別・条件の後ろに並べる。 */
+.trailingChip {
+  order: 1;
+}
+
+.shortlistChip {
+  order: 2;
+}
+
+.countBadge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.74rem;
+  line-height: 18px;
+  text-align: center;
+}
+
+.activeSummary {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activeSummary > li {
+  max-width: 100%;
+}
+
+.activeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding-block: 2px;
+  font-size: 0.8rem;
+}
+
+.activeChipLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .popoverPanel {
   position: absolute;
   top: calc(100% + 8px);
@@ -305,6 +364,50 @@
     z-index: 1200;
     padding: 8px 14px;
     gap: 7px;
+  }
+
+  .primaryRow {
+    min-width: 0;
+  }
+
+  .quickRow,
+  .activeSummary {
+    display: flex;
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .quickRow {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quickRow > * {
+    flex: none;
+  }
+
+  .trailingChip,
+  .shortlistChip {
+    order: 0;
+  }
+
+  .drawerToggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .collapsible {
+    display: none;
+  }
+
+  .collapsibleOpen {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
   }
 
   .search {

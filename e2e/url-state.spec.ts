@@ -2,6 +2,7 @@ import { expectFacilityPinCount, expectSelectedPinCount, pinCentre } from './map
 import { viewToggle } from './map.ts';
 import { expect, test, type Page } from '@playwright/test';
 import data from '../src/data/facilities.json' with { type: 'json' };
+import { expandFilters } from './filters.ts';
 
 const cards = (page: Page) => page.getByRole('article');
 const selected = (page: Page) => page.locator('article[aria-current="true"]');
@@ -56,10 +57,11 @@ for (const [device, viewport] of [
         .filter((ward) => ['kita', 'abeno'].includes(ward.id))
         .map((ward) => ward.name)
         .join('・');
-      await expect(wardTrigger(restored)).toHaveText(`区 ${expectedWardSummary}`);
-      await expect(typeTrigger(restored)).toHaveText('種別 保育所・企業主導型');
       await expect(selected(restored)).toHaveAttribute('data-facility-id', id!);
       await expect(selected(restored)).toBeInViewport({ ratio: 0.99 });
+      await expandFilters(restored);
+      await expect(wardTrigger(restored)).toHaveText(`区 ${expectedWardSummary}`);
+      await expect(typeTrigger(restored)).toHaveText('種別 保育所・企業主導型');
       await wardTrigger(restored).click();
       for (const ward of data.wards)
         await expect(
