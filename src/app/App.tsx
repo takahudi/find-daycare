@@ -15,29 +15,39 @@ import { Filters } from '../features/filters/Filters';
 import { useHome, type HomeChoice } from '../features/home/useHome';
 import { HomeForm } from '../features/home/HomeForm';
 import { MapLegend } from '../features/map/MapLegend';
+import { MapFallback } from '../features/map/MapFallback';
+import { createMapLoader } from '../features/map/map-loader';
 import { ShortlistBar } from '../features/shortlist/ShortlistBar';
 import { useShortlist } from '../features/shortlist/useShortlist';
+import { ErrorBoundary } from './ErrorBoundary';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { ThemeToggle } from './ThemeToggle';
 import styles from './App.module.css';
 
 type MapViewComponent = typeof import('../features/map/MapView').MapView;
 
-let loadedMapView: MapViewComponent | null = null;
-let mapViewPromise: Promise<MapViewComponent> | null = null;
+type MapLoadState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; MapView: MapViewComponent }
+  | { status: 'error' };
 
-function loadMapView(): Promise<MapViewComponent> {
-  if (!mapViewPromise) {
-    mapViewPromise = import('../features/map/MapView').then((module) => {
-      loadedMapView = module.MapView;
-      return loadedMapView;
-    });
-  }
-  return mapViewPromise;
-}
+const mapViewLoader = createMapLoader(() => import('../features/map/MapView').then((module) => module.MapView));
 
 if (!window.matchMedia('(max-width: 860px)').matches) {
-  void loadMapView();
+  mapViewLoader.preload();
+}
+
+const activateMap = (state: MapLoadState): MapLoadState => (state.status === 'idle' ? { status: 'loading' } : state);
+
+function renderMapRenderError({ reset }: { reset: () => void }) {
+  return <MapFallback reason="render-error" onRetry={reset} />;
+}
+
+function initialMapState(): MapLoadState {
+  if (window.matchMedia('(max-width: 860px)').matches) return { status: 'idle' };
+  const loaded = mapViewLoader.getLoaded();
+  return loaded ? { status: 'ready', MapView: loaded } : { status: 'loading' };
 }
 
 export default function App({ data }: { data: Dataset }) {
@@ -58,14 +68,15 @@ export default function App({ data }: { data: Dataset }) {
   const [mobileTab, setMobileTab] = useState<'list' | 'map'>('list');
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 860px)').matches);
-  const [mapActivated, setMapActivated] = useState(() => !window.matchMedia('(max-width: 860px)').matches);
+  const [mapState, setMapState] = useState(initialMapState);
+  const retryMapLoad = () => setMapState({ status: 'loading' });
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const switchMobileView = (next: 'list' | 'map') => {
     setMobileTab(next);
     if (next === 'list') {
       startTransition(() => setMobileView('list'));
     } else {
-      setMapActivated(true);
+      setMapState(activateMap);
       setMobileView('map');
     }
   };
@@ -77,28 +88,34 @@ export default function App({ data }: { data: Dataset }) {
     bottomObstacleRef.current = element;
   };
   const pinnedRef = useRef<HTMLElement>(null);
-  const [MapView, setMapView] = useState<MapViewComponent | null>(() => (mapActivated ? loadedMapView : null));
   useEffect(() => {
     const media = window.matchMedia('(max-width: 860px)');
     const onChange = () => {
       setIsMobile(media.matches);
-      if (!media.matches) setMapActivated(true);
+      if (!media.matches) setMapState(activateMap);
     };
     media.addEventListener('change', onChange);
     // 初回描画から購読までの間に幅が変わると change を取りこぼすため、購読時点の値に合わせる
     onChange();
     return () => media.removeEventListener('change', onChange);
   }, []);
+  const mapStatus = mapState.status;
+  const MapView = mapState.status === 'ready' ? mapState.MapView : null;
   useEffect(() => {
-    if (!mapActivated || MapView) return undefined;
+    if (mapStatus !== 'loading') return undefined;
     let active = true;
-    void loadMapView().then((component) => {
-      if (active) setMapView(() => component);
-    });
+    mapViewLoader.load().then(
+      (component) => {
+        if (active) setMapState({ status: 'ready', MapView: component });
+      },
+      () => {
+        if (active) setMapState({ status: 'error' });
+      },
+    );
     return () => {
       active = false;
     };
-  }, [mapActivated, MapView]);
+  }, [mapStatus]);
 
   const { visible, distanceOf, vacancyOf } = useMemo(
     () =>
@@ -329,25 +346,31 @@ export default function App({ data }: { data: Dataset }) {
         </div>
 
         <section ref={mapPaneRef} className={styles.mapPane} aria-label="地図">
-          {MapView && (
-            <MapView
-              facilities={visible}
-              allFacilities={data.facilities}
-              vacancyOf={vacancyOf}
-              vacancyExpiredOf={vacancyExpiredOf}
-              distanceOf={distanceOf}
-              ages={ages}
-              home={home}
-              selectedId={selectedId}
-              mapShown={mobileView === 'map'}
-              bottomObstacleRef={bottomObstacleRef}
-              isShortlisted={shortlist.isShortlisted}
-              onSelect={(id) => select(id, 'map')}
-              onDeselect={deselect}
-              onToggleShortlist={shortlist.toggle}
-            />
+          {mapState.status === 'error' ? (
+            <MapFallback reason="chunk-load" onRetry={retryMapLoad} />
+          ) : (
+            <ErrorBoundary fallback={renderMapRenderError}>
+              {MapView && (
+                <MapView
+                  facilities={visible}
+                  allFacilities={data.facilities}
+                  vacancyOf={vacancyOf}
+                  vacancyExpiredOf={vacancyExpiredOf}
+                  distanceOf={distanceOf}
+                  ages={ages}
+                  home={home}
+                  selectedId={selectedId}
+                  mapShown={mobileView === 'map'}
+                  bottomObstacleRef={bottomObstacleRef}
+                  isShortlisted={shortlist.isShortlisted}
+                  onSelect={(id) => select(id, 'map')}
+                  onDeselect={deselect}
+                  onToggleShortlist={shortlist.toggle}
+                />
+              )}
+              <MapLegend ref={isMobile ? undefined : setBottomObstacle} hasHome={!!home} isMobile={isMobile} />
+            </ErrorBoundary>
           )}
-          <MapLegend ref={isMobile ? undefined : setBottomObstacle} hasHome={!!home} isMobile={isMobile} />
         </section>
       </main>
     </div>

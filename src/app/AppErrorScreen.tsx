@@ -1,0 +1,27 @@
+import { SiteTitle } from '../features/dataset/SiteTitle';
+import { ThemeToggle } from './ThemeToggle';
+import styles from './App.module.css';
+
+export default function AppErrorScreen({ error }: { error: Error }) {
+  return (
+    <div className={styles.app}>
+      <header className={styles.topbar}>
+        <div className={styles.topbarHeading}>
+          <SiteTitle area="大阪市" />
+        </div>
+        <div className={styles.topbarActions}>
+          <ThemeToggle />
+        </div>
+      </header>
+      <main className={styles.list}>
+        <div role="alert">
+          <p>画面を表示できませんでした。</p>
+          <p>{error.message}</p>
+        </div>
+        <button type="button" className="link-button" onClick={() => location.reload()}>
+          再読み込み
+        </button>
+      </main>
+    </div>
+  );
+}

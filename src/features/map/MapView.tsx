@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import MapGL, { AttributionControl, NavigationControl } from 'react-map-gl/maplibre';
+import MapGL, { AttributionControl, NavigationControl, type MapRef } from 'react-map-gl/maplibre';
 import { useTheme, type Theme } from '../../app/theme';
 import type { Facility, Home } from '../../schema';
 import { formatDistance } from '../../lib/geo';
@@ -16,6 +16,8 @@ import { HomeControl } from './HomeControl';
 import { FacilityPopup } from './FacilityPopup';
 import { boundsFor } from './map-bounds';
 import { createMapStyle } from './map-style';
+import { createMapErrorTracker, isWebGLSupported, type MapFailureReason } from './map-error';
+import { MapFallback } from './MapFallback';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import styles from './MapView.module.css';
 import { PinOverlay } from './PinOverlay';
@@ -74,9 +76,21 @@ export function MapView({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(true);
   const popupRef = useRef<maplibregl.Popup>(null);
+  const mapRef = useRef<MapRef>(null);
+  const [errorTracker] = useState(createMapErrorTracker);
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<MapFailureReason | null>(() => (isWebGLSupported() ? null : 'webgl-unsupported'));
   useLayoutEffect(() => {
-    mapContainerRef.current?.setAttribute('aria-busy', String(busyRef.current));
-  }, []);
+    mapContainerRef.current?.setAttribute('aria-busy', String(failure === null && busyRef.current));
+    // 案内を重ねている間は、覆われた地図の操作部品にフォーカスや読み上げが届かないようにする。
+    mapRef.current?.getContainer().toggleAttribute('inert', failure !== null);
+  }, [failure]);
+  const retry = () => {
+    errorTracker.reset();
+    busyRef.current = true;
+    setAttempt((value) => value + 1);
+    setFailure(isWebGLSupported() ? null : 'webgl-unsupported');
+  };
   const selected = facilities.find((facility) => facility.id === selectedId);
   const [closedId, setClosedId] = useState<string | null>(null);
   const [previousSelectedId, setPreviousSelectedId] = useState(selectedId);
@@ -96,94 +110,116 @@ export function MapView({
       <p id={hintId} className="visually-hidden">
         地図のピンはクリックかタップで選べます。キーボードや読み上げでは、表示切替でリストを開き、施設一覧から施設を選んでください。
       </p>
-      <MapGL
-        locale={{ 'Map.Title': '地図' }}
-        onMoveStart={() => {
-          busyRef.current = true;
-          mapContainerRef.current?.setAttribute('aria-busy', 'true');
-        }}
-        onIdle={() => {
-          busyRef.current = false;
-          mapContainerRef.current?.setAttribute('aria-busy', 'false');
-        }}
-        mapLib={maplibregl}
-        mapStyle={mapStyleFor(theme)}
-        initialViewState={{ bounds: initialBounds }}
-        transformRequest={transformRequest}
-        maxZoom={17}
-        trackResize={false}
-        scrollZoom
-        localIdeographFontFamily="sans-serif"
-        attributionControl={false}
-        dragRotate={false}
-        touchPitch={false}
-      >
-        <MapController
-          facilities={facilities}
-          home={home}
-          selectedId={selectedId}
-          initialBounds={initialBounds}
-          popupRef={popupRef}
-          popupOpen={popupOpen}
-          mapShown={mapShown}
-          bottomObstacleRef={bottomObstacleRef}
-        />
-        <NavigationControl position="top-left" showCompass={false} />
-        {home && <HomeControl home={home} facilities={facilities} bottomObstacleRef={bottomObstacleRef} />}
-        <AttributionControl compact={false} />
-        <PinOverlay
-          hintId={hintId}
-          theme={theme}
-          facilities={facilities}
-          allFacilities={allFacilities}
-          vacancyOf={vacancyOf}
-          selectedId={selectedId}
-          home={home}
-          onSelect={selectMarker}
-          onDeselect={onDeselect}
-        />
-        {selected && popupOpen && (
-          <FacilityPopup
-            key={selected.id}
+      {failure === 'webgl-unsupported' ? (
+        <MapFallback reason={failure} onRetry={retry} />
+      ) : (
+        <MapGL
+          key={attempt}
+          ref={mapRef}
+          locale={{ 'Map.Title': '地図' }}
+          onMoveStart={() => {
+            busyRef.current = true;
+            mapContainerRef.current?.setAttribute('aria-busy', 'true');
+          }}
+          onIdle={() => {
+            busyRef.current = false;
+            mapContainerRef.current?.setAttribute('aria-busy', 'false');
+          }}
+          onLoad={(event) => {
+            // 復元は同じキャンバスで起こるため、地図は外さず上に案内を重ねる。
+            event.target.on('webglcontextlost', () => setFailure('webgl-context-lost'));
+            event.target.on('webglcontextrestored', () =>
+              setFailure((current) => (current === 'webgl-context-lost' ? null : current)),
+            );
+          }}
+          onError={(event) => {
+            console.error(event.error);
+            const reason = errorTracker.recordError(event);
+            if (reason) setFailure(reason);
+          }}
+          onSourceData={(event) => {
+            if (event.tile) errorTracker.recordSourceLoaded(event.sourceId);
+          }}
+          mapLib={maplibregl}
+          mapStyle={mapStyleFor(theme)}
+          initialViewState={{ bounds: initialBounds }}
+          transformRequest={transformRequest}
+          maxZoom={17}
+          trackResize={false}
+          scrollZoom
+          localIdeographFontFamily="sans-serif"
+          attributionControl={false}
+          dragRotate={false}
+          touchPitch={false}
+        >
+          <MapController
+            facilities={facilities}
+            home={home}
+            selectedId={selectedId}
+            initialBounds={initialBounds}
             popupRef={popupRef}
-            longitude={selected.lng}
-            latitude={selected.lat}
-            onClose={() => setClosedId(selected.id)}
-          >
-            <div role="group" aria-label="施設の詳細">
-              <strong>{selected.name}</strong>
-              <div className={styles.popupMeta}>
-                {selected.wardName} ・ {FACILITY_TYPE_LABELS[selected.facilityType].label}
-                {selected.licensing === 'unlicensed' && ` ・ ${LICENSING_LABELS[selected.licensing]}`}
-                {distance !== null && ` ・ 自宅から${formatDistance(distance)}`}
+            popupOpen={popupOpen}
+            mapShown={mapShown}
+            bottomObstacleRef={bottomObstacleRef}
+          />
+          <NavigationControl position="top-left" showCompass={false} />
+          {home && <HomeControl home={home} facilities={facilities} bottomObstacleRef={bottomObstacleRef} />}
+          <AttributionControl compact={false} />
+          <PinOverlay
+            hintId={hintId}
+            theme={theme}
+            facilities={facilities}
+            allFacilities={allFacilities}
+            vacancyOf={vacancyOf}
+            selectedId={selectedId}
+            home={home}
+            onSelect={selectMarker}
+            onDeselect={onDeselect}
+          />
+          {selected && popupOpen && (
+            <FacilityPopup
+              key={selected.id}
+              popupRef={popupRef}
+              longitude={selected.lng}
+              latitude={selected.lat}
+              onClose={() => setClosedId(selected.id)}
+            >
+              <div role="group" aria-label="施設の詳細">
+                <strong>{selected.name}</strong>
+                <div className={styles.popupMeta}>
+                  {selected.wardName} ・ {FACILITY_TYPE_LABELS[selected.facilityType].label}
+                  {selected.licensing === 'unlicensed' && ` ・ ${LICENSING_LABELS[selected.licensing]}`}
+                  {distance !== null && ` ・ 自宅から${formatDistance(distance)}`}
+                </div>
+                <div className={styles.popupVacancy}>
+                  {selected.vacancies.map((value, age) => {
+                    const group = selected.sharedVacancy?.ages.includes(age) ? selected.sharedVacancy.ages : [age];
+                    if (group[0] !== age) return null;
+                    return (
+                      <span key={age} className={value === null ? styles.na : value > 0 ? styles.open : styles.full}>
+                        {group.length > 1 ? `${group.join('・')}歳` : AGE_LABELS[age]} {value === null ? '—' : value}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className={styles.popupBadges}>
+                  <VacancyChangeBadge change={vacancyChange(selected, ages)} ages={ages} />
+                  {vacancyExpiredOf(selected) && <VacancyExpiryBadge />}
+                </div>
+                <div>
+                  <ShortlistToggle
+                    name={selected.name}
+                    shortlisted={isShortlisted(selected.id)}
+                    showText
+                    onToggle={() => onToggleShortlist(selected.id)}
+                  />
+                </div>
               </div>
-              <div className={styles.popupVacancy}>
-                {selected.vacancies.map((value, age) => {
-                  const group = selected.sharedVacancy?.ages.includes(age) ? selected.sharedVacancy.ages : [age];
-                  if (group[0] !== age) return null;
-                  return (
-                    <span key={age} className={value === null ? styles.na : value > 0 ? styles.open : styles.full}>
-                      {group.length > 1 ? `${group.join('・')}歳` : AGE_LABELS[age]} {value === null ? '—' : value}
-                    </span>
-                  );
-                })}
-              </div>
-              <div className={styles.popupBadges}>
-                <VacancyChangeBadge change={vacancyChange(selected, ages)} ages={ages} />
-                {vacancyExpiredOf(selected) && <VacancyExpiryBadge />}
-              </div>
-              <div>
-                <ShortlistToggle
-                  name={selected.name}
-                  shortlisted={isShortlisted(selected.id)}
-                  showText
-                  onToggle={() => onToggleShortlist(selected.id)}
-                />
-              </div>
-            </div>
-          </FacilityPopup>
-        )}
-      </MapGL>
+            </FacilityPopup>
+          )}
+        </MapGL>
+      )}
+      {failure !== null && failure !== 'webgl-unsupported' && <MapFallback reason={failure} overlay onRetry={retry} />}
     </div>
   );
 }
