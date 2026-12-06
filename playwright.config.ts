@@ -4,6 +4,7 @@ const port = 4173;
 
 export default defineConfig({
   testDir: 'e2e',
+  fullyParallel: !!process.env.CI,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   // 遅い CI の runner では全施設（1109件）の描画が既定の5秒を超えることがある

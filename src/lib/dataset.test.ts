@@ -8,19 +8,20 @@ const networkMessage = '施設データを取得できませんでした。通�
 const timeoutMessage = '施設データの取得に時間がかかりすぎました。';
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 describe('loadDataset', () => {
   it('指定URLを30秒の期限付きで取得し、検証済みの施設データを返す', async () => {
-    const signal = new AbortController().signal;
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(signal);
+    vi.useFakeTimers();
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json(rawData));
     vi.stubGlobal('fetch', fetchMock);
     await expect(loadDataset(url)).resolves.toEqual(rawData);
-    expect(timeout).toHaveBeenCalledExactlyOnceWith(30_000);
-    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, { signal });
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, { signal: expect.any(AbortSignal) });
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(fetchMock.mock.calls[0][1]!.signal!.aborted).toBe(false);
   });
 
   it('読み込み先がなければ日本語エラーを返す', async () => {
@@ -58,14 +59,23 @@ describe('loadDataset', () => {
   });
 
   it.each(['応答待ち', '本文読み取り'])('%sの期限切れは元の原因を保持した日本語エラーを返す', async (stage) => {
-    const controller = new AbortController();
-    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
-    const cause = new DOMException('signal timed out', 'TimeoutError');
-    const pending = () => new Promise<never>((_, reject) => controller.signal.addEventListener('abort', () => reject(cause)));
-    vi.stubGlobal('fetch', stage === '応答待ち' ? vi.fn(pending) : vi.fn().mockResolvedValue({ ok: true, json: pending }));
-    const result = expect(loadDataset(url)).rejects.toMatchObject({ message: timeoutMessage, cause });
-    await Promise.resolve();
-    controller.abort(cause);
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockImplementation((_input, init) => {
+        const signal = init!.signal!;
+        const pending = () => new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+        if (stage === '応答待ち') return pending();
+        const response = new Response();
+        vi.spyOn(response, 'json').mockImplementation(pending);
+        return Promise.resolve(response);
+      }),
+    );
+    const result = expect(loadDataset(url)).rejects.toMatchObject({
+      message: timeoutMessage,
+      cause: new DOMException('signal timed out', 'TimeoutError'),
+    });
+    await vi.advanceTimersByTimeAsync(30_000);
     await result;
   });
 

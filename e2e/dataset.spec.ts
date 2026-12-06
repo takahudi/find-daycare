@@ -117,7 +117,6 @@ for (const [name, response, message] of [
 }
 
 test('施設データの応答が止まっても30秒で日本語の期限切れを表示する', async ({ page }) => {
-  test.setTimeout(45_000);
   let release!: () => void;
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -127,9 +126,11 @@ test('施設データの応答が止まっても30秒で日本語の期限切れ
     await route.abort();
   });
   try {
+    await page.clock.install();
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('status')).toHaveText('施設データを読み込んでいます…');
-    await expect(page.getByRole('alert')).toContainText('施設データの取得に時間がかかりすぎました。', { timeout: 35_000 });
+    await page.clock.fastForward(30_000);
+    await expect(page.getByRole('alert')).toContainText('施設データの取得に時間がかかりすぎました。');
     await expect(page.getByRole('status')).toHaveCount(0);
     await expectAccessible(page);
   } finally {
