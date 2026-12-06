@@ -203,7 +203,7 @@ export default function App({ data }: { data: Dataset }) {
 
   const onHomeChosen = (source: HomeChoice) => {
     followDefaultSort();
-    if (source === 'search') deselect();
+    if (source !== 'location') deselect();
   };
 
   const select = (id: string, from: 'list' | 'map') => {

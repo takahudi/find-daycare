@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import type { Home } from '../../schema';
+import { usePopoverDismiss } from '../filters/usePopoverDismiss';
 import { formatHomeLabel } from './home-label';
+import { StationPicker } from './StationPicker';
+import type { StationPreset } from './stations';
 import { useHomeSearch, type HomeChoice } from './useHome';
 import styles from './HomeForm.module.css';
+
+type HomePanelMode = 'closed' | 'address' | 'stations';
 
 interface Props {
   home: Home | null;
@@ -13,29 +18,52 @@ interface Props {
 }
 
 export function HomeForm({ home, wardNames, setHome, clearHome, onHomeChosen }: Props) {
-  const { address, setAddress, searching, error, search, locateMe } = useHomeSearch(wardNames, setHome);
-  const [formOpen, setFormOpen] = useState(false);
+  const { address, setAddress, searching, error, search, selectStation, locateMe } = useHomeSearch(wardNames, setHome);
+  const [mode, setMode] = useState<HomePanelMode>('closed');
   const inputRef = useRef<HTMLInputElement>(null);
+  const stationPanelId = useId();
+  const { containerRef, triggerRef } = usePopoverDismiss(mode === 'stations', () => setMode('closed'));
 
   useEffect(() => {
-    if (formOpen) inputRef.current?.focus();
-  }, [formOpen]);
+    if (mode === 'address') inputRef.current?.focus();
+  }, [mode]);
 
   const handleHomeChosen = (source: HomeChoice) => {
-    setFormOpen(false);
+    setMode('closed');
     onHomeChosen(source);
   };
 
   const handleClearHome = () => {
-    setFormOpen(false);
+    setMode('closed');
     clearHome();
   };
 
+  const toggleStations = (event: MouseEvent<HTMLButtonElement>) => {
+    triggerRef.current = event.currentTarget;
+    setMode((current) => (current === 'stations' ? 'closed' : 'stations'));
+  };
+
+  const stationsButton = (className: string) => (
+    <button
+      type="button"
+      className={className}
+      aria-expanded={mode === 'stations'}
+      aria-controls={stationPanelId}
+      onClick={toggleStations}
+    >
+      駅から
+    </button>
+  );
+
+  const stationPanel = mode === 'stations' && (
+    <StationPicker id={stationPanelId} onSelect={(station: StationPreset) => selectStation(station, handleHomeChosen)} />
+  );
+
   const displayLabel = home ? formatHomeLabel(home.label) : '';
 
-  if (home && !formOpen) {
+  if (home && mode !== 'address') {
     return (
-      <div className={styles.root}>
+      <div ref={containerRef} className={styles.root}>
         <div className={styles.homeBar}>
           <output className={styles.status}>
             <span aria-hidden="true">🏠</span>{' '}
@@ -45,7 +73,8 @@ export function HomeForm({ home, wardNames, setHome, clearHome, onHomeChosen }: 
             <span className={styles.statusSuffix}> からの直線距離</span>
           </output>
           <div className={styles.homeActions}>
-            <button type="button" className="link-button" onClick={() => setFormOpen(true)}>
+            {stationsButton('link-button')}
+            <button type="button" className="link-button" onClick={() => setMode('address')}>
               変更
             </button>
             <button type="button" className="link-button" onClick={handleClearHome}>
@@ -53,20 +82,22 @@ export function HomeForm({ home, wardNames, setHome, clearHome, onHomeChosen }: 
             </button>
           </div>
         </div>
+        {stationPanel}
       </div>
     );
   }
 
-  const collapsed = !home && !formOpen;
+  const collapsed = !home && mode !== 'address';
 
   return (
-    <div className={styles.root}>
+    <div ref={containerRef} className={styles.root}>
       {collapsed && (
         <div className={styles.compactBar}>
-          <button type="button" className={styles.expandTrigger} onClick={() => setFormOpen(true)}>
+          <button type="button" className={styles.expandTrigger} onClick={() => setMode('address')}>
             <span aria-hidden="true">🏠</span>
             <span className={styles.expandText}>自宅を設定して距離順に表示</span>
           </button>
+          {stationsButton(styles.ghost)}
           <button type="button" className={styles.ghost} onClick={() => locateMe(handleHomeChosen)}>
             現在地
           </button>
@@ -86,11 +117,14 @@ export function HomeForm({ home, wardNames, setHome, clearHome, onHomeChosen }: 
           ref={inputRef}
           id="address"
           type="search"
-          placeholder="自宅の住所（例：中之島1-3）"
+          placeholder="住所・駅名（例：中之島1-3、梅田）"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
+          onFocus={() => {
+            if (mode === 'stations') setMode('address');
+          }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape' && formOpen) setFormOpen(false);
+            if (e.key === 'Escape' && mode === 'address') setMode('closed');
           }}
           autoComplete="street-address"
         />
@@ -110,11 +144,13 @@ export function HomeForm({ home, wardNames, setHome, clearHome, onHomeChosen }: 
           </svg>
           <span className={styles.submitText}>{searching ? '検索中…' : '近い順に並べる'}</span>
         </button>
+        {!home && stationsButton(`${styles.ghost} ${styles.formStationsTrigger}`)}
         <button type="button" className={styles.ghost} onClick={() => locateMe(handleHomeChosen)}>
           現在地
         </button>
       </form>
-      {(error || formOpen) && (
+      {stationPanel}
+      {(error || mode === 'address') && (
         <div className={styles.editMeta}>
           {error ? (
             <output className={`${styles.status} ${styles.error}`}>{error}</output>
@@ -129,8 +165,8 @@ export function HomeForm({ home, wardNames, setHome, clearHome, onHomeChosen }: 
               </output>
             )
           )}
-          {formOpen && (
-            <button type="button" className={`link-button ${styles.cancel}`} onClick={() => setFormOpen(false)}>
+          {mode === 'address' && (
+            <button type="button" className={`link-button ${styles.cancel}`} onClick={() => setMode('closed')}>
               キャンセル
             </button>
           )}

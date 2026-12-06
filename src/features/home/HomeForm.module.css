@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -159,6 +160,144 @@
   margin-left: auto;
 }
 
+/* 絞り込み（1200）より上、モバイル下部の切替（1300）より下。DatasetHeading の詳細と揃える。 */
+.stationPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1250;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--floating-shadow);
+}
+
+.stationFilter {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.stationFilter::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.stationFilter:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.featured {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stationHeading {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 5px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.stationList {
+  max-height: min(320px, 45vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.stationOption {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stationOption:hover {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.stationOption:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.stationName {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.stationMeta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.stationOption:hover .stationMeta {
+  color: var(--accent-ink);
+}
+
+.stationEmpty {
+  margin: 0;
+  padding: 8px 2px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css で揃える。 */
 @media (width <= 860px) {
   .search {
@@ -215,7 +354,8 @@
     min-width: 0;
   }
 
-  .search.searchCollapsedMobile {
+  .search.searchCollapsedMobile,
+  .search button.formStationsTrigger {
     display: none;
   }
 }
