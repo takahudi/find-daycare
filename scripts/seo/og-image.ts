@@ -75,19 +75,19 @@ function renderBadge(badge: string): string {
   const width = Math.ceil(62 + textWidth(badge, 18));
   const x = BADGE_RIGHT - width;
   return `<g transform="translate(${x} 36)">
-    <rect width="${width}" height="44" rx="22" fill="#ffffff" stroke="#e7dfe4" stroke-width="1.5"/>
+    <rect width="${width}" height="44" rx="22" fill="#ffffff" stroke="#eae2dc" stroke-width="1.5"/>
     <circle cx="25" cy="22" r="5" fill="#257b56"/>
-    <text x="40" y="29" font-size="18" font-weight="700" fill="#262024">${escapeHtml(badge)}</text>
+    <text x="40" y="29" font-size="18" font-weight="700" fill="#292220">${escapeHtml(badge)}</text>
   </g>`;
 }
 
 function renderMetric(metric: OgMetric, x: number): string {
   const unit = metric.unit
-    ? `<tspan dx="6" font-size="24" font-weight="700" fill="#665c62">${escapeHtml(metric.unit)}</tspan>`
+    ? `<tspan dx="6" font-size="24" font-weight="700" fill="#665a56">${escapeHtml(metric.unit)}</tspan>`
     : '';
   return `<g transform="translate(${x} 522)">
-    <text font-size="17" font-weight="700" fill="#665c62">${escapeHtml(metric.label)}</text>
-    <text y="56" font-size="44" font-weight="700" fill="${metric.tone === 'open' ? '#257b56' : '#262024'}">${escapeHtml(metric.value)}${unit}</text>
+    <text font-size="17" font-weight="700" fill="#665a56">${escapeHtml(metric.label)}</text>
+    <text y="56" font-size="44" font-weight="700" fill="${metric.tone === 'open' ? '#257b56' : '#292220'}">${escapeHtml(metric.value)}${unit}</text>
   </g>`;
 }
 
@@ -97,25 +97,25 @@ export function renderOgSvg(card: OgCardModel): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" viewBox="0 0 ${OG_IMAGE_WIDTH} ${OG_IMAGE_HEIGHT}" font-family="${FONT_FAMILY}">
   <defs>
     <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="13" cy="13" r="1.35" fill="#dfd5db"/>
+      <circle cx="13" cy="13" r="1.35" fill="#e2d9d3"/>
     </pattern>
     <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f7f5f6" stop-opacity="1"/>
-      <stop offset="0.56" stop-color="#f7f5f6" stop-opacity="0.96"/>
-      <stop offset="0.78" stop-color="#f7f5f6" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#f7f5f6" stop-opacity="0"/>
+      <stop offset="0" stop-color="#faf7f5" stop-opacity="1"/>
+      <stop offset="0.56" stop-color="#faf7f5" stop-opacity="0.96"/>
+      <stop offset="0.78" stop-color="#faf7f5" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#faf7f5" stop-opacity="0"/>
     </linearGradient>
     <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
-      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#262024" flood-opacity="0.11"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#292220" flood-opacity="0.11"/>
     </filter>
     <clipPath id="hero">
       <rect x="16" y="116" width="1184" height="358"/>
     </clipPath>
   </defs>
-  <rect width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" fill="#f7f5f6"/>
+  <rect width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" fill="#faf7f5"/>
   <g clip-path="url(#hero)">
     <rect x="640" y="116" width="560" height="358" fill="url(#dots)"/>
-    <g fill="none" stroke="#e7dfe4" stroke-linecap="round">
+    <g fill="none" stroke="#eae2dc" stroke-linecap="round">
       <path d="M 660 426 C 760 400 840 330 950 318 S 1120 270 1200 196" stroke-width="14"/>
       <path d="M 740 116 L 960 474 M 1170 116 L 900 474 M 660 238 L 1200 304" stroke-width="5"/>
       <path d="M 820 116 C 860 220 1060 200 1120 474" stroke-width="3"/>
@@ -125,7 +125,7 @@ export function renderOgSvg(card: OgCardModel): string {
     <circle cx="1015" cy="296" r="34" fill="#257b56" fill-opacity="0.16"/>
     <g stroke="#ffffff" stroke-width="4" filter="url(#shadow)">
       <circle cx="888" cy="212" r="11" fill="#336cbc"/>
-      <circle cx="1126" cy="216" r="11" fill="#b04b24"/>
+      <circle cx="1126" cy="216" r="11" fill="#9c4678"/>
       <circle cx="912" cy="402" r="11" fill="#765cb3"/>
       <circle cx="1114" cy="392" r="11" fill="#97641a"/>
     </g>
@@ -134,20 +134,20 @@ export function renderOgSvg(card: OgCardModel): string {
       <circle cy="-58" r="13" fill="#ffffff"/>
     </g>
   </g>
-  <rect width="16" height="${OG_IMAGE_HEIGHT}" fill="#a63d68"/>
-  <path d="M 16 116 H ${OG_IMAGE_WIDTH} M 16 474 H ${OG_IMAGE_WIDTH} M 412 474 V ${OG_IMAGE_HEIGHT} M 806 474 V ${OG_IMAGE_HEIGHT}" stroke="#e7dfe4" stroke-width="1.5"/>
+  <rect width="16" height="${OG_IMAGE_HEIGHT}" fill="#c84b31"/>
+  <path d="M 16 116 H ${OG_IMAGE_WIDTH} M 16 474 H ${OG_IMAGE_WIDTH} M 412 474 V ${OG_IMAGE_HEIGHT} M 806 474 V ${OG_IMAGE_HEIGHT}" stroke="#eae2dc" stroke-width="1.5"/>
   <g transform="translate(72 36)">
-    <circle cx="22" cy="22" r="21" fill="#a63d68"/>
+    <circle cx="22" cy="22" r="21" fill="#c84b31"/>
     <path d="M 11.5 24 L 22 13.5 L 32.5 24 L 32.5 32.5 L 11.5 32.5 Z" fill="#ffffff"/>
     <circle cx="22" cy="26" r="3.4" fill="#2f9e6e"/>
-    <text x="58" y="30" font-size="22" font-weight="700" fill="#262024">${escapeHtml(card.siteHost)}</text>
+    <text x="58" y="30" font-size="22" font-weight="700" fill="#292220">${escapeHtml(card.siteHost)}</text>
   </g>
   ${card.badge === null ? '' : renderBadge(card.badge)}
   <g transform="translate(72 254)" font-size="78" font-weight="700">
-    <text fill="#262024">${escapeHtml(line1)}</text>
-    <text y="98" fill="#a63d68">${escapeHtml(line2)}</text>
+    <text fill="#292220">${escapeHtml(line1)}</text>
+    <text y="98" fill="#c84b31">${escapeHtml(line2)}</text>
   </g>
-  <text x="72" y="422" font-size="24" font-weight="500" fill="#574d53">${escapeHtml(card.subtitle)}</text>
+  <text x="72" y="422" font-size="24" font-weight="500" fill="#5c504c">${escapeHtml(card.subtitle)}</text>
   ${metrics}
 </svg>
 `;
