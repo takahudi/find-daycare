@@ -78,24 +78,32 @@
 }
 
 .toggleChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   user-select: none;
 }
 
-.toggleChip input {
+.toggleInput {
+  position: absolute;
+  inset: 0;
   margin: 0;
-  accent-color: var(--accent-fill);
-  cursor: pointer;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.toggleChip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.checkIcon {
+  flex: none;
 }
 
 .disabled {
   color: var(--muted);
-  cursor: default;
-}
-
-.disabled input {
   cursor: default;
 }
 
@@ -283,6 +291,13 @@
   gap: 6px;
 }
 
+/* 1360px 以下はフィルタ選択時の横幅変化で年齢行が1行⇔2行にガタつかないよう2段に固定する。 */
+@media (width <= 1360px) {
+  .primaryRow {
+    flex-basis: 100%;
+  }
+}
+
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css で揃える。 */
 @media (width <= 860px) {
   .filters {
@@ -290,10 +305,6 @@
     z-index: 1200;
     padding: 8px 14px;
     gap: 7px;
-  }
-
-  .primaryRow {
-    flex-basis: 100%;
   }
 
   .search {
