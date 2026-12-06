@@ -303,7 +303,7 @@ test('保留中の自宅の範囲合わせは選択施設を絞り込みで隠�
   await expectSelectedPinCount(page, 0);
   await viewToggle(page).getByRole('button', { name: '地図', exact: true }).click();
   await expect(ready(page)).toHaveAttribute('aria-busy', 'false');
-  await viewToggle(page).evaluate((element) => element.scrollIntoView({ block: 'start' }));
+  await page.locator('.maplibregl-map').evaluate((element) => element.scrollIntoView({ block: 'start' }));
   await expect.poll(() => homePinShown(page)).toBe(true);
   // 範囲は絞り込む前の近い5施設で決まる。0歳の絞り込みで消えたピンは確かめられない。
   const nearest = [...data.facilities]

@@ -3,7 +3,7 @@
 }
 
 .card {
-  scroll-margin-top: var(--mobile-bar-height, 0);
+  scroll-margin-top: 8px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -344,6 +344,8 @@
 
 @media (width <= 860px) {
   .card {
+    /* 下部中央の表示切替ピルに隠れない位置まで寄せる。 */
+    scroll-margin-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     gap: 8px;
     padding: 12px 14px;
   }

@@ -19,7 +19,6 @@ import { ShortlistBar } from '../features/shortlist/ShortlistBar';
 import { useShortlist } from '../features/shortlist/useShortlist';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { ThemeToggle } from './ThemeToggle';
-import { useMobileBarHeight } from './useMobileBarHeight';
 import styles from './App.module.css';
 
 type MapViewComponent = typeof import('../features/map/MapView').MapView;
@@ -83,13 +82,10 @@ export default function App({ data }: { data: Dataset }) {
       setMobileView('map');
     }
   };
-  const appRef = useRef<HTMLDivElement>(null);
-  const mobileTabsRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef<HTMLElement>(null);
   const [MapView, setMapView] = useState<MapViewComponent | null>(() => (mapActivated ? loadedMapView : null));
-  useMobileBarHeight(appRef, mobileTabsRef);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 860px)');
     const onChange = () => {
@@ -166,12 +162,10 @@ export default function App({ data }: { data: Dataset }) {
 
   const unpinKeepingCardPosition = (anchorId: string) => {
     const pinned = pinnedRef.current;
-    const tabs = mobileTabsRef.current;
     const anchor = document.querySelector<HTMLElement>(`[${FACILITY_ID_ATTRIBUTE}="${CSS.escape(anchorId)}"]`);
     const pinnedRect = pinned?.getBoundingClientRect();
-    const tabsBottom = tabs ? tabs.getBoundingClientRect().bottom : 0;
     const beforeTop = anchor?.getBoundingClientRect().top;
-    if (!pinned || !pinnedRect || !anchor || beforeTop === undefined || pinnedRect.bottom > tabsBottom) {
+    if (!pinned || !pinnedRect || !anchor || beforeTop === undefined || pinnedRect.bottom > 0) {
       setPinnedId(null);
       return;
     }
@@ -229,7 +223,7 @@ export default function App({ data }: { data: Dataset }) {
   const focusAges = ages.length > 0 ? ages.join(' ') : undefined;
 
   return (
-    <div ref={appRef} className={`${styles.app} ${mobileView === 'list' ? styles.listView : styles.mapView}`}>
+    <div className={`${styles.app} ${mobileView === 'list' ? styles.listView : styles.mapView}`}>
       <header className={styles.topbar}>
         <div className={styles.topbarHeading}>
           <DatasetHeading data={data} summary={summary} expiredWards={expiredWards} />
@@ -264,13 +258,30 @@ export default function App({ data }: { data: Dataset }) {
 
       <Filters wards={data.wards} state={filters} shortlist={shortlist} hasVacancyHistory={hasVacancyHistory} />
 
-      <nav ref={mobileTabsRef} className={styles.mobileTabs} aria-label="表示切替">
+      <nav className={styles.mobileTabs} aria-label="表示切替">
         <button
           type="button"
           className={styles.mobileTab}
           aria-pressed={mobileTab === 'list'}
           onClick={() => switchMobileView('list')}
         >
+          <svg
+            className={styles.mobileTabIcon}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 5h.01" />
+            <path d="M3 12h.01" />
+            <path d="M3 19h.01" />
+            <path d="M8 5h13" />
+            <path d="M8 12h13" />
+            <path d="M8 19h13" />
+          </svg>
           リスト
         </button>
         <button
@@ -279,6 +290,20 @@ export default function App({ data }: { data: Dataset }) {
           aria-pressed={mobileTab === 'map'}
           onClick={() => switchMobileView('map')}
         >
+          <svg
+            className={styles.mobileTabIcon}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+            <path d="M15 5.764v15" />
+            <path d="M9 3.236v15" />
+          </svg>
           地図
         </button>
       </nav>
@@ -323,7 +348,7 @@ export default function App({ data }: { data: Dataset }) {
             />
             <Sources data={data} summary={summary} />
           </section>
-          <ScrollToTopButton listRef={listRef} mobileView={mobileView} />
+          <ScrollToTopButton listRef={listRef} />
         </div>
 
         <section className={styles.mapPane} aria-label="地図">

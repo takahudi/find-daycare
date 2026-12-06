@@ -44,14 +44,11 @@
 
 /* 860px は app/App.module.css、index.css、HomeForm.module.css、Filters.module.css、DatasetHeading.module.css と共通。 */
 @media (width <= 860px) {
+  /* 下部中央の表示切替ピルと同じ高さに揃え、地図表示でも MapLibre の帰属表示より上に置く。 */
   .button {
     position: fixed;
     right: 16px;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .aboveMapControls {
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 }
 

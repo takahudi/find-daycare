@@ -250,8 +250,11 @@ test('mobile: カードの選択で一覧と画面をスクロールしない', 
   await page.goto('/');
   const card = cards(page).nth(4);
   const heading = card.getByRole('heading');
-  await card.evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - window.innerHeight + 100));
+  await card.evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - window.innerHeight + 160));
   await expect(heading).toBeInViewport();
+  expect((await heading.boundingBox())!.y + (await heading.boundingBox())!.height).toBeLessThanOrEqual(
+    (await viewToggle(page).boundingBox())!.y,
+  );
   expect((await card.boundingBox())!.y + (await card.boundingBox())!.height).toBeGreaterThan(844);
   const position = () =>
     page.evaluate(() => ({ window: window.scrollY, list: document.querySelector('[aria-label="施設一覧"]')!.scrollTop }));

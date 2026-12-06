@@ -1,5 +1,5 @@
 import { expectFacilityPinCount, clickPin, viewToggle, zoomToPin } from './map.ts';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import data from '../src/data/facilities.json' with { type: 'json' };
 
 async function waitForFrames(page: Page, count = 30) {
@@ -8,6 +8,13 @@ async function waitForFrames(page: Page, count = 30) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     }
   }, count);
+}
+
+async function expectClearOfViewToggle(page: Page, card: Locator, message: string) {
+  const box = (await card.boundingBox())!;
+  const toggle = (await viewToggle(page).boundingBox())!;
+  expect(box.y, message).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height, message).toBeLessThanOrEqual(toggle.y);
 }
 
 for (const { viewport, id } of [
@@ -144,10 +151,7 @@ test('mobile: 地図で選んだ施設をスクロール位置を保ったまま
   await expect(pinned.locator('article[aria-current="true"]')).toHaveCount(1);
   await expect(cards).toHaveCount(data.facilities.length);
   await expect(selected).toBeInViewport({ ratio: 0.99 });
-  const tabs = (await viewToggle(page).boundingBox())!;
-  expect((await selected.boundingBox())!.y, 'カードの上端が表示切替タブに隠れない').toBeGreaterThanOrEqual(
-    tabs.y + tabs.height - 1,
-  );
+  await expectClearOfViewToggle(page, selected, 'ピン留めカードが下部の表示切替に隠れない');
 
   // 地図へ戻ってもスクロール位置は維持される。
   await viewToggle(page).getByRole('button', { name: '地図', exact: true }).click();
@@ -163,10 +167,7 @@ test('mobile: 地図で選んだ施設をスクロール位置を保ったまま
   const restoredOrder = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-facility-id')));
   expect(restoredOrder).toEqual(initialOrder);
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
-  const tabsAfterJump = (await viewToggle(page).boundingBox())!;
-  expect((await selected.boundingBox())!.y, '移動後もカードの上端が表示切替タブに隠れない').toBeGreaterThanOrEqual(
-    tabsAfterJump.y + tabsAfterJump.height - 1,
-  );
+  await expectClearOfViewToggle(page, selected, '移動後もカードが下部の表示切替に隠れない');
   await expect(scrollToTop).toBeVisible();
   await scrollToTop.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
@@ -237,8 +238,7 @@ test('mobile: ピン留めされたカードの下までスクロールして別
   await other.evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 200));
   await waitForFrames(page, 4);
   const pinnedBox = await pinned.boundingBox();
-  const tabsBox = (await viewToggle(page).boundingBox())!;
-  expect(pinnedBox!.y + pinnedBox!.height).toBeLessThanOrEqual(tabsBox.y + tabsBox.height);
+  expect(pinnedBox!.y + pinnedBox!.height).toBeLessThanOrEqual(0);
   const beforeTop = (await other.boundingBox())!.y;
 
   await other.getByRole('heading').click();
