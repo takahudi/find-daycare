@@ -533,6 +533,7 @@ const accessibilityStates: {
       await page.route('https://msearch.gsi.go.jp/**', (route) =>
         route.fulfill({ json: [{ geometry: { coordinates: [135.535, 34.675] }, properties: { title: address } }] }),
       );
+      await page.getByRole('banner').getByRole('button', { name: '自宅を設定して距離順に表示' }).click();
       await page.getByRole('searchbox', { name: '自宅の住所' }).fill(address);
       await page.getByRole('banner').getByRole('button', { name: '近い順に並べる' }).click();
       await expect(page.getByRole('status')).toHaveText([/東成区中道四丁目/]);
