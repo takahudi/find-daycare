@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { THEME_STORAGE_KEY, parseTheme, type Theme, type ThemePreference } from './theme-preference.ts';
+import { THEME_STORAGE_KEY, parseTheme, syncThemeColor, type Theme, type ThemePreference } from './theme-preference.ts';
 
 export { THEME_STORAGE_KEY, parseTheme, type Theme, type ThemePreference };
 
@@ -43,6 +43,7 @@ export function applyThemePreference(stored: Theme | null): void {
   } else {
     delete document.documentElement.dataset.theme;
   }
+  syncThemeColor(stored);
 }
 
 export function initTheme(): void {

@@ -43,6 +43,15 @@ test.afterEach(async ({ page }) => {
   expect(violationsByPage.get(page), '読み込みと操作の間に CSP 違反がない').toEqual([]);
 });
 
+// ブラウザ UI の配色（index.css の --surface）。media ごとの theme-color の content を、ライト・ダークの順に並べる。
+const LIGHT_THEME_COLOR = '#ffffff';
+const DARK_THEME_COLOR = '#192120';
+
+async function expectThemeColors(page: Page, light: string, dark: string) {
+  await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute('content', light);
+  await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', dark);
+}
+
 function themeTrigger(page: Page) {
   return page.getByRole('banner').getByRole('button', { name: 'テーマを切り替え', exact: true });
 }
@@ -154,14 +163,17 @@ for (const [device, viewport] of [
     await page.getByRole('heading', { level: 1 }).click();
     await expect(menu).toHaveCount(0);
 
+    await expectThemeColors(page, LIGHT_THEME_COLOR, DARK_THEME_COLOR);
     await chooseTheme(page, 'ダーク');
     await expect(root).toHaveAttribute('data-theme', 'dark');
     await expect(root).toHaveCSS('background-color', DARK_BG);
     await expect(banner).toHaveCSS('background-color', DARK_SURFACE);
+    await expectThemeColors(page, DARK_THEME_COLOR, DARK_THEME_COLOR);
     expect(await page.evaluate(() => localStorage.getItem('find-daycare:theme'))).toBe('dark');
 
     await page.reload();
     await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expectThemeColors(page, DARK_THEME_COLOR, DARK_THEME_COLOR);
     await expect(root).toHaveCSS('background-color', DARK_BG);
     await trigger.click();
     await expectChecked(page, 'ダーク');
@@ -172,6 +184,7 @@ for (const [device, viewport] of [
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(root).toHaveAttribute('data-theme', 'light');
     await expect(root).toHaveCSS('background-color', LIGHT_BG);
+    await expectThemeColors(page, LIGHT_THEME_COLOR, LIGHT_THEME_COLOR);
     expect(await page.evaluate(() => localStorage.getItem('find-daycare:theme'))).toBe('light');
 
     await page.reload();
@@ -185,12 +198,22 @@ for (const [device, viewport] of [
     // システムに戻すと保存値を消し、OS の配色変更に再び追従する。
     await chooseTheme(page, 'システム');
     await expect(root).not.toHaveAttribute('data-theme', /.+/);
+    await expectThemeColors(page, LIGHT_THEME_COLOR, DARK_THEME_COLOR);
     expect(await page.evaluate(() => localStorage.getItem('find-daycare:theme'))).toBeNull();
     await expect(root).toHaveCSS('background-color', DARK_BG);
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(root).toHaveCSS('background-color', LIGHT_BG);
   });
 }
+
+test('区ページは保存済みのテーマを theme-color にも反映する', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => localStorage.setItem('find-daycare:theme', 'dark'));
+  await page.goto('/kita/');
+  await expect(page.locator(':root')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator(':root')).toHaveCSS('background-color', DARK_BG);
+  await expectThemeColors(page, DARK_THEME_COLOR, DARK_THEME_COLOR);
+});
 
 test('ダークモードでは地図・凡例・ポップアップ・ピンもダーク配色に切り替わり、アクセシビリティ違反がない', async ({
   page,

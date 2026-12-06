@@ -1,0 +1,17 @@
+{
+  "name": "大阪市の保育園 空き状況マップ",
+  "short_name": "大阪保育園マップ",
+  "description": "大阪市の保育園・認定こども園などの0〜5歳クラス別空き状況を地図と一覧で確認",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f6f6",
+  "theme_color": "#176478",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

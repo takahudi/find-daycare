@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import indexCss from '../index.css?raw';
+import indexHtml from '../../index.html?raw';
+import wardPageHtml from '../../ward-page.html?raw';
+import { THEME_COLORS, syncThemeColor } from './theme-preference.ts';
 import {
   THEME_STORAGE_KEY,
   applyThemePreference,
@@ -114,6 +117,28 @@ describe('テーマ状態の解決と保存', () => {
     expect('theme' in dataset).toBe(false);
   });
 
+  it('theme-color は手動選択中は選んだ配色に揃え、システムに戻すと media ごとの既定値に戻す', () => {
+    const metas = [
+      { media: '(prefers-color-scheme: light)', content: THEME_COLORS.light },
+      { media: '(prefers-color-scheme: dark)', content: THEME_COLORS.dark },
+    ].map(({ media, content }) => ({ content, getAttribute: (name: string) => (name === 'media' ? media : null) }));
+    vi.stubGlobal('document', { documentElement: { dataset: {} }, querySelectorAll: () => metas });
+    const contents = () => metas.map((meta) => meta.content);
+
+    applyThemePreference('dark');
+    expect(contents()).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+
+    syncThemeColor('light');
+    expect(contents()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+
+    applyThemePreference(null);
+    expect(contents()).toEqual([THEME_COLORS.light, THEME_COLORS.dark]);
+
+    // document がない環境（SSR・ビルド時）では何もしない。
+    vi.stubGlobal('document', undefined);
+    expect(() => syncThemeColor('dark')).not.toThrow();
+  });
+
   it('prefers-color-scheme からシステムテーマを読む', () => {
     vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
     expect(readSystemTheme()).toBe('dark');
@@ -133,6 +158,24 @@ describe('テーマ CSS トークン', () => {
     light: lightVars,
     dark: new Map([...lightVars, ...darkAttrVars]),
   } as const;
+
+  it('theme-color は --surface と、両テンプレートの meta 既定値に一致する', () => {
+    const hex = (value: string) =>
+      value.length === 4
+        ? '#' +
+          value
+            .slice(1)
+            .split('')
+            .map((c) => c + c)
+            .join('')
+        : value;
+    expect(hex(resolvedThemes.light.get('--surface')!)).toBe(THEME_COLORS.light);
+    expect(hex(resolvedThemes.dark.get('--surface')!)).toBe(THEME_COLORS.dark);
+    for (const html of [indexHtml, wardPageHtml]) {
+      const metas = [...html.matchAll(/<meta name="theme-color" content="([^"]+)" media="\(prefers-color-scheme: (\w+)\)" \/>/g)];
+      expect(Object.fromEntries(metas.map((match) => [match[2], match[1]]))).toEqual(THEME_COLORS);
+    }
+  });
 
   it('手動ダークとシステムダークで同じトークンを定義する', () => {
     expect([...darkAttrVars.entries()]).toEqual([...darkMediaVars.entries()]);
