@@ -1631,3 +1631,77 @@ body {
     font-size: 1.15rem;
   }
 }
+
+/* ---- AI エージェント連携ガイドの質問例・設定例（コピーボタンは main.ts が表示する） ---- */
+.prompt-card {
+  margin: 10px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.prompt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ward-main .prompt-card-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9rem;
+}
+
+.prompt-text {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copy-button {
+  flex: none;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-button:hover {
+  background: var(--surface);
+}
+
+.copy-button:focus-visible,
+.prompt-text:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.guide-section .ai-alt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.guide-main code {
+  overflow-wrap: anywhere;
+}
+
+/* ツール名は単語の途中で折らず、ai-page.ts が入れる <wbr>（_ の後ろ）でだけ折り返す */
+.guide-table th code {
+  overflow-wrap: normal;
+}

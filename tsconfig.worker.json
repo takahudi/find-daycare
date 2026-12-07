@@ -18,6 +18,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["worker/**/*.ts", "worker-configuration.d.ts", "data/map/tiles.json"],
+  "include": ["worker/**/*.ts", "worker-configuration.d.ts", "data/map/tiles.json", "src/data/facilities.json"],
   "exclude": ["worker/**/*.test.ts"]
 }

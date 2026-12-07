@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
+import { AI_GUIDE_LASTMOD } from './ai-page.ts';
 import { GUIDE_LASTMOD } from './guide-content.ts';
 import { ogImageMeta } from './og-image.ts';
 import { commonVacancyFor, commonVacancyLabel, escapeHtml, jsonLdScript, renderSocialMeta } from './site.ts';
@@ -140,7 +141,7 @@ describe('トップページ', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('トップページ・申込みガイド・全区ページ・全施設ページを取得日つきで載せる', () => {
+  it('トップページ・申込みガイド・AI エージェント連携ガイド・全区ページ・全施設ページを取得日つきで載せる', () => {
     const latest = data.wards
       .map((w) => w.snapshot)
       .sort()
@@ -149,6 +150,7 @@ describe('sitemap.xml', () => {
     expect(sitemapEntries(data)).toEqual([
       { path: '/', lastmod: latest },
       { path: '/guide/', lastmod: GUIDE_LASTMOD },
+      { path: '/ai/', lastmod: AI_GUIDE_LASTMOD },
       ...data.wards.map((w) => ({ path: `/${w.id}/`, lastmod: w.snapshot })),
       ...data.facilities.map((f) => ({
         path: `/facility/${encodeURIComponent(f.id)}/`,

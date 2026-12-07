@@ -48,7 +48,12 @@ function splitTown(address: string): { town: string; num: number | null } {
  * 町名だけ入力された場合は、対象の区（wardNames）それぞれに付けて検索し、
  * 町名と丁目（番地）の数字まで一致する結果を採用する。
  */
-export async function geocode(query: string, wardNames: string[], signal?: AbortSignal): Promise<Home> {
+export async function geocode(
+  query: string,
+  wardNames: string[],
+  signal?: AbortSignal,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Home> {
   const q = query.trim().normalize('NFKC');
   // 町名だけの入力は区名を付けないと検索に掛からない（「大阪市〇〇町6丁目」は市レベルの結果しか返らない）
   const candidates = /大阪/.test(q) ? [q] : /^\D+?区/.test(q) ? [`大阪市${q}`] : [...wardNames.map((w) => `大阪市${w}${q}`), q];
@@ -56,7 +61,9 @@ export async function geocode(query: string, wardNames: string[], signal?: Abort
   // 区の数だけ順に問い合わせると遅いので並列に投げ、結果は候補の順（対象の区の並び）で選ぶ
   const results = await Promise.all(
     candidates.map(async (c) => {
-      const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(c)}`, { signal });
+      const res = await fetchImpl(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(c)}`, {
+        signal,
+      });
       if (!res.ok) throw new Error(`住所検索に失敗しました（HTTP ${res.status}）`);
       const result = v.safeParse(v.array(v.unknown()), await res.json());
       if (!result.success) throw new Error('住所検索を現在利用できません。「現在地」ボタンをお使いください。');

@@ -3,11 +3,13 @@ import { join, resolve } from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
 import { DatasetSchema, type Dataset, type Facility, type Ward } from '../../src/schema.ts';
+import { renderAiPageBody, renderAiPageHead } from './ai-page.ts';
 import { facilityPath, renderFacilityPageBody, renderFacilityPageHead } from './facility-page.ts';
 import { renderGuidePageBody, renderGuidePageHead } from './guide-page.ts';
+import { renderLlmsTxt } from './llms.ts';
 import { renderNotFoundPageBody, renderNotFoundPageHead } from './not-found-page.ts';
 import { ogImageMeta, renderOgPng, type OgImageMeta } from './og-image.ts';
-import { GUIDE_PATH } from './shared.ts';
+import { AI_GUIDE_PATH, GUIDE_PATH } from './shared.ts';
 import { hasVacancy } from './site.ts';
 import { renderSitemap, sitemapEntries } from './sitemap.ts';
 import { renderTopPageHead, renderTopPageNoscript, renderTopPageRoot } from './top-page.ts';
@@ -49,12 +51,18 @@ function fillFacilityPage(
   );
 }
 
-function fillGuidePage(template: string, data: Dataset, ogImage: OgImageMeta): string {
-  return replaceMarker(
-    replaceMarker(template, HEAD_MARKER, renderGuidePageHead(ogImage)),
-    BODY_MARKER,
-    renderGuidePageBody(data),
-  );
+/** データに応じて内容が変わらない読みもの（申込みガイド・AI エージェント連携ガイド）。`path` は末尾 `/` つき */
+const ARTICLE_PAGES: readonly {
+  path: string;
+  head: (ogImage: OgImageMeta) => string;
+  body: (data: Dataset) => string;
+}[] = [
+  { path: GUIDE_PATH, head: renderGuidePageHead, body: renderGuidePageBody },
+  { path: AI_GUIDE_PATH, head: renderAiPageHead, body: renderAiPageBody },
+];
+
+function fillArticlePage(template: string, page: (typeof ARTICLE_PAGES)[number], data: Dataset, ogImage: OgImageMeta): string {
+  return replaceMarker(replaceMarker(template, HEAD_MARKER, page.head(ogImage)), BODY_MARKER, page.body(data));
 }
 
 function fillNotFoundPage(template: string, data: Dataset): string {
@@ -72,7 +80,7 @@ function decodePathname(raw: string): string {
 /**
  * 検索エンジン向けの静的な内容を施設データから生成する。
  * index.html のタイトル・説明・JavaScript 実行前の本文、区ごとの静的ページ（/<区ID>/）、
- * 施設ごとの静的ページ（/facility/<施設ID>/）、申込みガイド（/guide/）、OGP 画像と sitemap.xml を、データ更新に合わせて作り直す。
+ * 施設ごとの静的ページ（/facility/<施設ID>/）、申込みガイド（/guide/）、AI エージェント連携ガイド（/ai/）、OGP 画像と sitemap.xml を、データ更新に合わせて作り直す。
  */
 export function seoPages(): Plugin {
   let root = '';
@@ -109,7 +117,7 @@ export function seoPages(): Plugin {
        * Vite 内部・Worker が受け持つ URL と、root・public のファイル（Assets の html_handling と同じく `.html`・`index.html` を補う）は通す。
        */
       const servedByDevServer = (pathname: string) =>
-        /^\/(@|__|cdn-cgi\/|node_modules\/|map\/tiles\/)/.test(pathname) ||
+        /^\/(@|__|cdn-cgi\/|node_modules\/|map\/tiles\/|mcp$)/.test(pathname) ||
         [root, server.config.publicDir].some((dir) =>
           (pathname.endsWith('/') ? [`${pathname}index.html`] : [pathname, `${pathname}.html`, `${pathname}/index.html`]).some(
             (candidate) => isFile(join(dir, candidate)),
@@ -123,6 +131,11 @@ export function seoPages(): Plugin {
           return;
         }
         const data = loadData();
+        if (pathname === '/llms.txt') {
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.end(renderLlmsTxt(data));
+          return;
+        }
         if (pathname.startsWith('/assets/og-')) {
           const ogImage = ogImageMeta(data);
           if (pathname === ogImage.path) {
@@ -134,19 +147,20 @@ export function seoPages(): Plugin {
             return;
           }
         }
-        if (pathname === GUIDE_PATH.slice(0, -1)) {
-          res.statusCode = 307;
-          res.setHeader('Location', GUIDE_PATH);
-          res.end();
-          return;
-        }
-        if (pathname === GUIDE_PATH) {
+        const article = ARTICLE_PAGES.find((page) => pathname === page.path || pathname === page.path.slice(0, -1));
+        if (article) {
+          if (pathname !== article.path) {
+            res.statusCode = 307;
+            res.setHeader('Location', article.path);
+            res.end();
+            return;
+          }
           const ogImage = ogImageMeta(data);
           server
             .transformIndexHtml(pathname, readFileSync(resolve(root, WARD_TEMPLATE), 'utf8'))
             .then((template) => {
               res.setHeader('Content-Type', 'text/html; charset=utf-8');
-              res.end(fillGuidePage(template, data, ogImage));
+              res.end(fillArticlePage(template, article, data, ogImage));
             })
             .catch(next);
           return;
@@ -242,11 +256,13 @@ export function seoPages(): Plugin {
             source: fillWardPage(template.source, data, ward, ogImage),
           });
         }
-        this.emitFile({
-          type: 'asset',
-          fileName: `${GUIDE_PATH.slice(1)}index.html`,
-          source: fillGuidePage(template.source, data, ogImage),
-        });
+        for (const page of ARTICLE_PAGES) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `${page.path.slice(1)}index.html`,
+            source: fillArticlePage(template.source, page, data, ogImage),
+          });
+        }
         const wardById = new Map(data.wards.map((w) => [w.id, w]));
         const openFacilities = data.facilities.filter(hasVacancy);
         for (const facility of data.facilities) {
@@ -261,6 +277,7 @@ export function seoPages(): Plugin {
         this.emitFile({ type: 'asset', fileName: '404.html', source: fillNotFoundPage(template.source, data) });
         this.emitFile({ type: 'asset', fileName: ogImage.fileName, source: renderOgPng(ogImage.svg) });
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(sitemapEntries(data)) });
+        this.emitFile({ type: 'asset', fileName: 'llms.txt', source: renderLlmsTxt(data) });
       },
     },
   };

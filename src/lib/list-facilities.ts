@@ -1,4 +1,4 @@
-import type { Facility, FacilityType, Home } from '../schema';
+import type { Facility, FacilityType, Home } from '../schema.ts';
 import {
   matchesCloseTime,
   matchesHoursFlags,
@@ -7,9 +7,9 @@ import {
   type CloseTimeFilter,
   type OpenHoursFlag,
   type ServiceFilter,
-} from './facility-filters';
-import { distanceMeters } from './geo';
-import { acceptsAny, vacancyCount } from './vacancy';
+} from './facility-filters.ts';
+import { distanceMeters } from './geo.ts';
+import { acceptsAny, vacancyCount } from './vacancy.ts';
 
 export const SORT_KEYS = ['distance', 'vacancy', 'name'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
