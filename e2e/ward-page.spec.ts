@@ -100,13 +100,14 @@ test('トップページとアプリのフッターから全区のページへ�
   }
 });
 
-test('sitemap.xml にトップ・申込みガイド・全区・全施設のページを載せる', async ({ request }) => {
+test('sitemap.xml にトップ・申込みガイド・AI エージェント連携ガイド・全区・全施設のページを載せる', async ({ request }) => {
   const response = await request.get('/sitemap.xml');
   expect(response.status()).toBe(200);
   const locs = [...(await response.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   expect(locs).toEqual([
     'https://osaka.hoiku-map.com/',
     'https://osaka.hoiku-map.com/guide/',
+    'https://osaka.hoiku-map.com/ai/',
     ...data.wards.map((w) => `https://osaka.hoiku-map.com/${w.id}/`),
     ...data.facilities.map((f) => `https://osaka.hoiku-map.com/facility/${encodeURIComponent(f.id)}/`),
   ]);
