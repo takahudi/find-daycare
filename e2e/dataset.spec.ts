@@ -14,8 +14,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const [name, viewport, headingAccent] of [
-  ['デスクトップ', { width: 1280, height: 800 }, 'rgb(23, 100, 120)'],
-  ['モバイル', { width: 390, height: 844 }, 'rgb(17, 75, 90)'],
+  ['デスクトップ', { width: 1280, height: 800 }, 'rgb(39, 71, 168)'],
+  ['モバイル', { width: 390, height: 844 }, 'rgb(31, 58, 138)'],
 ] as const) {
   test(`${name}で静的HTMLに施設データの読み込み中を表示し、取得後にカードを表示する`, async ({ page }) => {
     await page.setViewportSize(viewport);

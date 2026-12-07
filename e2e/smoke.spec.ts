@@ -270,10 +270,10 @@ test('施設種別の選択肢を保ち、企業主導型と認可外を別の�
   const cards = page.getByRole('region', { name: '施設一覧' }).getByRole('article');
   await expect(cards).toHaveCount(data.facilities.length);
   for (const [type, color] of [
-    ['nursery', 'rgb(229, 239, 249)'],
-    ['kodomoen', 'rgb(250, 233, 238)'],
-    ['community', 'rgb(239, 234, 248)'],
-    ['kigyo', 'rgb(250, 240, 223)'],
+    ['nursery', 'rgb(227, 239, 250)'],
+    ['kodomoen', 'rgb(251, 230, 238)'],
+    ['community', 'rgb(239, 233, 250)'],
+    ['kigyo', 'rgb(252, 240, 221)'],
   ] as const) {
     const facility = representativeFacility(type, (f) => f.facilityType === type);
     const { primaryLabel } = facilityTypeBadges(type, facility.detailType);

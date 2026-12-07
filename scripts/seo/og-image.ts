@@ -75,19 +75,19 @@ function renderBadge(badge: string): string {
   const width = Math.ceil(62 + textWidth(badge, 18));
   const x = BADGE_RIGHT - width;
   return `<g transform="translate(${x} 36)">
-    <rect width="${width}" height="44" rx="22" fill="#ffffff" stroke="#dbe3e2" stroke-width="1.5"/>
-    <circle cx="25" cy="22" r="5" fill="#227848"/>
-    <text x="40" y="29" font-size="18" font-weight="700" fill="#172221">${escapeHtml(badge)}</text>
+    <rect width="${width}" height="44" rx="22" fill="#ffffff" stroke="#d7dce5" stroke-width="1.5"/>
+    <circle cx="25" cy="22" r="5" fill="#0f7a45"/>
+    <text x="40" y="29" font-size="18" font-weight="700" fill="#161a22">${escapeHtml(badge)}</text>
   </g>`;
 }
 
 function renderMetric(metric: OgMetric, x: number): string {
   const unit = metric.unit
-    ? `<tspan dx="6" font-size="24" font-weight="700" fill="#4f615f">${escapeHtml(metric.unit)}</tspan>`
+    ? `<tspan dx="6" font-size="24" font-weight="700" fill="#545c6b">${escapeHtml(metric.unit)}</tspan>`
     : '';
   return `<g transform="translate(${x} 522)">
-    <text font-size="17" font-weight="700" fill="#4f615f">${escapeHtml(metric.label)}</text>
-    <text y="56" font-size="44" font-weight="700" fill="${metric.tone === 'open' ? '#227848' : '#172221'}">${escapeHtml(metric.value)}${unit}</text>
+    <text font-size="17" font-weight="700" fill="#545c6b">${escapeHtml(metric.label)}</text>
+    <text y="56" font-size="44" font-weight="700" fill="${metric.tone === 'open' ? '#0f7a45' : '#161a22'}">${escapeHtml(metric.value)}${unit}</text>
   </g>`;
 }
 
@@ -97,57 +97,57 @@ export function renderOgSvg(card: OgCardModel): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" viewBox="0 0 ${OG_IMAGE_WIDTH} ${OG_IMAGE_HEIGHT}" font-family="${FONT_FAMILY}">
   <defs>
     <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="13" cy="13" r="1.35" fill="#cdd8d7"/>
+      <circle cx="13" cy="13" r="1.35" fill="#c9d0dc"/>
     </pattern>
     <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f3f6f6" stop-opacity="1"/>
-      <stop offset="0.56" stop-color="#f3f6f6" stop-opacity="0.96"/>
-      <stop offset="0.78" stop-color="#f3f6f6" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#f3f6f6" stop-opacity="0"/>
+      <stop offset="0" stop-color="#f1f3f7" stop-opacity="1"/>
+      <stop offset="0.56" stop-color="#f1f3f7" stop-opacity="0.96"/>
+      <stop offset="0.78" stop-color="#f1f3f7" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f1f3f7" stop-opacity="0"/>
     </linearGradient>
     <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
-      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#172221" flood-opacity="0.11"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#161a22" flood-opacity="0.11"/>
     </filter>
     <clipPath id="hero">
       <rect x="16" y="116" width="1184" height="358"/>
     </clipPath>
   </defs>
-  <rect width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" fill="#f3f6f6"/>
+  <rect width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}" fill="#f1f3f7"/>
   <g clip-path="url(#hero)">
     <rect x="640" y="116" width="560" height="358" fill="url(#dots)"/>
-    <g fill="none" stroke="#dbe3e2" stroke-linecap="round">
+    <g fill="none" stroke="#d7dce5" stroke-linecap="round">
       <path d="M 660 426 C 760 400 840 330 950 318 S 1120 270 1200 196" stroke-width="14"/>
       <path d="M 740 116 L 960 474 M 1170 116 L 900 474 M 660 238 L 1200 304" stroke-width="5"/>
       <path d="M 820 116 C 860 220 1060 200 1120 474" stroke-width="3"/>
     </g>
     <rect x="640" y="116" width="560" height="358" fill="url(#fade)"/>
-    <circle cx="1015" cy="296" r="56" fill="#227848" fill-opacity="0.09"/>
-    <circle cx="1015" cy="296" r="34" fill="#227848" fill-opacity="0.16"/>
+    <circle cx="1015" cy="296" r="56" fill="#0f7a45" fill-opacity="0.09"/>
+    <circle cx="1015" cy="296" r="34" fill="#0f7a45" fill-opacity="0.16"/>
     <g stroke="#ffffff" stroke-width="4" filter="url(#shadow)">
-      <circle cx="888" cy="212" r="11" fill="#2f5e8f"/>
-      <circle cx="1126" cy="216" r="11" fill="#a6445d"/>
-      <circle cx="912" cy="402" r="11" fill="#6b5294"/>
-      <circle cx="1114" cy="392" r="11" fill="#8f611d"/>
+      <circle cx="888" cy="212" r="11" fill="#1a6fc0"/>
+      <circle cx="1126" cy="216" r="11" fill="#c2185b"/>
+      <circle cx="912" cy="402" r="11" fill="#6d3fc0"/>
+      <circle cx="1114" cy="392" r="11" fill="#a35f00"/>
     </g>
     <g transform="translate(1015 296)" filter="url(#shadow)">
-      <path d="M 0 0 C -8 -16 -30 -36 -30 -58 A 30 30 0 1 1 30 -58 C 30 -36 8 -16 0 0 Z" fill="#227848" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M 0 0 C -8 -16 -30 -36 -30 -58 A 30 30 0 1 1 30 -58 C 30 -36 8 -16 0 0 Z" fill="#0f7a45" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
       <circle cy="-58" r="13" fill="#ffffff"/>
     </g>
   </g>
-  <rect width="16" height="${OG_IMAGE_HEIGHT}" fill="#176478"/>
-  <path d="M 16 116 H ${OG_IMAGE_WIDTH} M 16 474 H ${OG_IMAGE_WIDTH} M 412 474 V ${OG_IMAGE_HEIGHT} M 806 474 V ${OG_IMAGE_HEIGHT}" stroke="#dbe3e2" stroke-width="1.5"/>
+  <rect width="16" height="${OG_IMAGE_HEIGHT}" fill="#1f3a8a"/>
+  <path d="M 16 116 H ${OG_IMAGE_WIDTH} M 16 474 H ${OG_IMAGE_WIDTH} M 412 474 V ${OG_IMAGE_HEIGHT} M 806 474 V ${OG_IMAGE_HEIGHT}" stroke="#d7dce5" stroke-width="1.5"/>
   <g transform="translate(72 36)">
-    <circle cx="22" cy="22" r="21" fill="#176478"/>
+    <circle cx="22" cy="22" r="21" fill="#1f3a8a"/>
     <path d="M 11.5 24 L 22 13.5 L 32.5 24 L 32.5 32.5 L 11.5 32.5 Z" fill="#ffffff"/>
-    <circle cx="22" cy="26" r="3.4" fill="#227848"/>
-    <text x="58" y="30" font-size="22" font-weight="700" fill="#172221">${escapeHtml(card.siteHost)}</text>
+    <circle cx="22" cy="26" r="3.4" fill="#0f7a45"/>
+    <text x="58" y="30" font-size="22" font-weight="700" fill="#161a22">${escapeHtml(card.siteHost)}</text>
   </g>
   ${card.badge === null ? '' : renderBadge(card.badge)}
   <g transform="translate(72 254)" font-size="78" font-weight="700">
-    <text fill="#172221">${escapeHtml(line1)}</text>
-    <text y="98" fill="#176478">${escapeHtml(line2)}</text>
+    <text fill="#161a22">${escapeHtml(line1)}</text>
+    <text y="98" fill="#1f3a8a">${escapeHtml(line2)}</text>
   </g>
-  <text x="72" y="422" font-size="24" font-weight="500" fill="#4f615f">${escapeHtml(card.subtitle)}</text>
+  <text x="72" y="422" font-size="24" font-weight="500" fill="#545c6b">${escapeHtml(card.subtitle)}</text>
   ${metrics}
 </svg>
 `;
