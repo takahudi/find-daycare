@@ -45,7 +45,7 @@ test.afterEach(async ({ page }) => {
 
 // ブラウザ UI の配色（index.css の --surface）。media ごとの theme-color の content を、ライト・ダークの順に並べる。
 const LIGHT_THEME_COLOR = '#ffffff';
-const DARK_THEME_COLOR = '#192120';
+const DARK_THEME_COLOR = '#191c29';
 
 async function expectThemeColors(page: Page, light: string, dark: string) {
   await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute('content', light);
