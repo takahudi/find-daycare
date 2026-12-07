@@ -41,6 +41,42 @@ function withPhone(detail: KigyoDetail, phone: string): MatchedKigyo {
   return { ...detail, phone };
 }
 
+/** 番地までの所在地。「靭」「靱」の異体字や、部屋番号を番地に続けて書くか（1-15-9-201）建物名の後に書くかの違いを吸収する */
+function addressKey(address: string, wardName: string) {
+  return address
+    .normalize('NFKC')
+    .replace(/^大阪市/, '')
+    .replace(new RegExp(`^${wardName}`), '')
+    .replace(/靭/g, '靱')
+    .replace(/[－ー―]/g, '-')
+    .match(/^\D+\d+(?:-\d+)*/)?.[0];
+}
+
+function kigyoByAddress(details: Record<string, KigyoDetail>, wardName: string, address: string): MatchedKigyo | undefined {
+  const target = addressKey(address, wardName);
+  if (!target) return undefined;
+  const entries = Object.entries(details);
+  const prefixHits = entries.filter(([, d]) => {
+    const k = addressKey(d.address, wardName);
+    return k && (k.startsWith(`${target}-`) || target.startsWith(`${k}-`));
+  });
+  const hit =
+    entries.find(([, d]) => addressKey(d.address, wardName) === target) ?? (prefixHits.length === 1 ? prefixHits[0] : undefined);
+  return hit && withPhone(hit[1], hit[0]);
+}
+
+/**
+ * 区の表の施設を市の一覧（電話番号がキー）と対応付ける。所在地が別の施設に当たるときは所在地を優先する。
+ * 姉妹園が本部の電話番号を共通で載せている（西区 COCOROHOIKUEN 新町園・南堀江園）と、電話番号では別の園に当たるため
+ */
+export function matchKigyo(details: Record<string, KigyoDetail>, wardName: string, phone: string, shortAddress: string) {
+  const byAddress = kigyoByAddress(details, wardName, shortAddress);
+  const byPhone = details[phone];
+  if (byAddress && byAddress.phone !== phone)
+    return { detail: byAddress, by: byPhone ? ('address-over-phone' as const) : ('address' as const) };
+  return byPhone ? { detail: withPhone(byPhone, phone), by: 'phone' as const } : undefined;
+}
+
 export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn) {
   const facilities: Facility[] = [];
   const { kigyoDetails, geocodeCache, websites, wardDetails } = input;
@@ -76,24 +112,6 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
     kigyoRows = tableRows(table);
   }
   const operatorCol = headers.indexOf('設置者');
-  const kigyoByAddress = (address: string): MatchedKigyo | undefined => {
-    // 「靭」「靱」の異体字や、部屋番号を番地に続けて書くか（1-15-9-201）建物名の後に書くかの違いを吸収する
-    const key = (s: string) =>
-      s
-        .normalize('NFKC')
-        .replace(/^大阪市/, '')
-        .replace(new RegExp(`^${ward.name}`), '')
-        .replace(/靭/g, '靱')
-        .replace(/[－ー―]/g, '-')
-        .match(/^\D+\d+(?:-\d+)*/)?.[0];
-    const entries = Object.entries(kigyoDetails);
-    const prefixHits = entries.filter(([, d]) => {
-      const [a, b] = [key(d.address), key(address)];
-      return a && b && (a.startsWith(`${b}-`) || b.startsWith(`${a}-`));
-    });
-    const hit = entries.find(([, d]) => key(d.address) === key(address)) ?? (prefixHits.length === 1 ? prefixHits[0] : undefined);
-    return hit && withPhone(hit[1], hit[0]);
-  };
   // 表の先頭に全列を結合した表題の行がある区（住吉区）もあるので、1セルだけの行は除く
   const rows = kigyoRows.filter((cells) => cells.length > 1 && !isHeaderRow(cells));
   // 空き情報の表に所在地・電話がない区は、区の施設一覧ページの表（浪速区。2列目が所在地）か、
@@ -200,13 +218,17 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
       .replace(/[()（）]/g, '')
       .trim()
       .replace(new RegExp(`^${ward.name}`), '');
-    // 電話番号で対応付け。区の表と市のPDFで電話番号が違う施設は所在地（番地まで）で対応付ける
-    const byPhone = kigyoDetails[phone];
-    const d = byName ?? (byPhone && withPhone(byPhone, phone)) ?? kigyoByAddress(shortAddress);
+    // 電話番号と所在地が別の施設に当たるときは所在地を優先する（matchKigyo）
+    const match = byName ? null : matchKigyo(kigyoDetails, ward.name, phone, shortAddress);
+    const d = byName ?? match?.detail;
     if (!d) warn(`認可外保育施設一覧（詳細）に見つからない: ${name}`);
     else if (byName) warn(`区の表に所在地がないため、市の一覧の「${d.name}」と施設名で対応付け: ${name}`);
+    else if (match?.by === 'address-over-phone')
+      warn(
+        `電話番号 ${phone} は市の一覧で「${kigyoDetails[phone].name}」のものだが、所在地が一致する「${d.name}」（${d.phone}）を優先して対応付け: ${name}`,
+      );
     else if (d.phone.startsWith('(電話番号なし)')) warn(`市の一覧に電話番号がないため所在地で対応付け: ${name}`);
-    else if (!byPhone) warn(`電話番号が市の一覧（${d.phone}）と違うため所在地で対応付け: ${name} ${phone}`);
+    else if (match?.by === 'address') warn(`電話番号が市の一覧（${d.phone}）と違うため所在地で対応付け: ${name} ${phone}`);
     const address = d?.address.normalize('NFKC') ?? `大阪市${ward.name}${shortAddress}`;
     // PDFの表（鶴見区）では、施設名の末尾の語（「ぴじょんがーでん保育園 優」の「優」）が隣の所在地の列に入ってしまうことがある。
     // 市の一覧の名前が、区の表の名前に空白で区切った1語を足しただけなら、市の一覧の名前を使う
