@@ -18,7 +18,8 @@ export default {
     }
     if (pathname === '/mcp') {
       return handleMcpRequest(request, {
-        fetch,
+        // workerd のグローバル fetch はレシーバが options に束縛されると Illegal invocation になるため包んで渡す
+        fetch: (...args) => fetch(...args),
         googleMapsApiKey: env.GOOGLE_MAPS_API_KEY,
         osrmBaseUrl: env.WALKING_ROUTER_URL,
         cache: caches.default,

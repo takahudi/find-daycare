@@ -43,7 +43,7 @@ const DEFAULT_OSRM_BASE_URL = 'https://routing.openstreetmap.de/routed-foot';
 const USER_AGENT = 'osaka-hoiku-map-mcp/1.0 (+https://osaka.hoiku-map.com)';
 const CACHE_ORIGIN = 'https://walking-cache.internal/v1';
 const CACHE_CONTROL = 'public, max-age=604800';
-const DEFAULT_TIMEOUT_MS = 4500;
+const DEFAULT_TIMEOUT_MS = 8000;
 
 /** 経路が見つかった区間。見つからなかった区間は null */
 type Route = { minutes: number; meters: number } | null;
@@ -63,7 +63,8 @@ const GoogleMatrixSchema = v.array(
 
 async function googleRoutes(origin: LatLng, destinations: readonly LatLng[], options: WalkingOptions, apiKey: string) {
   const waypoint = (p: LatLng) => ({ waypoint: { location: { latLng: { latitude: p.lat, longitude: p.lng } } } });
-  const response = await options.fetch('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {
+  const fetchFn = options.fetch;
+  const response = await fetchFn('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -99,7 +100,8 @@ async function osrmRoutes(origin: LatLng, destinations: readonly LatLng[], optio
   const base = (options.osrmBaseUrl || DEFAULT_OSRM_BASE_URL).replace(/\/+$/, '');
   const coordinates = [origin, ...destinations].map((p) => `${p.lng},${p.lat}`).join(';');
   const targets = destinations.map((_, i) => i + 1).join(';');
-  const response = await options.fetch(
+  const fetchFn = options.fetch;
+  const response = await fetchFn(
     `${base}/table/v1/foot/${coordinates}?sources=0&destinations=${targets}&annotations=duration,distance`,
     { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS) },
   );
