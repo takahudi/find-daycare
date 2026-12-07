@@ -182,6 +182,24 @@ describe('上流の障害', () => {
   });
 });
 
+it('fetch を options のメソッドとして呼ばない（workerd の Illegal invocation を避ける）', async () => {
+  const strictOsrm = vi.fn<typeof globalThis.fetch>(async function (this: unknown) {
+    if (this !== undefined) throw new TypeError('Illegal invocation');
+    return json({ code: 'Ok', durations: [[180]], distances: [[220]] });
+  });
+  const osrm = await walkingEstimates(origin, destinations.slice(0, 1), { fetch: strictOsrm });
+  expect(osrm.source).toBe('osrm-foot');
+  expect(osrm.estimates[0]).toMatchObject({ walkingMinutes: 3, walkingMeters: 220 });
+
+  const strictGoogle = vi.fn<typeof globalThis.fetch>(async function (this: unknown) {
+    if (this !== undefined) throw new TypeError('Illegal invocation');
+    return json([{ originIndex: 0, destinationIndex: 0, status: {}, distanceMeters: 240, duration: '180s' }]);
+  });
+  const google = await walkingEstimates(origin, destinations.slice(0, 1), { fetch: strictGoogle, googleMapsApiKey: 'test-key' });
+  expect(google.source).toBe('google-routes');
+  expect(google.estimates[0]).toMatchObject({ walkingMinutes: 3, walkingMeters: 240 });
+});
+
 it('Google マップの徒歩ルート URL を作る', () => {
   expect(googleMapsDirectionsUrl(origin, destinations[0])).toBe(
     'https://www.google.com/maps/dir/?api=1&origin=34.6823,135.4984&destination=34.6851,135.4962&travelmode=walking',
