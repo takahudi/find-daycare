@@ -7,6 +7,8 @@ export const wardPath = (ward: Pick<Ward, 'id'>) => `/${ward.id}/`;
 
 export const GUIDE_PATH = '/guide/';
 
+export const AI_GUIDE_PATH = '/ai/';
+
 export const facilityPath = (facility: Pick<Facility, 'id'>) => `/facility/${encodeURIComponent(facility.id)}/`;
 
 export const appUrl = (ward: Pick<Ward, 'id'>, facility?: Pick<Facility, 'id'>) =>
@@ -84,5 +86,6 @@ export function renderSourcesFooter(ward: Ward, commonSources: readonly Source[]
             ${sources.map((s) => `<li><a href="${escapeHtml(s.url)}" rel="noreferrer">${escapeHtml(s.label)}</a></li>`).join('\n            ')}
           </ul>
           <p class="guide-link"><a href="${GUIDE_PATH}">申込みの流れ・日程・利用調整の点数を確認する（申込みガイド）</a></p>
+          <p class="guide-link"><a href="${AI_GUIDE_PATH}">AI エージェント（Meta Muse 等）から探す</a></p>
         </footer>`;
 }

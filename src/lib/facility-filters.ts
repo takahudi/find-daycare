@@ -1,4 +1,4 @@
-import type { Facility } from '../schema';
+import type { Facility } from '../schema.ts';
 
 const KATAKANA_TO_HIRAGANA_OFFSET = 0x60;
 

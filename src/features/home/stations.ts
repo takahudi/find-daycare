@@ -1,5 +1,5 @@
-import { normalizeSearchText } from '../../lib/facility-filters';
-import type { Home } from '../../schema';
+import { normalizeSearchText } from '../../lib/facility-filters.ts';
+import type { Home } from '../../schema.ts';
 
 export interface StationPreset {
   readonly id: string;

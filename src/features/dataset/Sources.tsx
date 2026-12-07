@@ -26,6 +26,9 @@ export function Sources({ data, summary: { wardNames, asOfLabels } }: { data: Da
       <p className={styles.guideLink}>
         <a href="/guide/">申込みの流れ・日程・利用調整の点数を確認する（申込みガイド）</a>
       </p>
+      <p className={styles.guideLink}>
+        <a href="/ai/">AI エージェント（Meta Muse 等）から探す</a>
+      </p>
       <ul>
         {[...data.wards.flatMap((w) => w.sources), ...data.commonSources].map((s) => (
           <li key={s.url + s.label}>

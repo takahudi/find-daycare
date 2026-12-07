@@ -1,6 +1,7 @@
 import type { Dataset } from '../../src/schema.ts';
+import { AI_GUIDE_LASTMOD } from './ai-page.ts';
 import { GUIDE_LASTMOD } from './guide-content.ts';
-import { GUIDE_PATH, facilityPath, wardPath } from './shared.ts';
+import { AI_GUIDE_PATH, GUIDE_PATH, facilityPath, wardPath } from './shared.ts';
 import { SITE_ORIGIN, escapeHtml } from './site.ts';
 
 interface SitemapEntry {
@@ -17,6 +18,7 @@ export function sitemapEntries(data: Dataset): SitemapEntry[] {
   return [
     { path: '/', lastmod: latestSnapshot },
     { path: GUIDE_PATH, lastmod: GUIDE_LASTMOD },
+    { path: AI_GUIDE_PATH, lastmod: AI_GUIDE_LASTMOD },
     ...data.wards.map((w) => ({ path: wardPath(w), lastmod: w.snapshot })),
     ...data.facilities.map((f) => ({
       path: facilityPath(f),
