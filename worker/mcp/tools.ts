@@ -21,6 +21,7 @@ import {
   formatSignedPoints,
   type ScoreInput,
 } from '../../src/lib/scoring.ts';
+import { formatMonthFull } from '../../src/lib/vacancy-history.ts';
 import { AGES, vacancyCount } from '../../src/lib/vacancy.ts';
 import { FacilityTypeSchema, type Dataset, type Facility } from '../../src/schema.ts';
 import {
@@ -136,7 +137,7 @@ function resolveWardIds(dataset: Dataset, inputs: readonly string[] | undefined)
   });
 }
 
-function formatVacancies(f: Facility): string {
+function formatVacancies(f: Pick<Facility, 'vacancies' | 'sharedVacancy'>): string {
   const parts = AGES.flatMap((age) => (f.vacancies[age] === null ? [] : [`${age}歳${f.vacancies[age]}`]));
   const shared = f.sharedVacancy ? `（${f.sharedVacancy.ages.join('・')}歳は共有で${f.sharedVacancy.count}人）` : '';
   return parts.length > 0 ? `${parts.join('・')}${shared}` : '受入れ年齢の記載なし';
@@ -369,10 +370,24 @@ const getFacility = defineTool({
     const pageUrl = siteUrl(facilityPath(facility));
     const mapUrl = siteUrl(appUrl(ward, facility));
     const hours = facility.hours;
+    const currentAdmissionMonth = ward.admissionDate.slice(0, 7);
+    const currentAdmissionMonthLabel = `${formatMonthFull(currentAdmissionMonth)}入所`;
+    const vacancyHistory = facility.vacancyHistory.map((entry) => ({
+      ...entry,
+      admissionMonth: entry.month,
+      admissionMonthLabel: `${formatMonthFull(entry.month)}入所`,
+    }));
     const lines = [
       `${facility.name}（${facility.wardName}・${FACILITY_TYPE_LABELS[facility.facilityType].label}・${LICENSING_LABELS[facility.licensing]}）`,
       `住所: ${facility.address}　電話: ${facility.phone}`,
       `空き（${ward.vacancyFor}、${facility.facilityType === 'kigyo' ? (ward.kigyoVacancyAsOf ?? ward.vacancyAsOf) : ward.vacancyAsOf}）: ${formatVacancies(facility)}`,
+      ...(vacancyHistory.length > 0
+        ? [
+            '空き人数の推移（入所月別）:',
+            ...vacancyHistory.map((entry) => `- ${entry.admissionMonthLabel}: ${formatVacancies(entry)}`),
+            `- ${currentAdmissionMonthLabel}（現在）: ${formatVacancies(facility)}`,
+          ]
+        : []),
       ...(facility.capacity ? [`定員: ${facility.capacity.total}人`] : []),
       ...(hours
         ? [
@@ -407,9 +422,16 @@ const getFacility = defineTool({
           vacancyFor: ward.vacancyFor,
           kigyoVacancyAsOf: ward.kigyoVacancyAsOf,
           admissionDate: ward.admissionDate,
+          currentAdmissionMonth,
+          currentAdmissionMonthLabel,
           sources: ward.sources,
         },
-        vacancyHistory: facility.vacancyHistory,
+        vacancyHistory,
+        ...(vacancyHistory.length > 0
+          ? {
+              vacancyHistoryNote: `vacancyHistory の各項目は、現在の空き（wardData.currentAdmissionMonth = ${currentAdmissionMonth}、${currentAdmissionMonthLabel}）より前の入所月（admissionMonth）の空き人数です。vacancyAsOf（公表時点）とは別の軸なので、比べると入所月ごとの推移になり、食い違いではありません。`,
+            }
+          : {}),
         pageUrl,
         mapUrl,
         ...(origin && walking && batch
