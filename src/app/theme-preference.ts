@@ -10,7 +10,7 @@ export function parseTheme(value: unknown): Theme | null {
 }
 
 // ブラウザ UI の配色。index.css の --surface と、index.html / ward-page.html の theme-color と揃える。
-export const THEME_COLORS: Readonly<Record<Theme, string>> = { light: '#ffffff', dark: '#192120' };
+export const THEME_COLORS: Readonly<Record<Theme, string>> = { light: '#ffffff', dark: '#191c29' };
 
 // 手動選択中は media 条件によらず選んだ配色にし、システムに戻すと media ごとの既定値へ戻す。
 export function syncThemeColor(stored: Theme | null): void {

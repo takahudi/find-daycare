@@ -11,10 +11,10 @@ import {
 } from './map.ts';
 import data from '../src/data/facilities.json' with { type: 'json' };
 
-const DARK_BG = 'rgb(16, 21, 20)';
-const DARK_SURFACE = 'rgb(25, 33, 32)';
-const DARK_INK = 'rgb(238, 244, 243)';
-const LIGHT_BG = 'rgb(243, 246, 246)';
+const DARK_BG = 'rgb(16, 18, 28)';
+const DARK_SURFACE = 'rgb(25, 28, 41)';
+const DARK_INK = 'rgb(236, 238, 246)';
+const LIGHT_BG = 'rgb(241, 243, 247)';
 const LIGHT_SURFACE = 'rgb(255, 255, 255)';
 
 const violationsByPage = new WeakMap<Page, string[]>();
@@ -45,7 +45,7 @@ test.afterEach(async ({ page }) => {
 
 // ブラウザ UI の配色（index.css の --surface）。media ごとの theme-color の content を、ライト・ダークの順に並べる。
 const LIGHT_THEME_COLOR = '#ffffff';
-const DARK_THEME_COLOR = '#192120';
+const DARK_THEME_COLOR = '#191c29';
 
 async function expectThemeColors(page: Page, light: string, dark: string) {
   await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute('content', light);
