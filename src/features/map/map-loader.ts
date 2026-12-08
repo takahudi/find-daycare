@@ -1,5 +1,4 @@
 export interface MapLoader<T> {
-  getLoaded(): T | null;
   load(): Promise<T>;
   preload(): void;
 }
@@ -22,7 +21,6 @@ export function createMapLoader<T>(importer: () => Promise<T>): MapLoader<T> {
     return pending;
   };
   return {
-    getLoaded: () => loaded,
     load,
     preload: () => {
       load().catch(() => {});

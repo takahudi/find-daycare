@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSelectedFacility } from '../features/facilities/useSelectedFacility';
 import type { Dataset, Facility } from '../schema';
@@ -17,6 +17,7 @@ import { HomeForm } from '../features/home/HomeForm';
 import { MapLegend } from '../features/map/MapLegend';
 import { MapFallback } from '../features/map/MapFallback';
 import { createMapLoader } from '../features/map/map-loader';
+import { scheduleTask } from '../lib/schedule-task';
 import { ShortlistBar } from '../features/shortlist/ShortlistBar';
 import { useShortlist } from '../features/shortlist/useShortlist';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -28,6 +29,7 @@ type MapViewComponent = typeof import('../features/map/MapView').MapView;
 
 type MapLoadState =
   | { status: 'idle' }
+  | { status: 'deferred' }
   | { status: 'loading' }
   | { status: 'ready'; MapView: MapViewComponent }
   | { status: 'error' };
@@ -45,9 +47,7 @@ function renderMapRenderError({ reset }: { reset: () => void }) {
 }
 
 function initialMapState(): MapLoadState {
-  if (window.matchMedia('(max-width: 860px)').matches) return { status: 'idle' };
-  const loaded = mapViewLoader.getLoaded();
-  return loaded ? { status: 'ready', MapView: loaded } : { status: 'loading' };
+  return window.matchMedia('(max-width: 860px)').matches ? { status: 'idle' } : { status: 'deferred' };
 }
 
 export default function App({ data }: { data: Dataset }) {
@@ -102,18 +102,23 @@ export default function App({ data }: { data: Dataset }) {
   const mapStatus = mapState.status;
   const MapView = mapState.status === 'ready' ? mapState.MapView : null;
   useEffect(() => {
-    if (mapStatus !== 'loading') return undefined;
+    if (mapStatus !== 'deferred' && mapStatus !== 'loading') return undefined;
     let active = true;
-    mapViewLoader.load().then(
-      (component) => {
-        if (active) setMapState({ status: 'ready', MapView: component });
-      },
-      () => {
-        if (active) setMapState({ status: 'error' });
-      },
-    );
+    const load = () => {
+      mapViewLoader.load().then(
+        (component) => {
+          if (active) setMapState({ status: 'ready', MapView: component });
+        },
+        () => {
+          if (active) setMapState({ status: 'error' });
+        },
+      );
+    };
+    const cancel = mapStatus === 'deferred' ? scheduleTask(load) : undefined;
+    if (mapStatus === 'loading') load();
     return () => {
       active = false;
+      cancel?.();
     };
   }, [mapStatus]);
 
@@ -139,6 +144,7 @@ export default function App({ data }: { data: Dataset }) {
   );
 
   const { selectedId, setSelectedId } = useSelectedFacility(facilityIds, visible);
+  const [scrollRequest, setScrollRequest] = useState<{ id: string } | null>(() => (selectedId ? { id: selectedId } : null));
   const activePinnedId = isMobile && pinnedId !== null && pinnedId === selectedId ? pinnedId : null;
   const activePinnedIdRef = useRef(activePinnedId);
   const isMobileRef = useRef(isMobile);
@@ -146,13 +152,9 @@ export default function App({ data }: { data: Dataset }) {
     activePinnedIdRef.current = activePinnedId;
     isMobileRef.current = isMobile;
   }, [activePinnedId, isMobile]);
-  const scrollToSelected = useEffectEvent(() => {
-    if (selectedId) scrollToFacility(selectedId);
-  });
   useEffect(() => {
-    // 初期 URL の指定施設だけ表示位置へ移動する。モバイルで地図から戻ったときは先頭ピン留めで見せ、スクロール位置を維持する。
-    scrollToSelected();
-  }, []);
+    if (scrollRequest) scrollToFacility(scrollRequest.id);
+  }, [scrollRequest]);
 
   const unpinKeepingCardPosition = (anchorId: string) => {
     const pinned = pinnedRef.current;
@@ -202,7 +204,7 @@ export default function App({ data }: { data: Dataset }) {
         setPinnedId(id);
       } else {
         setPinnedId(null);
-        scrollToFacility(id);
+        setScrollRequest({ id });
       }
     } else if (activePinnedIdRef.current && id !== activePinnedIdRef.current) {
       unpinKeepingCardPosition(id);
@@ -313,7 +315,7 @@ export default function App({ data }: { data: Dataset }) {
               vacancyExpiredOf={vacancyExpiredOf}
               onSelect={(id) => {
                 select(id, 'list');
-                scrollToFacility(id);
+                setScrollRequest({ id });
               }}
             />
             <FacilityList

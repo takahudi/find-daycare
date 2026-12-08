@@ -230,6 +230,7 @@ test('自宅の解除で既定の距離順が空きが多い順へ戻る', async
   expect(await ids(page)).not.toEqual(vacancyOrder);
   await page.getByRole('banner').getByRole('button', { name: '解除', exact: true }).click();
   await expect(page.getByRole('combobox', { name: '並び順' })).toHaveValue('vacancy');
+  await expect(cards(page)).toHaveCount(data.facilities.length);
   expect(await ids(page)).toEqual(vacancyOrder);
   await expect(page).toHaveURL('/');
 });
