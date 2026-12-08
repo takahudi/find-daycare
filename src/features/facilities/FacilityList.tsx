@@ -1,16 +1,14 @@
-import { useId, type RefObject } from 'react';
+import { startTransition, useEffect, useId, useState, type RefObject } from 'react';
 import * as v from 'valibot';
 import type { Facility } from '../../schema';
 import { SORT_KEYS, type SortKey } from '../../lib/list-facilities';
+import { scheduleTask } from '../../lib/schedule-task';
 import { AGE_LABELS } from '../../lib/vacancy';
 import { FacilityCard } from './FacilityCard';
+import { CARD_CHUNK_SIZE, EAGER_CARD_COUNT, cardWindowLimit, nextCardLimit } from './card-window';
 import styles from './FacilityList.module.css';
 
 const SortKeySchema = v.picklist(SORT_KEYS);
-// 先頭付近は先頭へのスクロール復帰で直ちに画面内へ入るため、content-visibility: auto の外に出す。
-const EAGER_CARD_COUNT = 6;
-// 1・2・3・4列の公倍数で区切り、カード単位の content-visibility: auto が増やす交差判定コストを抑える。
-const CARD_CHUNK_SIZE = 12;
 
 interface Props {
   facilities: Facility[];
@@ -57,11 +55,27 @@ export function FacilityList({
   onDismissPinned,
 }: Props) {
   const pinnedLabelId = useId();
+  const [previousFacilities, setPreviousFacilities] = useState(facilities);
+  const [renderedCount, setRenderedCount] = useState(() => cardWindowLimit(facilities.length));
+  const selectedIndex = selectedId ? facilities.findIndex((facility) => facility.id === selectedId) : -1;
+  const limit = cardWindowLimit(facilities.length, facilities !== previousFacilities ? undefined : renderedCount, selectedIndex);
+  if (facilities !== previousFacilities) {
+    setPreviousFacilities(facilities);
+    setRenderedCount(limit);
+  } else if (limit !== renderedCount) {
+    setRenderedCount(limit);
+  }
+  useEffect(() => {
+    if (limit >= facilities.length) return undefined;
+    return scheduleTask(() => {
+      startTransition(() => setRenderedCount((count) => nextCardLimit(count, facilities.length)));
+    });
+  }, [facilities.length, limit]);
   const openCount = facilities.filter((f) => vacancyOf(f) > 0).length;
   const pinnedIndex = pinnedId ? facilities.findIndex((f) => f.id === pinnedId) : -1;
   const pinnedFacility = pinnedIndex >= 0 ? facilities[pinnedIndex] : null;
   const deferredStarts: number[] = [];
-  for (let start = EAGER_CARD_COUNT; start < facilities.length; start += CARD_CHUNK_SIZE) {
+  for (let start = EAGER_CARD_COUNT; start < limit; start += CARD_CHUNK_SIZE) {
     deferredStarts.push(start);
   }
 
@@ -151,7 +165,7 @@ export function FacilityList({
             </div>
             {deferredStarts.map((start) => (
               <div key={start} className={`${styles.cardGroup} ${styles.deferredGroup}`}>
-                {facilities.slice(start, start + CARD_CHUNK_SIZE).map((f, offset) => {
+                {facilities.slice(start, Math.min(start + CARD_CHUNK_SIZE, limit)).map((f, offset) => {
                   if (f.id === pinnedFacility?.id) return null;
                   return (
                     <FacilityCard

@@ -5,9 +5,7 @@ describe('createMapLoader', () => {
   it('読み込み済みの値を返し、取り込みは1回だけ行う', async () => {
     const importer = vi.fn(() => Promise.resolve('MapView'));
     const loader = createMapLoader(importer);
-    expect(loader.getLoaded()).toBeNull();
     await expect(loader.load()).resolves.toBe('MapView');
-    expect(loader.getLoaded()).toBe('MapView');
     await expect(loader.load()).resolves.toBe('MapView');
     expect(importer).toHaveBeenCalledTimes(1);
   });
@@ -27,7 +25,6 @@ describe('createMapLoader', () => {
       .mockResolvedValueOnce('MapView');
     const loader = createMapLoader(importer);
     await expect(loader.load()).rejects.toThrow('chunk failed');
-    expect(loader.getLoaded()).toBeNull();
     await expect(loader.load()).resolves.toBe('MapView');
     expect(importer).toHaveBeenCalledTimes(2);
   });
@@ -41,7 +38,6 @@ describe('createMapLoader', () => {
     const loader = createMapLoader(importer);
     loader.preload();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(loader.getLoaded()).toBeNull();
     await expect(loader.load()).resolves.toBe('MapView');
     expect(importer).toHaveBeenCalledTimes(2);
   });

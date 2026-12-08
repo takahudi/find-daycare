@@ -1,8 +1,15 @@
+import type { Theme } from '../../app/theme';
 import { PIN_SHADOW, pinColors, pinGeometry, pinTheme, type PinFace, type PinSize, type PinTheme } from './pin-face';
 
-export function readPinTheme(element: Element): PinTheme {
-  const style = getComputedStyle(element);
-  return pinTheme((name) => style.getPropertyValue(name).trim(), style.fontFamily);
+let cachedTheme: { theme: Theme; forcedColors: boolean; value: PinTheme } | undefined;
+
+export function readPinTheme(theme: Theme): PinTheme {
+  const forcedColors = window.matchMedia('(forced-colors: active)').matches;
+  if (cachedTheme?.theme === theme && cachedTheme.forcedColors === forcedColors) return cachedTheme.value;
+  const style = getComputedStyle(document.documentElement);
+  const value = pinTheme((name) => style.getPropertyValue(name).trim(), style.fontFamily);
+  cachedTheme = { theme, forcedColors, value };
+  return value;
 }
 
 export function paintPin(
