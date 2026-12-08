@@ -418,13 +418,35 @@ describe('get_facility', () => {
       admissionDate: ward.admissionDate,
       sources: ward.sources,
     });
-    expect(structured.vacancyHistory).toEqual(facility.vacancyHistory);
+    expect(structured.vacancyHistory).toEqual(facility.vacancyHistory.map((entry) => expect.objectContaining(entry)));
     expect(structured.pageUrl).toBe(`https://osaka.hoiku-map.com/facility/${encodeURIComponent(facility.id)}/`);
     expect(structured.mapUrl).toBe(
       `https://osaka.hoiku-map.com/?ward=${facility.ward}&facility=${encodeURIComponent(facility.id)}`,
     );
     expect(structured.walking).toBeUndefined();
     expect(text).toContain(facility.name);
+  });
+
+  it('空き人数の推移を、過去の入所月と現在の入所月を区別して返す', async () => {
+    const { structured, text } = await callTool(
+      'get_facility',
+      { id: facility.id },
+      v.object({
+        wardData: v.object({ currentAdmissionMonth: v.string(), currentAdmissionMonthLabel: v.string() }),
+        vacancyHistory: v.array(v.object({ month: v.string(), admissionMonth: v.string(), admissionMonthLabel: v.string() })),
+        vacancyHistoryNote: v.string(),
+      }),
+    );
+    const current = ward.admissionDate.slice(0, 7);
+    const past = facility.vacancyHistory[0].month;
+    const label = (month: string) => `${month.slice(0, 4)}年${Number(month.slice(5, 7))}月入所`;
+    expect(past < current).toBe(true);
+    expect(structured.wardData).toEqual({ currentAdmissionMonth: current, currentAdmissionMonthLabel: label(current) });
+    expect(structured.vacancyHistory[0]).toEqual({ month: past, admissionMonth: past, admissionMonthLabel: label(past) });
+    expect(structured.vacancyHistoryNote).toContain(current);
+    expect(text).toContain('空き人数の推移（入所月別）:');
+    expect(text).toContain(`- ${label(past)}: `);
+    expect(text).toContain(`- ${label(current)}（現在）: `);
   });
 
   it('origin を渡すと徒歩時間と Google マップの徒歩ルートを返す', async () => {

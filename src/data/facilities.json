@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T11:45:58.739Z",
+  "generatedAt": "2026-12-07T15:32:54.126Z",
   "citySnapshot": "2026-12-04",
   "wards": [
     {
@@ -15246,8 +15246,8 @@
       "detailType": null,
       "ownership": null,
       "operator": "株式会社EXY",
-      "postalCode": "550-0013",
-      "address": "大阪市西区新町1-19-3 サンライズ新町ビル1・2F",
+      "postalCode": "550-0015",
+      "address": "大阪市西区南堀江3-7-12 エムテック南堀江1階",
       "phone": "06-6539-8484",
       "lat": 34.67026111884,
       "lng": 135.48865050212,
@@ -15265,19 +15265,19 @@
         "byAge": []
       },
       "hours": {
-        "weekday": "07:30〜18:30",
-        "saturday": "07:30〜18:30",
-        "holiday": "07:30〜18:30"
+        "weekday": "08:00〜19:00",
+        "saturday": "08:00〜19:00",
+        "holiday": "08:00〜19:00"
       },
       "services": [
         "日祝保育",
         "国の無償化対象"
       ],
       "approvedOn": null,
-      "note": "月極保育の対象は2歳まで。事業開始 平成29年10月10日。",
+      "note": "月極保育の対象は2歳まで。事業開始 平成30年3月1日。",
       "website": null,
       "websiteLabel": null,
-      "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=59",
+      "infoPdfUrl": "https://www.city.osaka.lg.jp/kodomo/cmsfiles/contents/0000585/585842/21_sisetu_itiran_tiikiwaku_ari.pdf#page=67",
       "infoPdfLabel": "市の認可外保育施設一覧(PDF)",
       "vacancyHistory": [
         {
