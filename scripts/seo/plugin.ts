@@ -242,6 +242,12 @@ export function seoPages(): Plugin {
       order: 'post',
       handler(_options, bundle) {
         if (this.environment.name !== 'client') return;
+        for (const asset of Object.values(bundle)) {
+          if (asset.type === 'asset' && asset.originalFileNames.includes(DATA_FILE)) {
+            const source = typeof asset.source === 'string' ? asset.source : Buffer.from(asset.source).toString('utf8');
+            asset.source = JSON.stringify(JSON.parse(source));
+          }
+        }
         const data = loadData();
         const ogImage = ogImageMeta(data);
         const template = bundle[WARD_TEMPLATE];
