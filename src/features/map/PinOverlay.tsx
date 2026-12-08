@@ -138,7 +138,7 @@ export function PinOverlay({
     const hit = pick(point);
     return hit ? (hit.kind === 'home' ? 'home' : hit.id) : null;
   });
-  const cachedThemeRef = useRef<ReturnType<typeof readPinTheme> | null>(null);
+  const getTheme = useEffectEvent(() => readPinTheme(theme));
   const appliedThemeRef = useRef<Theme | null>(null);
   useEffect(() => {
     if (!map) return undefined;
@@ -146,10 +146,6 @@ export function PinOverlay({
     canvas.setAttribute('aria-describedby', hintId);
     // 外側の地図 region と同名のランドマークを重ねない。
     canvas.setAttribute('role', 'group');
-    const getTheme = () => {
-      if (!cachedThemeRef.current) cachedThemeRef.current = readPinTheme(map.getContainer());
-      return cachedThemeRef.current;
-    };
     const applyTheme = () => {
       if (!map.getLayer(ROUTE_SOURCE)) return;
       const accent = getTheme().accent;
@@ -231,10 +227,8 @@ export function PinOverlay({
     if (appliedThemeRef.current === theme) return;
     const isSwitch = appliedThemeRef.current !== null;
     appliedThemeRef.current = theme;
-    cachedThemeRef.current = null;
     if (!isSwitch) return;
-    const nextTheme = readPinTheme(map.getContainer());
-    cachedThemeRef.current = nextTheme;
+    const nextTheme = readPinTheme(theme);
     const pixelRatio = map.getPixelRatio();
     for (const id of map.listImages()) {
       const face = parsePinImageId(id);
