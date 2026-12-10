@@ -1,6 +1,6 @@
 import type { Facility, Ward } from '../../src/schema.ts';
 import type { WardConfig } from '../wards.ts';
-import type { Warn } from './types.ts';
+import type { Reporter } from './types.ts';
 import type { WardInputs } from './inputs.ts';
 import { normName } from './text.ts';
 
@@ -23,7 +23,7 @@ export function finishWard(
   wardFacilities: Facility[],
   input: WardInputs,
   kigyoAsOf: string | null,
-  warn: Warn,
+  report: Reporter,
   snapshot: string,
 ): Ward {
   const { wardDetails, websites } = input;
@@ -39,7 +39,7 @@ export function finishWard(
   const knownKeys = new Set([...wardFacilities.map((f) => normName(f.name)), ...renamedKeys]);
   for (const file of [websites, wardDetails]) {
     for (const k of Object.keys(file)) {
-      if (!knownKeys.has(k)) warn(`対応する施設がないキー: ${k}`);
+      if (!knownKeys.has(k)) report.warn('ORPHAN_SUPPLEMENT_KEY', `対応する施設がないキー: ${k}`);
     }
   }
 
