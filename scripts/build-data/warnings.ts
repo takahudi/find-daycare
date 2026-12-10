@@ -24,15 +24,20 @@ export function diffWarnings(previous: readonly string[], current: readonly stri
   return { added, resolved };
 }
 
-/** 前回コミットした警告と比べてから、今回の警告で置き換える */
-export async function replaceWarnings(file: string, warnings: readonly string[]): Promise<WarningsDiff> {
-  const previous = await readFile(file, 'utf8').then(
+/** 警告ファイルを1行1件で読む（なければ空配列） */
+export function readWarnings(file: string): Promise<string[]> {
+  return readFile(file, 'utf8').then(
     (text) => text.split('\n').filter(Boolean),
     (error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') return [];
       throw error;
     },
   );
+}
+
+/** 前回コミットした警告と比べてから、今回の警告で置き換える */
+export async function replaceWarnings(file: string, warnings: readonly string[]): Promise<WarningsDiff> {
+  const previous = await readWarnings(file);
   await writeFile(file, warnings.map((w) => `${w}\n`).join(''));
   return diffWarnings(previous, warnings);
 }

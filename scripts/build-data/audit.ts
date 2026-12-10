@@ -239,7 +239,7 @@ export function auditDatasetDiff(previous: Dataset, current: Dataset): AuditFind
       if (regressed.length) add('warn', 'FACILITY_DETAIL_REGRESSION', `前回あった ${regressed.join('・')} がなくなった`);
       if (regressed.includes('capacity') || regressed.includes('hours')) regressedIds.push(prev.id);
 
-      const [prevKey, currKey] = [addressKey(prev.address, wardName), addressKey(curr.address, wardName)];
+      const [prevKey, currKey] = [comparableAddressKey(prev.address, wardName), comparableAddressKey(curr.address, wardName)];
       const addressChanged = prevKey !== currKey;
       if (addressChanged) add('warn', 'FACILITY_ADDRESS_CHANGED', `所在地が変わった: ${prev.address} → ${curr.address}`);
       const moved = distanceMeters(prev, curr);
@@ -259,15 +259,33 @@ export function auditDatasetDiff(previous: Dataset, current: Dataset): AuditFind
   return findings;
 }
 
+/** 前回の build-warnings.txt で住所検索に失敗した施設 ID（次のビルドで再試行する） */
+export function failedGeocodeFacilityIds(warnings: readonly string[]): Set<string> {
+  const ids = new Set<string>();
+  for (const line of warnings) {
+    const id = line.match(
+      /^\[[^\]]+\] \[GEOCODE_CROSSCHECK_FAILED\] .*（([^）]+)）の所在地を照合のために住所検索できなかった:/,
+    )?.[1];
+    if (id) ids.add(id);
+  }
+  return ids;
+}
+
 /**
- * 住所検索で座標を照合する施設。新しい施設と、前回から所在地が変わったか位置が動いた施設だけにして、
+ * 住所検索で座標を照合する施設。新しい施設・前回から所在地が変わったか位置が動いた施設・前回照合に失敗した施設だけにして、
  * 変わらない再ビルドでは国土地理院に問い合わせない。前回のデータがなければ（初回）照合しない
  */
-export function selectFacilitiesForGeocodeCheck(previous: Dataset | null, current: Dataset, verifyAll: boolean): Facility[] {
+export function selectFacilitiesForGeocodeCheck(
+  previous: Dataset | null,
+  current: Dataset,
+  verifyAll: boolean,
+  retryIds: ReadonlySet<string> = new Set(),
+): Facility[] {
   if (verifyAll) return current.facilities;
-  if (!previous) return [];
+  if (!previous) return current.facilities.filter((f) => retryIds.has(f.id));
   const previousById = new Map(previous.facilities.map((f) => [f.id, f]));
   return current.facilities.filter((f) => {
+    if (retryIds.has(f.id)) return true;
     const prev = previousById.get(f.id);
     return (
       !prev ||

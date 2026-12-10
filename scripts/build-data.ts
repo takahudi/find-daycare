@@ -41,12 +41,13 @@ import { reconcileVacancies } from './build-data/reconcile.ts';
 import { buildKigyo } from './build-data/kigyo.ts';
 import { readManifest, SNAPSHOT_IDS } from './snapshots.ts';
 import { finishWard } from './build-data/ward.ts';
-import { replaceWarnings } from './build-data/warnings.ts';
+import { readWarnings, replaceWarnings } from './build-data/warnings.ts';
 import { attachVacancyHistory, loadVacancySnapshots, writeVacancySnapshots } from './build-data/vacancy-history.ts';
 import {
   auditCoordinateAddressMatches,
   auditDatasetDiff,
   auditDatasetInvariants,
+  failedGeocodeFacilityIds,
   formatAuditFinding,
   selectFacilitiesForGeocodeCheck,
   type AuditFinding,
@@ -120,9 +121,10 @@ const previous = await readFile(OUT, 'utf8').then(
 );
 findings.push(...auditDatasetInvariants(data), ...(previous ? auditDatasetDiff(previous, data) : []));
 
-// 所在地と座標の照合。対象の施設でキャッシュにない住所だけ住所検索する
+// 所在地と座標の照合。対象の施設でキャッシュにない住所だけ住所検索する（前回失敗した施設も再試行する）
+const retryGeocodeIds = failedGeocodeFacilityIds(await readWarnings(WARNINGS));
 const geocodedWards = new Set<string>();
-for (const f of selectFacilitiesForGeocodeCheck(previous, data, args['verify-coords'])) {
+for (const f of selectFacilitiesForGeocodeCheck(previous, data, args['verify-coords'], retryGeocodeIds)) {
   const cache = geocodeCaches.get(f.ward);
   if (!cache) throw new Error(`${f.wardName}: 住所検索のキャッシュがない`);
   if (cache[geocodeQuery(f.address)]) continue;

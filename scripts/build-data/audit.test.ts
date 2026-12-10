@@ -10,6 +10,7 @@ import {
   auditDatasetDiff,
   auditDatasetInvariants,
   extractionDropIssues,
+  failedGeocodeFacilityIds,
   formatAuditFinding,
   selectFacilitiesForGeocodeCheck,
   type AuditFinding,
@@ -241,6 +242,11 @@ describe('前回のデータからの退行（auditDatasetDiff）', () => {
       'warn:FACILITY_ADDRESS_CHANGED:f0',
       'warn:FACILITY_POSITION_JUMPED:f0',
     ]);
+
+    // 空白の有無など表記の違いだけでは所在地変更とみなさず、1500m超の移動は error にする
+    const prevCosmetic = ward(10, (i) => (i === 0 ? { address: '大阪市北区石町2-1-7' } : {}));
+    const currCosmetic = ward(10, (i) => (i === 0 ? { address: '大阪市北区石町 2-1-7', lat: 34.72 } : {}));
+    expect(codes(auditDatasetDiff(dataset(prevCosmetic), dataset(currCosmetic)))).toEqual(['error:FACILITY_POSITION_JUMPED:f0']);
   });
 });
 
@@ -279,6 +285,19 @@ describe('住所検索で照合する施設（selectFacilitiesForGeocodeCheck）
     expect(ids(selectFacilitiesForGeocodeCheck(dataset([minamihorie]), dataset([overwritten]), false))).toEqual([
       'nishi-kigyo-14',
     ]);
+  });
+
+  it('前回のビルドで照合に失敗した施設は、所在地が変わっていなくても再試行の対象にする', () => {
+    const line = formatAuditFinding({
+      severity: 'warn',
+      code: 'GEOCODE_CROSSCHECK_FAILED',
+      wardName: '北区',
+      facilityId: 'a',
+      message: 'A保育園（分園）（a）の所在地を照合のために住所検索できなかった: 住所検索に失敗 (503): 大阪市北区梅田1-1-1',
+    });
+    const retryIds = failedGeocodeFacilityIds([line, '[北区] [LIST_UNMATCHED] 施設一覧に見つからない: B']);
+    expect([...retryIds]).toEqual(['a']);
+    expect(ids(selectFacilitiesForGeocodeCheck(dataset(before), dataset(before), false, retryIds))).toEqual(['a']);
   });
 });
 
