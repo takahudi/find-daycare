@@ -26,6 +26,22 @@ export function addressKey(address: string, wardName: string) {
     .replace(/[－ー―]/g, '-')
     .match(/^\D+\d+(?:-\d+)*/)?.[0];
 }
+/**
+ * 資料どうしの所在地の食い違いを調べるための addressKey。対応付けには使わない。
+ * 町名・番地の中の空白、「ケ」「ヶ」・「ノ」「之」の書き分け、「玉津二-11」の漢数字、町名の末尾の「町」の有無（「東野田」「東野田町」）を吸収する
+ */
+export const comparableAddressKey = (address: string, wardName: string) =>
+  addressKey(
+    address
+      .normalize('NFKC')
+      // 「千代崎 1 -15 -8」「今福西 1-16-4」の空白。番地と階の間の空白（「1-1-31 6階」）は残す
+      .replace(/\s*-\s*/g, '-')
+      .replace(/(\D)\s+(?=\d)/g, '$1')
+      .replace(/ケ/g, 'ヶ')
+      .replace(/[ノ之]/g, 'の')
+      .replace(/[一二三四五六七八九](?=[-－ー―])/g, (n) => String('一二三四五六七八九'.indexOf(n) + 1)),
+    wardName,
+  )?.replace(/町(?=\d)/, '');
 export const cell = (v: CellValue) => String(v).normalize('NFKC').replace(/\s+/g, ' ').trim();
 
 export const vacancy = (v: CellValue): number | null => {

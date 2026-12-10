@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Facility } from '../../src/schema.ts';
 import type { WardConfig } from '../wards.ts';
-import type { Warn } from './types.ts';
+import type { Reporter } from './types.ts';
 import { SRC } from './inputs.ts';
 import { decode, tableRows, isHeaderRow } from './html.ts';
 import { xlsxTable } from './xlsx.ts';
@@ -21,7 +21,7 @@ const WARD_ROW_ALIASES: Record<string, string> = {
   日輪学園保育所: '日輪学園',
 };
 
-export async function reconcileVacancies(ward: WardConfig, wardFacilities: Facility[], warn: Warn) {
+export async function reconcileVacancies(ward: WardConfig, wardFacilities: Facility[], report: Reporter) {
   // 区によって xlsx（東成区）またはページ本文の表（天王寺区）で公表している。PDFのみの区（中央区）は目視で照合する
   // 「第2」と「第二」の表記ゆれ（生野区の表とCSV）や「・」の有無（鶴見区「えがおの森保育園・つるみ」）、括弧の種類も同じ名前として扱う
   // 「(夜間)」は外さない（北区の大淀保育所は昼間と夜間で別の行・別の施設）
@@ -115,7 +115,7 @@ export async function reconcileVacancies(ward: WardConfig, wardFacilities: Facil
       // CSVの名前に法人名が前に付いている施設（都島区「社会福祉法人 大阪婦人ホーム 子ロバ乳児園」）
       wardFacilities.find((x) => keys.some((k) => k.length >= 4 && stripCity(x.name).endsWith(k)));
     if (!f) {
-      warn(`区の空き情報の施設がCSVにない: ${names.join(' / ')}`);
+      report.warn('VACANCY_ROW_MISSING_IN_CSV', `区の空き情報の施設がCSVにない: ${names.join(' / ')}`);
       continue;
     }
     // 「調整中」はCSVでも同じ表記で、空き人数なし（注記つき）として扱っている
@@ -154,7 +154,10 @@ export async function reconcileVacancies(ward: WardConfig, wardFacilities: Facil
         return vs.length ? vs.reduce((a, b) => a + b, 0) : null;
       });
       if (expected.some((v, i) => (v ?? 0) !== (combined[i] ?? 0))) {
-        warn(`区の空き情報（本園・分園の合計）とCSVが不一致: ${f.name} 区=${expected.join(',')} CSV合計=${combined.join(',')}`);
+        report.warn(
+          'VACANCY_CSV_MISMATCH',
+          `区の空き情報（本園・分園の合計）とCSVが不一致: ${f.name} 区=${expected.join(',')} CSV合計=${combined.join(',')}`,
+        );
       }
       continue;
     }
@@ -166,7 +169,10 @@ export async function reconcileVacancies(ward: WardConfig, wardFacilities: Facil
     }
     if (expected.some(differs)) {
       // 区の公表値を優先して表示し、市のデータとの違いは注記に残す
-      warn(`区の空き情報とCSVが不一致（区の値を採用）: ${f.name} 区=${expected.join(',')} CSV=${f.vacancies.join(',')}`);
+      report.warn(
+        'VACANCY_CSV_MISMATCH',
+        `区の空き情報とCSVが不一致（区の値を採用）: ${f.name} 区=${expected.join(',')} CSV=${f.vacancies.join(',')}`,
+      );
       const s = f.sharedVacancy;
       const diff = s
         ? [`${s.ages[0]}〜${s.ages.at(-1)}歳であわせて${s.count}人`]

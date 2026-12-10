@@ -1,7 +1,8 @@
 // 大阪市「地域の児童が利用できる認可外保育施設一覧（詳細）」PDFから、
 // 対象区の企業主導型保育事業の開所時間・定員・設置者などを抽出する。
 // 出力: data/<区>/kigyo-details.json （抽出結果の配列。姉妹園が電話番号を共有することがあるので電話番号をキーにしない）
-// Usage: node scripts/extract-kigyo-details.ts
+// Usage: node scripts/extract-kigyo-details.ts [--allow-drop]
+//   --allow-drop  前回より区の件数が2割以上減っても書き出す（既定では急減したら書き出さずに失敗する）
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { validateJson } from './json.ts';
@@ -10,6 +11,7 @@ import { WARDS } from './wards.ts';
 import { pageTextItems } from './pdf-text.ts';
 import { isNinkagaiFacilityType, parsePage, toPositionedTexts } from './kigyo-pdf.ts';
 import type { KigyoDetail } from './data-schema.ts';
+import { assertNoExtractionDrop } from './extract-guard.ts';
 
 const PDF = path.resolve('sources/city/ninkagai_detail.pdf');
 
@@ -38,6 +40,7 @@ for (const { ward, out } of outputs) {
     throw new Error(`${ward.name}: 抽出結果の検証に失敗しました`, { cause: error });
   }
 }
+await assertNoExtractionDrop('kigyo-details.json', new Map(outputs.map(({ ward, out }) => [ward.id, out.length])));
 for (const { ward, out } of outputs) {
   await mkdir(path.resolve('data', ward.id), { recursive: true });
   await writeFile(path.resolve('data', ward.id, 'kigyo-details.json'), JSON.stringify(out, null, 2) + '\n');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { KigyoDetail } from '../data-schema.ts';
 import { matchKigyo } from './kigyo.ts';
+import { comparableAddressKey } from './text.ts';
 
 const detail = (name: string, address: string, phone: string | null): KigyoDetail => ({
   wardTag: '(06西区)',
@@ -57,5 +58,28 @@ describe('企業主導型を市の一覧と対応付ける', () => {
     expect(
       matchKigyo([...details, detail('番地なし', '', '06-1111-1111')], '西区', '06-0000-0000', shortAddress),
     ).toBeUndefined();
+  });
+});
+
+describe('資料どうしの所在地の比較（comparableAddressKey）', () => {
+  it('書き方の違いだけなら同じ所在地とみなす', () => {
+    const same = [
+      ['石ケ辻町18-10 メゾンジュール・イマ1・2階', '大阪市天王寺区石ヶ辻町18-10 メゾンジュールイマ1･2階 202号室', '天王寺区'],
+      ['今福西 1-16-4', '大阪市城東区今福西1-16-4', '城東区'],
+      ['大阪市都島区東野田2-8-7 1F', '大阪市都島区東野田町2-8-7 1F', '都島区'],
+      ['東成区玉津二-11-30 ジョイアルナ1階', '東成区玉津2-11-30', '東成区'],
+      ['西区千代崎 1 -15 -8', '西区千代崎1-15-8', '西区'],
+    ];
+    for (const [a, b, ward] of same) expect(comparableAddressKey(a, ward)).toBe(comparableAddressKey(b, ward));
+  });
+
+  it('番地と階の間の空白はつなげない', () => {
+    expect(comparableAddressKey('境川1-1-31 6階', '西区')).toBe('境川1-1-31');
+  });
+
+  it('番地の違いは残す', () => {
+    expect(comparableAddressKey('生野西2-75-36', '生野区')).not.toBe(
+      comparableAddressKey('大阪市生野区生野西2-7-25 2F', '生野区'),
+    );
   });
 });

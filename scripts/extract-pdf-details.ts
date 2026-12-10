@@ -1,7 +1,8 @@
 // 大阪市「保育施設等一覧」（区別）の各施設基本情報PDFから、
 // 認可定員・開園時間・施設URL・認可年月日・特別保育・ふりがなを抽出する。
 // 出力: data/<区>/pdf-details.json （ファイル名 → 抽出結果）
-// Usage: node scripts/extract-pdf-details.ts
+// Usage: node scripts/extract-pdf-details.ts [--allow-drop]
+//   --allow-drop  前回より区の件数が2割以上減っても書き出す（既定では急減したら書き出さずに失敗する）
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { validateJson } from './json.ts';
@@ -10,6 +11,7 @@ import { WARDS } from './wards.ts';
 import { pageTextItems } from './pdf-text.ts';
 import type { PositionedText } from './pdf-text.ts';
 import type { PdfDetail } from './data-schema.ts';
+import { assertNoExtractionDrop } from './extract-guard.ts';
 
 const SERVICES = [
   '延長保育',
@@ -209,6 +211,7 @@ for (const { ward, out } of outputs) {
 }
 
 for (const { out } of outputs) validateJson('pdf-details.json', out);
+await assertNoExtractionDrop('pdf-details.json', new Map(outputs.map(({ ward, out }) => [ward.id, Object.keys(out).length])));
 for (const { ward, out } of outputs) {
   await mkdir(path.resolve('data', ward.id), { recursive: true });
   await writeFile(path.resolve('data', ward.id, 'pdf-details.json'), JSON.stringify(out, null, 2) + '\n');

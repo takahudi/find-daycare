@@ -1,8 +1,8 @@
 import type { Facility } from '../../src/schema.ts';
 import type { WardConfig } from '../wards.ts';
-import type { Warn } from './types.ts';
+import type { Reporter } from './types.ts';
 import type { ListedFacility, WardInputs } from './inputs.ts';
-import { addressKey, cell, normName, normPhone, parseShared, vacancy } from './text.ts';
+import { addressKey, cell, comparableAddressKey, normName, normPhone, parseShared, vacancy } from './text.ts';
 
 // 空き情報CSVで施設情報PDFのURLが空欄の施設（施設一覧ページ上のPDFと名称で対応付け）
 const PDF_FALLBACK: Record<string, string> = {
@@ -30,7 +30,7 @@ const FACILITY_TYPE: Record<string, LicensedFacilityType> = {
 };
 
 /** 施設一覧（list.xlsx）の施設種別のうち、空き情報CSVの各分類に当たるもの */
-const DETAIL_TYPES: Record<LicensedFacilityType, RegExp> = {
+export const DETAIL_TYPES: Record<LicensedFacilityType, RegExp> = {
   // 保育所型認定こども園に移行した保育所は、CSVの分類が「保育所」のまま残る（西成区の玉出東保育園）
   nursery: /^保育所(?:\(分園\)|型認定こども園)?$/,
   kodomoen: /認定こども園/,
@@ -39,6 +39,7 @@ const DETAIL_TYPES: Record<LicensedFacilityType, RegExp> = {
 /** 分園の名前は本園と対応付けない。一覧の施設種別だけが分園の行（名前に「分園」がない）はCSVの名前にも「分園」がない */
 const branchConflict = (facilityName: string, l: ListedFacility) =>
   /分園/.test(facilityName) ? !/分園/.test(l.name + l.detailType) : /分園/.test(l.name);
+const townName = (address: string, wardName: string) => comparableAddressKey(address, wardName)?.match(/^\D+/)?.[0];
 const sameListing = (a: ListedFacility, b: ListedFacility) =>
   (['detailType', 'ownership', 'postalCode', 'address', 'operator'] as const).every((k) => a[k] === b[k]);
 
@@ -76,7 +77,7 @@ export function matchListedFacility(
   return top.length && top.every((l) => sameListing(l, top[0])) ? top[0] : undefined;
 }
 
-export function buildLicensed(ward: WardConfig, wardRows: string[][], input: WardInputs, warn: Warn): Facility[] {
+export function buildLicensed(ward: WardConfig, wardRows: string[][], input: WardInputs, report: Reporter): Facility[] {
   const { list, pdfDetails, manualDetails, wardDetails, websites, listedPdfs } = input;
   const wardFacilities: Facility[] = [];
   const limitedRows: { id: string; name: string; vacancies: Facility['vacancies'] }[] = [];
@@ -100,7 +101,7 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
     }
     // 分園などで空き人数が本園に含まれる行（全年齢「-」で施設情報もない）は除外する
     if (vacancies.every((v) => v === null) && !csvInfoUrl) {
-      warn(`空き人数が全年齢「-」のため除外: ${name}`);
+      report.info('VACANCY_ALL_DASH_EXCLUDED', `空き人数が全年齢「-」のため除外: ${name}`);
       continue;
     }
     if (!FACILITY_TYPE[category]) throw new Error(`unknown category: ${category}`);
@@ -111,13 +112,23 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
       phone: cell(phone),
       facilityType: FACILITY_TYPE[category],
     });
-    if (!listed) warn(`施設一覧に見つからない: ${name}`);
+    if (!listed) report.warn('LIST_UNMATCHED', `施設一覧に見つからない: ${name}`);
+    const [csvTown, listedTown] = [cell(address), listed?.address ?? ''].map((a) => townName(a, ward.name));
+    if (csvTown && listedTown && csvTown !== listedTown)
+      report.warn(
+        'LICENSED_ADDRESS_MISMATCH',
+        `CSVと施設一覧で所在地の町名が違う: ${name} CSV=${cell(address)} 一覧=${listed?.address}`,
+      );
 
     // CSVのPDFのURLが施設一覧ページにない（リンク切れ）ものは載せない
     const infoUrl = [csvInfoUrl, PDF_FALLBACK[key]].map((u) => u && findListedPdf(u, listedPdfs)).find(Boolean);
-    if (csvInfoUrl && !infoUrl) warn(`CSVの施設情報PDFが施設一覧ページにないため非掲載: ${name} ${csvInfoUrl}`);
+    if (csvInfoUrl && !infoUrl)
+      report.warn('PDF_LINK_MISSING', `CSVの施設情報PDFが施設一覧ページにないため非掲載: ${name} ${csvInfoUrl}`);
     if (csvInfoUrl && infoUrl && infoUrl !== csvInfoUrl)
-      warn(`CSVの施設情報PDFが施設一覧ページで改名されているため、改名後のPDFを使用: ${name} ${infoUrl.split('/').pop()}`);
+      report.info(
+        'PDF_RENAMED',
+        `CSVの施設情報PDFが施設一覧ページで改名されているため、改名後のPDFを使用: ${name} ${infoUrl.split('/').pop()}`,
+      );
     const pdfFile = infoUrl?.split('/').pop();
     const auto = pdfFile ? pdfDetails[pdfFile] : undefined;
     const manual = pdfFile ? manualDetails[pdfFile] : undefined;
@@ -126,7 +137,8 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
       auto || manual || extra?.weekday || extra?.note
         ? { ...extra, ...auto, ...manual, note: manual?.note ?? extra?.note ?? auto?.note ?? null }
         : null;
-    if (!detail?.weekday) warn(`施設の詳細情報（開所時間）なし: ${name}`);
+    // 施設基本情報PDFがあるのに読めなかったものは公開データの検査（PDF_WITHOUT_HOURS）で出す
+    if (!detail?.weekday && !infoUrl) report.warn('DETAIL_HOURS_MISSING', `施設の詳細情報（開所時間）なし: ${name}`);
     // ふりがな: 手動補正 > 基本情報PDF > 空き情報CSV（CSVは仮称・旧名称のままのものがある）
     const reading = (
       extra?.kana ??
@@ -139,7 +151,7 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
     const baseId = `${ward.id}-${sortKey}`;
     const idPdf = csvInfoUrl ? csvInfoUrl.split('/').pop() : pdfFile;
     const id = wardFacilities.some((x) => x.id === baseId) ? `${baseId}-${(idPdf ?? key).replace(/\.pdf$/, '')}` : baseId;
-    if (id !== baseId) warn(`CSVの施設番号 ${sortKey} が重複しているため、IDを ${id} にした: ${name}`);
+    if (id !== baseId) report.warn('CSV_ID_DUPLICATE', `CSVの施設番号 ${sortKey} が重複しているため、IDを ${id} にした: ${name}`);
 
     wardFacilities.push({
       id,

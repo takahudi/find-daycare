@@ -4,10 +4,10 @@ import path from 'node:path';
 import type { Facility } from '../../src/schema.ts';
 import type { WardConfig } from '../wards.ts';
 import type { KigyoDetail } from '../data-schema.ts';
-import type { TableCell, Warn } from './types.ts';
+import type { Reporter, TableCell } from './types.ts';
 import { SRC } from './inputs.ts';
 import type { WardInputs } from './inputs.ts';
-import { addressKey, normName, stripNoteRef, parseShared, vacancy } from './text.ts';
+import { addressKey, comparableAddressKey, normName, stripNoteRef, parseShared, vacancy } from './text.ts';
 import { decode, tableRows, isHeaderRow } from './html.ts';
 import { xlsxTable } from './xlsx.ts';
 import { pdfTableRows } from './pdf.ts';
@@ -70,7 +70,7 @@ export function matchKigyo(
   return samePhone.length === 1 ? { detail: samePhone[0], by: 'phone' } : undefined;
 }
 
-export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn) {
+export async function buildKigyo(ward: WardConfig, input: WardInputs, report: Reporter) {
   const facilities: Facility[] = [];
   const { kigyoDetails, geocodeCache, websites, wardDetails } = input;
   // 空き人数【地域枠】: 区役所「企業主導型保育事業所の空き情報」ページの表。
@@ -87,6 +87,8 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
     decode(table.match(/<caption>([\s\S]*?)<\/caption>/)?.[1] ?? '').match(AS_OF) ?? decode(kigyoHtml).match(AS_OF);
   let kigyoAsOf = asOfMatch ? `${asOfMatch[1].replace(/\s+/g, '')}年${asOfMatch[2]}月${asOfMatch[3]}日現在` : null;
   const surveyDates = new Set<string>();
+  // 2施設が市の一覧の同じ施設に当たったら、どちらかの属性を取り違えている
+  const boundDetails = new Map<KigyoDetail, string>();
   // 区によっては表に「設置者」列がある（天王寺区）。あれば市のPDFより優先する（PDFは改行で途切れることがある）
   // 見出しは1行目のセル（施設名の列を th にしている区があるので、表全体の th は使わない）
   // 空き情報の表: ページ内の表、添付のxlsx（北区）、添付のPDF（生野区）のいずれか
@@ -214,14 +216,33 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
     // 電話番号と所在地が別の施設に当たるときは所在地を優先する（matchKigyo）
     const match = byName ? null : matchKigyo(kigyoDetails, ward.name, phone, shortAddress);
     const d = byName ?? match?.detail;
-    if (!d) warn(`認可外保育施設一覧（詳細）に見つからない: ${name}`);
-    else if (byName) warn(`区の表に所在地がないため、市の一覧の「${d.name}」と施設名で対応付け: ${name}`);
+    if (!d) report.warn('KIGYO_MISSING_DETAIL', `認可外保育施設一覧（詳細）に見つからない: ${name}`);
+    else if (byName)
+      report.info('KIGYO_MATCHED_BY_NAME', `区の表に所在地がないため、市の一覧の「${d.name}」と施設名で対応付け: ${name}`);
     else if (match?.by === 'address-over-phone')
-      warn(
+      report.warn(
+        'KIGYO_ADDRESS_OVER_PHONE',
         `電話番号 ${phone} は市の一覧で「${match.phoneOwners.map((o) => o.name).join('」「')}」のものだが、所在地が一致する「${d.name}」（${d.phone ?? '電話番号なし'}）を優先して対応付け: ${name}`,
       );
-    else if (d.phone === null) warn(`市の一覧に電話番号がないため所在地で対応付け: ${name}`);
-    else if (match?.by === 'address') warn(`電話番号が市の一覧（${d.phone}）と違うため所在地で対応付け: ${name} ${phone}`);
+    else if (d.phone === null)
+      report.info('KIGYO_MATCHED_WITHOUT_PHONE', `市の一覧に電話番号がないため所在地で対応付け: ${name}`);
+    else if (match?.by === 'address')
+      report.warn('KIGYO_PHONE_MISMATCH', `電話番号が市の一覧（${d.phone}）と違うため所在地で対応付け: ${name} ${phone}`);
+    if (d && match?.by === 'phone') {
+      const [own, city] = [comparableAddressKey(shortAddress, ward.name), comparableAddressKey(d.address, ward.name)];
+      if (own && city && own !== city && !own.startsWith(`${city}-`) && !city.startsWith(`${own}-`))
+        report.warn(
+          'KIGYO_PHONE_MATCH_ADDRESS_MISMATCH',
+          `電話番号で対応付けた市の一覧の「${d.name}」と所在地が違う: ${name} 区=${shortAddress} 市=${d.address}`,
+        );
+    }
+    const boundTo = d && boundDetails.get(d);
+    if (boundTo)
+      report.error(
+        'DUPLICATE_SOURCE_DETAIL',
+        `「${boundTo}」と「${name}」が市の一覧の同じ施設「${d.name}」（p${d.page}）に対応付いた`,
+      );
+    else if (d) boundDetails.set(d, name);
     const address = d?.address.normalize('NFKC') ?? `大阪市${ward.name}${shortAddress}`;
     // PDFの表（鶴見区）では、施設名の末尾の語（「ぴじょんがーでん保育園 優」の「優」）が隣の所在地の列に入ってしまうことがある。
     // 市の一覧の名前が、区の表の名前に空白で区切った1語を足しただけなら、市の一覧の名前を使う
