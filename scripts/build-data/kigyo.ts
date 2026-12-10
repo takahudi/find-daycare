@@ -7,7 +7,7 @@ import type { KigyoDetail } from '../data-schema.ts';
 import type { TableCell, Warn } from './types.ts';
 import { SRC } from './inputs.ts';
 import type { WardInputs } from './inputs.ts';
-import { normName, stripNoteRef, parseShared, vacancy } from './text.ts';
+import { addressKey, normName, stripNoteRef, parseShared, vacancy } from './text.ts';
 import { decode, tableRows, isHeaderRow } from './html.ts';
 import { xlsxTable } from './xlsx.ts';
 import { pdfTableRows } from './pdf.ts';
@@ -35,46 +35,39 @@ function pickOperator(fromPdf: string | undefined, fromWard: string | undefined)
   return i === p.length && w.length > p.length ? fromWard : fromPdf;
 }
 
-type MatchedKigyo = KigyoDetail & { phone: string };
-
-function withPhone(detail: KigyoDetail, phone: string): MatchedKigyo {
-  return { ...detail, phone };
-}
-
-/** 番地までの所在地。「靭」「靱」の異体字や、部屋番号を番地に続けて書くか（1-15-9-201）建物名の後に書くかの違いを吸収する */
-function addressKey(address: string, wardName: string) {
-  return address
-    .normalize('NFKC')
-    .replace(/^大阪市/, '')
-    .replace(new RegExp(`^${wardName}`), '')
-    .replace(/靭/g, '靱')
-    .replace(/[－ー―]/g, '-')
-    .match(/^\D+\d+(?:-\d+)*/)?.[0];
-}
-
-function kigyoByAddress(details: Record<string, KigyoDetail>, wardName: string, address: string): MatchedKigyo | undefined {
+function kigyoByAddress(details: readonly KigyoDetail[], wardName: string, address: string) {
   const target = addressKey(address, wardName);
   if (!target) return undefined;
-  const entries = Object.entries(details);
-  const prefixHits = entries.filter(([, d]) => {
+  const prefixHits = details.filter((d) => {
     const k = addressKey(d.address, wardName);
     return k && (k.startsWith(`${target}-`) || target.startsWith(`${k}-`));
   });
-  const hit =
-    entries.find(([, d]) => addressKey(d.address, wardName) === target) ?? (prefixHits.length === 1 ? prefixHits[0] : undefined);
-  return hit && withPhone(hit[1], hit[0]);
+  return details.find((d) => addressKey(d.address, wardName) === target) ?? (prefixHits.length === 1 ? prefixHits[0] : undefined);
 }
 
+type KigyoMatch =
+  | { by: 'phone' | 'address'; detail: KigyoDetail }
+  /** 電話番号は別の施設（phoneOwners）のものだが、所在地の一致する施設を採った */
+  | { by: 'address-over-phone'; detail: KigyoDetail; phoneOwners: KigyoDetail[] };
+
 /**
- * 区の表の施設を市の一覧（電話番号がキー）と対応付ける。所在地が別の施設に当たるときは所在地を優先する。
- * 姉妹園が本部の電話番号を共通で載せている（西区 COCOROHOIKUEN 新町園・南堀江園）と、電話番号では別の園に当たるため
+ * 区の表の施設を市の一覧と対応付ける。所在地で当たればそれを優先し、電話番号は1施設だけを指すときに限って使う。
+ * 姉妹園が本部の電話番号を共通で載せている（COCOROHOIKUEN の各園、西区のグローバル北堀江・南堀江第２）ため
  */
-export function matchKigyo(details: Record<string, KigyoDetail>, wardName: string, phone: string, shortAddress: string) {
+export function matchKigyo(
+  details: readonly KigyoDetail[],
+  wardName: string,
+  phone: string,
+  shortAddress: string,
+): KigyoMatch | undefined {
   const byAddress = kigyoByAddress(details, wardName, shortAddress);
-  const byPhone = details[phone];
-  if (byAddress && byAddress.phone !== phone)
-    return { detail: byAddress, by: byPhone ? ('address-over-phone' as const) : ('address' as const) };
-  return byPhone ? { detail: withPhone(byPhone, phone), by: 'phone' as const } : undefined;
+  const samePhone = details.filter((d) => d.phone === phone);
+  if (byAddress?.phone === phone) return { detail: byAddress, by: 'phone' };
+  if (byAddress)
+    return samePhone.length
+      ? { detail: byAddress, by: 'address-over-phone', phoneOwners: samePhone }
+      : { detail: byAddress, by: 'address' };
+  return samePhone.length === 1 ? { detail: samePhone[0], by: 'phone' } : undefined;
 }
 
 export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn) {
@@ -166,16 +159,16 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
     let infoCells = ownInfoCells;
     // 区の表に所在地も補う資料もない区（福島区）は、市の認可外保育施設一覧（詳細）と施設名で対応付ける
     // （区の表と市の一覧で冠の有無が違うことがあるので、どちらかがもう一方を含むものを1件だけ探す）
-    let byName: MatchedKigyo | null = null;
+    let byName: KigyoDetail | null = null;
     if (!infoCells.length && !infoRows.length) {
       const k = infoKey(name);
-      const hits = Object.entries(kigyoDetails).filter(([, d]) => {
+      const hits = kigyoDetails.filter((d) => {
         const dk = infoKey(d.name);
         return dk === k || (Math.min(dk.length, k.length) >= 4 && (dk.includes(k) || k.includes(dk)));
       });
       if (hits.length !== 1)
         throw new Error(`${ward.name}: 企業主導型を市の一覧と施設名で対応付けられない: ${name}（候補${hits.length}件）`);
-      byName = withPhone(hits[0][1], hits[0][0]);
+      [byName] = hits;
     } else if (!infoCells.length) {
       const key = infoKey(name);
       const info = infoRows.find((r) => r.length > 1 && infoKey(r[0].text) === (KIGYO_INFO_ALIASES[key] ?? key));
@@ -211,7 +204,7 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
       .join(' ')
       // 電話番号の区切りに「‐」（U+2010）を使う区（大正区）もある
       .replace(/(\d)[‐‑－―ー](?=\d)/g, '$1-');
-    const phone = byName?.phone ?? infoText.match(/0\d{1,4}-\d{1,4}-\d{3,4}/)?.[0];
+    const phone = byName ? byName.phone : infoText.match(/0\d{1,4}-\d{1,4}-\d{3,4}/)?.[0];
     if (!phone) throw new Error(`${ward.name}: 企業主導型の電話番号が読めない: ${name}`);
     const shortAddress = infoText
       .replace(phone, '')
@@ -225,9 +218,9 @@ export async function buildKigyo(ward: WardConfig, input: WardInputs, warn: Warn
     else if (byName) warn(`区の表に所在地がないため、市の一覧の「${d.name}」と施設名で対応付け: ${name}`);
     else if (match?.by === 'address-over-phone')
       warn(
-        `電話番号 ${phone} は市の一覧で「${kigyoDetails[phone].name}」のものだが、所在地が一致する「${d.name}」（${d.phone}）を優先して対応付け: ${name}`,
+        `電話番号 ${phone} は市の一覧で「${match.phoneOwners.map((o) => o.name).join('」「')}」のものだが、所在地が一致する「${d.name}」（${d.phone ?? '電話番号なし'}）を優先して対応付け: ${name}`,
       );
-    else if (d.phone.startsWith('(電話番号なし)')) warn(`市の一覧に電話番号がないため所在地で対応付け: ${name}`);
+    else if (d.phone === null) warn(`市の一覧に電話番号がないため所在地で対応付け: ${name}`);
     else if (match?.by === 'address') warn(`電話番号が市の一覧（${d.phone}）と違うため所在地で対応付け: ${name} ${phone}`);
     const address = d?.address.normalize('NFKC') ?? `大阪市${ward.name}${shortAddress}`;
     // PDFの表（鶴見区）では、施設名の末尾の語（「ぴじょんがーでん保育園 優」の「優」）が隣の所在地の列に入ってしまうことがある。

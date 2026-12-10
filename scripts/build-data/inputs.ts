@@ -14,7 +14,7 @@ const DATA = path.resolve('data');
 const readJson = async <K extends keyof WardDataFiles>(wardId: string, name: K) => {
   const file = path.join(DATA, wardId, name);
   try {
-    return parseJson(existsSync(file) ? await readFile(file, 'utf8') : '{}', name);
+    return parseJson(existsSync(file) ? await readFile(file, 'utf8') : name === 'kigyo-details.json' ? '[]' : '{}', name);
   } catch (error) {
     throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
@@ -51,3 +51,4 @@ export async function loadWardInputs(ward: WardConfig) {
 }
 
 export type WardInputs = Awaited<ReturnType<typeof loadWardInputs>>;
+export type ListedFacility = WardInputs['list'][number];

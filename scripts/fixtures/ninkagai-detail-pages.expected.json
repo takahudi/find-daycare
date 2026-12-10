@@ -1,5 +1,130 @@
 [
   {
+    "page": 3,
+    "blocks": [
+      {
+        "wardTag": "(01北区)",
+        "phone": "080-6543-5259",
+        "hours": {
+          "weekday": "09:00〜18:00"
+        },
+        "capacity": 5,
+        "monthlyUpTo": null,
+        "freeOfCharge": false,
+        "name": "キッズスクウェア大阪堂島浜タワー",
+        "startedOn": "令和7年8月1日",
+        "certifiedOn": "令和8年2月1日",
+        "type": "ベビーホテル",
+        "postalCode": "530-0001",
+        "address": "大阪市北区堂島浜1丁目1番27号大阪堂島浜タワー1階",
+        "operator": "株式会社アルファコーポレーション"
+      },
+      {
+        "wardTag": "(01北区)",
+        "phone": "06-6136-8370",
+        "hours": {
+          "weekday": "09:30〜17:30",
+          "saturday": "09:30〜17:30",
+          "holiday": "09:30〜17:30"
+        },
+        "capacity": 5,
+        "monthlyUpTo": null,
+        "freeOfCharge": false,
+        "name": "キッズスクウェア大阪梅田ツインタワーズ・サウス",
+        "startedOn": "令和4年10月1日",
+        "certifiedOn": "令和5年3月31日",
+        "type": "ベビーホテル",
+        "postalCode": "530-0001",
+        "address": "大阪市北区梅田1-13-1 大阪梅田ツインタワーズ・サウス13階",
+        "operator": "阪神電気鉄道株式会社"
+      }
+    ]
+  },
+  {
+    "page": 4,
+    "blocks": [
+      {
+        "wardTag": "(01北区)",
+        "phone": "06-6743-4577",
+        "hours": {
+          "weekday": "08:00〜21:00",
+          "saturday": "08:00〜21:00",
+          "holiday": "08:00〜21:00"
+        },
+        "capacity": 12,
+        "monthlyUpTo": "2歳",
+        "freeOfCharge": true,
+        "name": "リトカ知育保育園 梅田24時間園",
+        "startedOn": "令和元年6月1日",
+        "certifiedOn": "令和2年1月31日",
+        "type": "企業主導型保育事業",
+        "postalCode": "530-0003",
+        "address": "大阪市北区堂島1-5-4 はつ根ビル3F",
+        "operator": "フレスデザイン株式会社"
+      },
+      {
+        "wardTag": "(01北区)",
+        "phone": "06-6448-1500",
+        "hours": {
+          "weekday": "10:00〜21:00",
+          "saturday": "10:00〜21:00",
+          "holiday": "10:00〜21:00"
+        },
+        "capacity": 20,
+        "monthlyUpTo": null,
+        "freeOfCharge": false,
+        "name": "リトルメイト",
+        "certifiedOn": "平成21年10月22日",
+        "type": "ベビーホテル",
+        "postalCode": "530-0005",
+        "address": "大阪市北区中之島5-3-68 リーガロイヤルホテルウエストウイング3F",
+        "operator": "株式会社リトルメイト"
+      }
+    ]
+  },
+  {
+    "page": 6,
+    "blocks": [
+      {
+        "wardTag": "(01北区)",
+        "phone": "06-6359-8056",
+        "hours": {
+          "weekday": "09:30〜15:00",
+          "saturday": "09:00〜12:00"
+        },
+        "capacity": 20,
+        "monthlyUpTo": "5歳",
+        "freeOfCharge": true,
+        "name": "キッズパークアカデミー",
+        "startedOn": "平成16年1月13日",
+        "certifiedOn": "平成20年5月14日",
+        "type": "その他認可外保育施設",
+        "postalCode": "530-0021",
+        "address": "大阪市北区浮田2-2-28",
+        "operator": "山方 亜紀"
+      },
+      {
+        "wardTag": "(01北区)",
+        "phone": "06-6292-4040",
+        "hours": {
+          "weekday": "07:30〜20:30",
+          "saturday": "07:30〜20:30",
+          "holiday": "07:30〜20:30"
+        },
+        "capacity": 19,
+        "monthlyUpTo": "2歳",
+        "freeOfCharge": true,
+        "name": "ドレミ保育園 天六園",
+        "startedOn": "令和元年5月14日",
+        "certifiedOn": "令和元年9月30日",
+        "type": "企業主導型保育事業",
+        "postalCode": "530-0022",
+        "address": "大阪市北区浪花町14-34 アジュレーブ天六1階",
+        "operator": "株式会社AEG"
+      }
+    ]
+  },
+  {
     "page": 24,
     "blocks": [
       {
@@ -155,10 +280,10 @@
         "name": "スマイルインターナショナルプリスクール森ノ宮校",
         "startedOn": "平成31年3月20日",
         "certifiedOn": "令和2年2月28日",
+        "type": "企業主導型保育事業",
         "postalCode": "540-0005",
         "address": "大阪市中央区上町1-1-23 アルシオーネ上町2F",
-        "operator": "アットスマイル株式会社",
-        "type": "企業主導型保育事業"
+        "operator": "アットスマイル株式会社"
       }
     ]
   },
@@ -195,10 +320,10 @@
         "name": "ヤクルト西淀川保育ルーム",
         "startedOn": "平成6年10月4日",
         "certifiedOn": "令和元年11月29日",
-        "operator": "南大阪ヤクルト販売株式会社",
         "type": "事業所内保育事業",
         "postalCode": "555-0032",
-        "address": "大阪市西淀川区大和田3-4-18"
+        "address": "大阪市西淀川区大和田3-4-18",
+        "operator": "南大阪ヤクルト販売株式会社"
       }
     ]
   },

@@ -4,7 +4,8 @@ import type { KigyoDetail } from './data-schema.ts';
 import type { PositionedText } from './pdf-text.ts';
 
 type BlockField = 'name' | 'type' | 'address';
-type KigyoBlock = Omit<KigyoDetail, BlockField | 'page'> & Partial<Pick<KigyoDetail, BlockField>>;
+/** 施設種別は企業主導型以外もそのまま読む（読めた値の検査は extract-kigyo-details.ts） */
+type KigyoBlock = Omit<KigyoDetail, BlockField | 'page'> & Partial<Pick<KigyoDetail, 'name' | 'address'>> & { type?: string };
 
 const TIME = /^\d{1,2}:\d{2}$/;
 const DATE = /^(平成|令和)\S*年\S*月\S*日$/;
@@ -21,29 +22,68 @@ export function toPositionedTexts(items: TextItem[]): PositionedText[] {
   return items.map((i) => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5] })).filter((i) => i.s);
 }
 
+/** 施設種別の欄の値（凡例のページに載る5種類） */
+export const NINKAGAI_FACILITY_TYPES = [
+  '企業主導型保育事業',
+  'その他認可外保育施設',
+  'ベビーホテル',
+  '事業所内保育事業',
+  '幼稚園併設施設',
+] as const;
+export type NinkagaiFacilityType = (typeof NINKAGAI_FACILITY_TYPES)[number];
+export const isNinkagaiFacilityType = (s: string | undefined): s is NinkagaiFacilityType =>
+  (NINKAGAI_FACILITY_TYPES as readonly (string | undefined)[]).includes(s);
+
+/** 見出しの列（「施 設 種 別」などを1文字ずつ置いた列）の右端 */
+const LABEL_COLUMN_END = 135;
+
+const sameRow = (a: PositionedText, b: PositionedText) => Math.abs(a.y - b.y) <= 2;
+
 /**
  * 1施設分（ページの上段または下段）のトークン列から各項目を読む。
- * 項目は「ラベルの直後の値」という隣接関係だけで判定するので、段内でのテキストの出現順には依存しない。
+ * テキストの出現順は見た目の順と違うことがある（北区のリトカ知育保育園 梅田24時間園）ので、
+ * 値は見出しとの位置関係で読む。開所時間などの見出しと値が1つの文字列内で並ぶ欄だけ出現順で読む。
  */
 function parseBlock(items: PositionedText[]): KigyoBlock {
   const tokens = items.map((i) => i.s);
+  const heads = items.filter((i) => i.x < LABEL_COLUMN_END);
+  const labelRow = (label: string) =>
+    heads.find(
+      (h) =>
+        heads
+          .filter((o) => sameRow(o, h))
+          .sort((a, b) => a.x - b.x)
+          .map((o) => o.s)
+          .join('')
+          .replace(/\s+/g, '') === label,
+    );
+  // 見出しと同じ行の値を左から順に。施設所在地の欄だけは2行（郵便番号が見出しより上、住所が下）
+  const valuesBeside = (label: string, within = 2) => {
+    const at = labelRow(label);
+    return at
+      ? items
+          .filter((i) => i.x >= LABEL_COLUMN_END && Math.abs(i.y - at.y) <= within)
+          .sort((a, b) => (sameRow(a, b) ? a.x - b.x : b.y - a.y))
+          .map((i) => i.s)
+      : [];
+  };
+  // 電話番号の行の右には事業開始日の欄が続く
+  const [phone] = valuesBeside('電話番号');
   // 電話番号の欄が空欄の施設（西淀川区の西大阪保育園）もあるので、番号の形のときだけ電話番号とする
   const block: KigyoBlock = {
     wardTag: tokens[0],
-    phone: /^0\d+-\d+-\d+$/.test(tokens[1]) ? tokens[1] : null,
+    phone: phone && /^0\d+-\d+-\d+$/.test(phone) ? phone : null,
     hours: {},
     capacity: null,
     monthlyUpTo: null,
     freeOfCharge: null,
   };
-  // 施設名と日付は、テキストの出現順ではなくラベルとの位置で読む。
   // 出現順で読むと、施設名には「証明書あり」が、事業開始日には同じ段の「証明書発行日」の日付が入ることがある
-  const sameRow = (a: PositionedText, b: PositionedText) => Math.abs(a.y - b.y) <= 2;
   const dateBeside = (label: RegExp) => {
     const at = items.find((i) => label.test(i.s));
     return at && items.find((i) => sameRow(i, at) && DATE.test(i.s))?.s;
   };
-  const typeLabel = items.find((_, j) => tokens[j] === '施' && tokens[j + 1] === '設' && tokens[j + 2] === '種');
+  const typeLabel = labelRow('施設種別');
   if (typeLabel) {
     // 施設名は区の見出しと「施設種別」の行の間の1行（同じ行の複数の文字列に分かれていることがある）
     const nameRow = items.filter((i) => i.y > typeLabel.y + 5 && i.y < items[0].y - 5).sort((a, b) => a.x - b.x);
@@ -53,6 +93,16 @@ function parseBlock(items: PositionedText[]): KigyoBlock {
   if (startedOn) block.startedOn = startedOn;
   const certifiedOn = dateBeside(/^証\s*明\s*書\s*発\s*行\s*日$/);
   if (certifiedOn) block.certifiedOn = certifiedOn;
+  const [type] = valuesBeside('施設種別');
+  if (type) block.type = type;
+  const [postalCode, ...address] = valuesBeside('施設所在地', 12);
+  if (postalCode && /^\d{3}-\d{4}$/.test(postalCode) && address.length) {
+    block.postalCode = postalCode;
+    block.address = address.join(' ');
+  }
+  // 設置者名は「株式会社」「〇〇」のように分かれていることがある
+  const operator = valuesBeside('設置者').join(' ').normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (operator) block.operator = operator;
   for (let j = 0; j < tokens.length; j++) {
     const t = tokens[j];
     const label = HOURS_LABELS.find(([, re]) => re.test(t))?.[0];
@@ -68,22 +118,6 @@ function parseBlock(items: PositionedText[]): KigyoBlock {
       block.capacity = Number(t.replace('名', ''));
     } else if (/^国の無償化対象/.test(t)) {
       block.freeOfCharge = t === '国の無償化対象';
-    } else if (t === '別' && tokens[j - 1] === '種' && !block.type) {
-      block.type = tokens[j + 1];
-    } else if (/^\d{3}-\d{4}$/.test(t) && !block.postalCode) {
-      block.postalCode = t;
-      block.address = tokens[j + 1];
-    } else if (t === '者' && tokens[j - 1] === '置' && !block.operator) {
-      // 設置者名は「株式会社」「〇〇」のように分かれていることがあるので、次の見出し（開所時間等）までつなげる
-      const parts: string[] = [];
-      // 段内の出現順によっては設置者名の後に施設名（直後が「施 設 種 別」）が続くので、そこでも止める
-      // ページ番号のフッター（「163 ページ」）が続くこともある（西成区のエミリア保育園）
-      const stop = (k: number) =>
-        tokens[k] === '開' || (tokens[k + 1] === '施' && tokens[k + 2] === '設') || /^\d+ ページ$/.test(tokens[k]);
-      for (let k = j + 1; k < tokens.length && !stop(k); k++) {
-        parts.push(tokens[k]);
-      }
-      block.operator = parts.join(' ').normalize('NFKC').replace(/\s+/g, ' ').trim();
     }
   }
   return block;

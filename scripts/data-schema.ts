@@ -44,7 +44,7 @@ const KigyoDetailSchema = v.pipe(
     monthlyUpTo: v.nullable(TextSchema),
     freeOfCharge: v.nullable(v.boolean()),
     name: TextSchema,
-    type: TextSchema,
+    type: v.literal('企業主導型保育事業'),
     postalCode: v.optional(TextSchema),
     address: TextSchema,
     startedOn: v.optional(TextSchema),
@@ -64,6 +64,18 @@ const KigyoDetailSchema = v.pipe(
   v.check(
     ({ startedOn, certifiedOn }) => !startedOn || startedOn !== certifiedOn,
     ({ input }) => `事業開始日が証明書発行日と同じです（証明書発行日を読んでいる）: ${input.startedOn}`,
+  ),
+);
+const kigyoKey = ({ wardTag, name, address }: v.InferOutput<typeof KigyoDetailSchema>) =>
+  [wardTag, name, address].map((s) => s.normalize('NFKC').replace(/\s+/g, '')).join('\n');
+const duplicateKigyo = (details: v.InferOutput<typeof KigyoDetailSchema>[]) =>
+  details.find((d, i) => details.findIndex((e) => kigyoKey(e) === kigyoKey(d)) !== i);
+/** 姉妹園が電話番号を共有することがあるので、電話番号ではなく区・施設名・所在地で1施設1件を保つ */
+const KigyoDetailsSchema = v.pipe(
+  v.array(KigyoDetailSchema),
+  v.check(
+    (details) => !duplicateKigyo(details),
+    ({ input }) => `同じ区・施設名・所在地の施設が重複しています: ${duplicateKigyo(input)?.name}`,
   ),
 );
 const GeocodePositionSchema = v.pipe(
@@ -122,7 +134,7 @@ export const WardDataSchemas = {
   'manual-details.json': v.record(TextSchema, ManualDetailSchema),
   'ward-details.json': v.record(TextSchema, WardDetailSchema),
   'websites.json': v.record(TextSchema, WebsiteSchema),
-  'kigyo-details.json': v.record(TextSchema, KigyoDetailSchema),
+  'kigyo-details.json': KigyoDetailsSchema,
   'geocode-cache.json': v.record(TextSchema, GeocodePositionSchema),
 };
 

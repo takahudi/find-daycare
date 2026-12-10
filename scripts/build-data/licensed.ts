@@ -1,8 +1,8 @@
 import type { Facility } from '../../src/schema.ts';
 import type { WardConfig } from '../wards.ts';
 import type { Warn } from './types.ts';
-import type { WardInputs } from './inputs.ts';
-import { cell, normName, normPhone, parseShared, vacancy } from './text.ts';
+import type { ListedFacility, WardInputs } from './inputs.ts';
+import { addressKey, cell, normName, normPhone, parseShared, vacancy } from './text.ts';
 
 // 空き情報CSVで施設情報PDFのURLが空欄の施設（施設一覧ページ上のPDFと名称で対応付け）
 const PDF_FALLBACK: Record<string, string> = {
@@ -22,11 +22,59 @@ function findListedPdf(url: string, listedPdfs: Set<string>) {
   const same = [...listedPdfs].filter((l) => pdfSlug(l) === pdfSlug(file));
   return same.length === 1 ? url.replace(/[^/]+$/, same[0]) : undefined;
 }
-const FACILITY_TYPE: Record<string, Facility['facilityType']> = {
+type LicensedFacilityType = Exclude<Facility['facilityType'], 'kigyo'>;
+const FACILITY_TYPE: Record<string, LicensedFacilityType> = {
   保育所: 'nursery',
   認定こども園: 'kodomoen',
   地域型: 'community',
 };
+
+/** 施設一覧（list.xlsx）の施設種別のうち、空き情報CSVの各分類に当たるもの */
+const DETAIL_TYPES: Record<LicensedFacilityType, RegExp> = {
+  // 保育所型認定こども園に移行した保育所は、CSVの分類が「保育所」のまま残る（西成区の玉出東保育園）
+  nursery: /^保育所(?:\(分園\)|型認定こども園)?$/,
+  kodomoen: /認定こども園/,
+  community: /^(?:小規模保育|事業所内保育|家庭的保育|居宅訪問型保育)/,
+};
+/** 分園の名前は本園と対応付けない。一覧の施設種別だけが分園の行（名前に「分園」がない）はCSVの名前にも「分園」がない */
+const branchConflict = (facilityName: string, l: ListedFacility) =>
+  /分園/.test(facilityName) ? !/分園/.test(l.name + l.detailType) : /分園/.test(l.name);
+const sameListing = (a: ListedFacility, b: ListedFacility) =>
+  (['detailType', 'ownership', 'postalCode', 'address', 'operator'] as const).every((k) => a[k] === b[k]);
+
+/**
+ * 空き情報CSVの施設を施設一覧の行と対応付ける。法人の本園・分園・姉妹園は電話番号を共有していることがあり、
+ * CSVの電話番号が姉妹園の番号のこともあるので、電話番号だけでは対応付けない。
+ * 施設種別が合い、分園と本園を取り違えない行のうち、施設名の一致 > 所在地（町名・番地）の一致 > 電話番号の一致 の順に選ぶ。
+ * 電話番号は施設名か所在地も近いときだけ使う（一覧の名前は「学校法人〇〇 …すみれ幼稚園」のように法人名付きのことがある）
+ */
+export function matchListedFacility(
+  list: readonly ListedFacility[],
+  facility: { wardName: string; name: string; address: string; phone: string; facilityType: LicensedFacilityType },
+): ListedFacility | undefined {
+  const name = normName(facility.name);
+  const address = addressKey(facility.address, facility.wardName);
+  const sameAddress = (l: ListedFacility) => {
+    const k = addressKey(l.address, facility.wardName);
+    return !!address && !!k && (k === address || k.startsWith(`${address}-`) || address.startsWith(`${k}-`));
+  };
+  const scored = list
+    .filter((l) => DETAIL_TYPES[facility.facilityType].test(l.detailType) && !branchConflict(facility.name, l))
+    .map((l) => {
+      const listedName = normName(l.name);
+      const exactName = listedName === name;
+      const nearName = listedName.includes(name) || name.includes(listedName);
+      const phone = normPhone(l.phone) === normPhone(facility.phone);
+      const addr = sameAddress(l);
+      const eligible = exactName || addr || (phone && nearName);
+      return { l, score: eligible ? (exactName ? 4 : 0) + (addr ? 2 : 0) + (phone ? 1 : 0) : 0 };
+    })
+    .filter(({ score }) => score > 0);
+  const best = Math.max(0, ...scored.map(({ score }) => score));
+  const top = scored.filter(({ score }) => score === best).map(({ l }) => l);
+  // 同じ所在地の「第1分園」「第2分園」のように、区別できなくても使う値が同じなら1件目でよい
+  return top.length && top.every((l) => sameListing(l, top[0])) ? top[0] : undefined;
+}
 
 export function buildLicensed(ward: WardConfig, wardRows: string[][], input: WardInputs, warn: Warn): Facility[] {
   const { list, pdfDetails, manualDetails, wardDetails, websites, listedPdfs } = input;
@@ -55,12 +103,14 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
       warn(`空き人数が全年齢「-」のため除外: ${name}`);
       continue;
     }
-    // 電話番号で対応付ける。同じ番号が複数（本園・分園など）のときだけ名前の先頭でも確かめる
-    // （一覧の名前は法人名付き「学校法人〇〇 …すみれ幼稚園」や、文字化け的な異体字「ＣоｎоＣо」のことがある）
-    const samePhone = list.filter((l) => normPhone(l.phone) === normPhone(phone));
-    const listed =
-      (samePhone.length === 1 ? samePhone[0] : samePhone.find((l) => normName(l.name).slice(0, 4) === key.slice(0, 4))) ??
-      list.find((l) => normName(l.name) === key);
+    if (!FACILITY_TYPE[category]) throw new Error(`unknown category: ${category}`);
+    const listed = matchListedFacility(list, {
+      wardName: ward.name,
+      name,
+      address: cell(address),
+      phone: cell(phone),
+      facilityType: FACILITY_TYPE[category],
+    });
     if (!listed) warn(`施設一覧に見つからない: ${name}`);
 
     // CSVのPDFのURLが施設一覧ページにない（リンク切れ）ものは載せない
@@ -84,7 +134,6 @@ export function buildLicensed(ward: WardConfig, wardRows: string[][], input: War
       kana
     ).replace(/[\s　]+/g, '');
     const site = websites[key];
-    if (!FACILITY_TYPE[category]) throw new Error(`unknown category: ${category}`);
     // CSVの施設番号が別の施設と重なっていることがある（鶴見区のポピンズナーサリースクール鶴見緑地と茨田東こども園）。後の行は基本情報PDFの名前を足して区別する
     // IDは共有URLに入るため、施設一覧ページ側でPDFが改名されても変わらないようCSVのPDF名を使う
     const baseId = `${ward.id}-${sortKey}`;

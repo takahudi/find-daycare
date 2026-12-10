@@ -54,7 +54,6 @@ describe('入力JSONの厳密なキー検証', () => {
     ['manual-details.json', { capacity: null, weekday: null, saturday: null, services: [], url: null, approvedOn: null }],
     ['ward-details.json', { weekday: '7:00〜19:00' }],
     ['websites.json', { url: null, label: '公式' }],
-    ['kigyo-details.json', kigyo],
     ['geocode-cache.json', { lat: 34.69, lng: 135.5, label: 'A園' }],
   ] as const)('%sの未知のキーを拒否する', (document, detail) => {
     expect(() => parseJson(JSON.stringify({ A園: detail }), document)).not.toThrow();
@@ -72,9 +71,11 @@ describe('入力JSONの厳密なキー検証', () => {
     },
   );
 
-  it('企業主導型の開所時間内の未知キーを拒否する', () => {
-    expect(() => parseJson(JSON.stringify({ A園: { ...kigyo, hours: { weekDay: '7:00' } } }), 'kigyo-details.json')).toThrow(
-      'A園.hours.weekDay',
+  it('企業主導型の未知のキーを拒否する', () => {
+    expect(() => parseJson(JSON.stringify([kigyo]), 'kigyo-details.json')).not.toThrow();
+    expect(() => parseJson(JSON.stringify([{ ...kigyo, weekDay: '7:00' }]), 'kigyo-details.json')).toThrow('0.weekDay');
+    expect(() => parseJson(JSON.stringify([{ ...kigyo, hours: { weekDay: '7:00' } }]), 'kigyo-details.json')).toThrow(
+      '0.hours.weekDay',
     );
   });
 
@@ -87,7 +88,7 @@ describe('入力JSONの厳密なキー検証', () => {
     [1.5, '整数'],
     [0, '1以上'],
   ])('PDFのページ%sはページ専用のメッセージで拒否する', (page, message) => {
-    expect(() => parseJson(JSON.stringify({ A園: { ...kigyo, page } }), 'kigyo-details.json')).toThrow(`PDFのページは${message}`);
+    expect(() => parseJson(JSON.stringify([{ ...kigyo, page }]), 'kigyo-details.json')).toThrow(`PDFのページは${message}`);
   });
 });
 
