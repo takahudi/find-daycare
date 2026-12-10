@@ -2,8 +2,9 @@
 // 前回のデータとの比較（auditDatasetDiff）は、取得元の様式変更で施設や詳細情報がまとめて落ちたことを捉える。
 import type { Dataset, Facility } from '../../src/schema.ts';
 import { distanceMeters } from '../../src/lib/geo.ts';
+import { geocodeQuery } from './geocode.ts';
 import { DETAIL_TYPES } from './licensed.ts';
-import { addressKey } from './text.ts';
+import { addressKey, comparableAddressKey } from './text.ts';
 
 type AuditSeverity = 'error' | 'warn';
 export type AuditCode =
@@ -23,6 +24,9 @@ export type AuditCode =
   | 'FACILITY_DETAIL_REGRESSION'
   | 'FACILITY_ADDRESS_CHANGED'
   | 'FACILITY_POSITION_JUMPED'
+  // 所在地の住所検索結果と座標の照合（auditCoordinateAddressMatches）
+  | 'ADDRESS_COORDINATE_MISMATCH'
+  | 'GEOCODE_CROSSCHECK_FAILED'
   // 一次情報の対応付け（licensed.ts・kigyo.ts・reconcile.ts・ward.ts）
   | 'LIST_UNMATCHED'
   | 'PDF_LINK_MISSING'
@@ -84,6 +88,8 @@ const WARD_POSTAL_PREFIXES: Record<string, readonly string[]> = {
 const CHOME_OUTLIER_METERS = 800;
 const POSITION_WARN_METERS = 200;
 const POSITION_ERROR_METERS = 1500;
+const GEOCODE_WARN_METERS = 500;
+const GEOCODE_ERROR_METERS = 1500;
 const DETAIL_FIELDS = ['capacity', 'hours', 'operator', 'postalCode', 'infoPdfUrl'] as const;
 
 const inOwnWard = (f: Facility) => f.address.startsWith(`大阪市${f.wardName}`);
@@ -251,6 +257,49 @@ export function auditDatasetDiff(previous: Dataset, current: Dataset): AuditFind
       });
   }
   return findings;
+}
+
+/**
+ * 住所検索で座標を照合する施設。新しい施設と、前回から所在地が変わったか位置が動いた施設だけにして、
+ * 変わらない再ビルドでは国土地理院に問い合わせない。前回のデータがなければ（初回）照合しない
+ */
+export function selectFacilitiesForGeocodeCheck(previous: Dataset | null, current: Dataset, verifyAll: boolean): Facility[] {
+  if (verifyAll) return current.facilities;
+  if (!previous) return [];
+  const previousById = new Map(previous.facilities.map((f) => [f.id, f]));
+  return current.facilities.filter((f) => {
+    const prev = previousById.get(f.id);
+    return (
+      !prev ||
+      comparableAddressKey(prev.address, f.wardName) !== comparableAddressKey(f.address, f.wardName) ||
+      distanceMeters(prev, f) > POSITION_WARN_METERS
+    );
+  });
+}
+
+/**
+ * 所在地の住所検索結果（geocode-cache.json）と施設の座標の距離。PR #87 のように所在地だけ別施設のものに上書きされたのを捉える
+ * 国土地理院は番地まで分からない住所に丁目の代表点を返すので、500m までは許す
+ */
+export function auditCoordinateAddressMatches(
+  facilities: readonly Facility[],
+  cachesByWard: ReadonlyMap<string, Readonly<Record<string, { lat: number; lng: number }>>>,
+): AuditFinding[] {
+  return facilities.flatMap((f): AuditFinding[] => {
+    const geocoded = cachesByWard.get(f.ward)?.[geocodeQuery(f.address)];
+    if (!geocoded) return [];
+    const d = distanceMeters(f, geocoded);
+    if (d <= GEOCODE_WARN_METERS) return [];
+    return [
+      {
+        severity: d > GEOCODE_ERROR_METERS ? 'error' : 'warn',
+        code: 'ADDRESS_COORDINATE_MISMATCH',
+        wardName: f.wardName,
+        facilityId: f.id,
+        message: `${f.name}（${f.id}）の位置が所在地の住所検索結果から ${Math.round(d)}m 離れている: ${f.address}`,
+      },
+    ];
+  });
 }
 
 /**
