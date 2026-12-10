@@ -11,6 +11,21 @@ export const normName = (s: string) =>
     .replace(/^(?:幼保連携型|幼稚園型|保育所型)?認定こども園/, '')
     .replace(/[（(]夜間[)）]/, '');
 export const normPhone = (s: string) => s.normalize('NFKC').replace(/\D/g, '').replace(/^06/, '');
+/**
+ * 町名と番地までの所在地。「靭」「靱」の異体字、「2丁目8番14号」と「2-8-14」の書き方の違い、
+ * 部屋番号を番地に続けて書くか（1-15-9-201）建物名の後に書くかの違いを吸収する
+ */
+export function addressKey(address: string, wardName: string) {
+  return address
+    .normalize('NFKC')
+    .replace(/^大阪市/, '')
+    .replace(new RegExp(`^${wardName}`), '')
+    .replace(/靭/g, '靱')
+    .replace(/[一二三四五六七八九](?=丁目)/g, (n) => String('一二三四五六七八九'.indexOf(n) + 1))
+    .replace(/(\d)(?:丁目|番地?)(?=\d)/g, '$1-')
+    .replace(/[－ー―]/g, '-')
+    .match(/^\D+\d+(?:-\d+)*/)?.[0];
+}
 export const cell = (v: CellValue) => String(v).normalize('NFKC').replace(/\s+/g, ' ').trim();
 
 export const vacancy = (v: CellValue): number | null => {
